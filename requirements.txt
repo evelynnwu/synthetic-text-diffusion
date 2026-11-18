@@ -1,0 +1,9 @@
+torch
+torchvision
+numpy
+datasets
+tokenizers
+transformers==4.57.3
+
+tqdm
+wandb
