@@ -1,0 +1,39 @@
+Synthetic Text Pretraining Checklist
+
+10-623 Generative AI  |  November 18, 2026
+
+Midway target. Report one real-only Quora Question Pairs (QQP) result and start a
+matched mixed-data run. The training launchers have passed smoke tests on small
+fixtures.
+
+By November 20
+
+[ ] Start real-only pretraining. Verify the shared BabyLM split, launch width 256 with
+    seed 11, and hand the best checkpoint to Alex. (Tony)
+
+[ ] Get the first QQP result. Keep pairs linked by shared questions together when
+    splitting roughly 9,000/1,000 for train/dev. Add [SEP] at fine-tuning, classify from
+    [EOS], and report dev balanced accuracy. Reserve official validation for final
+    testing. (Alex)
+
+[ ] Generate synthetic training blocks. Train discrete flow matching (DFM) on BabyLM
+    training data. Select by masked dev loss, infill 30% of tokens over 16 steps,
+    spot-check samples, and export 128-token blocks for the first 70/30 run. (Evelyn)
+
+By November 25
+
+[ ] Run the paired comparisons. Assign one width each (256, 320, 384). At seeds 11, 22,
+    and 33, match initial weights and budgets across both conditions. Fine-tune both on
+    QQP. (Team)
+
+[ ] Summarize the results. Report held-out QQP balanced accuracy and F1, paired gains by
+    width with mean and standard deviation, and real-text test loss. (Team)
+
+[ ] Run the official replication. Start upstream pretraining in parallel with project
+    runs. Score the checkpoint with the official evaluator and record QQP F1 beside the
+    published 61.67. (Tony)
+
+Poster and Submission
+
+[ ] Prepare and submit. Meet the liaison and prepare the poster Nov 26 to Dec 2. Present
+    Dec 4. Finish the final summary and submit code by Dec 10. (Team)

@@ -1,7 +1,7 @@
 {
   "model": {
     "n_layer": 6,
-    "n_embd": 256,
+    "n_embd": 384,
     "n_head": 8,
     "n_positions": 128,
     "resid_pdrop": 0.1,

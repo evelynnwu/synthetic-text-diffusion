@@ -1,0 +1,101 @@
+
+\documentclass[twocolumn,11pt]{article}
+\usepackage{10x23project}
+
+\begin{document}
+
+\title{Synthetically Generated Text for Autoregressive LM Pretraining}
+\author{Alexander Lee \& Evelyn Wu \& Tony Qu\\
+\texttt{alee4@andrew.cmu.edu}\quad
+\texttt{evelynwu@andrew.cmu.edu}\quad
+\texttt{tonyq@andrew.cmu.edu}\\
+10-623 Generative AI Course Project}
+\date{\today}
+\maketitle
+\linenumbers
+
+\begin{abstract}
+We test whether synthetic text synthesized by a discrete flow matching (DFM) generator trained from scratch improves fine tuning performance after autoregressive LM pretraining on the data-limited BabyLM 2026 Strict-Small corpus. For the main comparison, two autoregressive LMs are pretrained on either real-only or real + synthetic text, then are fine tuned on paraphrase detection, our proxy for conceptual understanding. We plan to test three different sizes of the autoregressive model, hypothesizing that larger models are more prone to overfitting in pretraining and may benefit from synthetic data that discourages sequence memorization.
+\end{abstract}
+
+\section{Introduction}
+In data-constrained settings, autoregressive LMs can overfit when trained repeatedly on a limited corpus \citep{prabhudesai2025diffusion}. This concern is relevant to BabyLM Strict-Small: \citet{maheshwari2026halved} report late-training performance degradation in a causal recurrent language model. Synthetic data could reduce overfitting by varying tokens that do not affect conceptual meaning, thus discouraging memorization; however, generation errors may reduce data quality.
+
+\section{Dataset, Task}
+The BabyLM 2026 Strict-Small 10M-word training dataset\footnote{\url{https://huggingface.co/datasets/BabyLM-community/babylm_2026_strict_small}} provides the raw, ``real'' text data that trains the DFM text generator and autoregressive LMs \cite{babylm2026data}. Our generative task is context-conditioned text infilling with DFM; downstream QQP paraphrase detection serves as a proxy for conceptual understanding.
+
+Both autoregressive LMs learn next-token prediction, then are fine tuned on the Quora Question Pairs (QQP) task: given two questions, identify whether or not a second question 'paraphrases' the first question. We plan to fine tune the autoregressive models after attaching a classification head to the hidden state of the $[EOS]$ token. The official filtered release\footnote{\url{https://huggingface.co/datasets/BabyLM-community/babylm_2026_evaluation}} has 10,000 training and 20,215 validation pairs \cite{babylm2026eval}. We plan to split these 10,000 training examples approximately 9,000/1,000 for training/development; reserving validation for final testing.
+
+Primary metric: \emph{balanced accuracy}, averaging recall for paraphrases and non-paraphrases. We also report QQP F1 for comparison with the published baseline, and real-text train/dev/test next-token loss.
+
+\textbf{Code sources.} Reference the official BabyLM \texttt{strict-gpt2} baseline\footnote{\url{https://github.com/babylm-org/babylm-baselines}} for the autoregressive LMs and Meta's DFM text example\footnote{\url{https://github.com/facebookresearch/flow\_matching}} for the synthetic generator. We plan to iterate on top of these architectures.
+
+\section{Related Work}
+\citet{timiryasov2023baby} distilled a small LLaMA model from two larger teachers (GPT-2 and LLaMA models) trained on the same BabyLM data, and the student outperformed both teachers. This suggests there are substantial performance differences arising from altered learning dynamics, even without external data. Synthetic data is one approach to potentially improve such learning dynamics (by discouraging memorization); in \citet{ulm2025contrastive}, new training sentences are generated with contrastive decoding, and a 70/30 real/synthetic mixture improves model performance under matched training (versus real-only). Similarly, \citet{tampier2025recombitext} augmented 10M-word BabyLM through sentence recombination, where a 50/50 real/synthetic mixture improved GPT-2 QQP performance from 62.86\% to 66.17\%. \citet{kang2025demystifying} found that mixing one-third rephrased synthetic text with two-thirds real text accelerated convergence to the same validation loss, whereas synthetic-only training did not offer the same benefit. Thus, synthetic data mixtures with additional training variation can meaningfully improve performance  by mitigating verbatim memorization while retaining real signal.
+
+How should we generate this synthetic variation? \citet{gat2024discrete} constructed DFM paths from an all-mask token sequence to the ground truth sequence with a BERT-style training objective. \citet{prabhudesai2025diffusion} showed that masked diffusion models continue to learn effectively from repeated limited data, outperforming causal models. \citet{zhu2025synthesize} showed that selectively editing original tokens for synthetic data improved a 1B-parameter model (whereas pure synthetic data failed), motivating partial edits rather than generating entirely new passages. More directly, \citet{chen2026demystifying} found that random token replacement during autoregressive pretraining reduced the best validation loss from 4.015 to 3.841 and delayed overfitting. Together, the reduction of memorization, retention of real signal, and the data efficiency of masked, bidirectional models motivate testing DFM-generated partial sequence variations for training autoregressive LMs.
+
+
+\section{Approach}
+Our baseline is an LM trained on real text only; our main method is the same LM trained from scratch on a 70/30 mixture of real and synthetic text. We repeat this comparison at three LM sizes. Our key contribution is applying DFM text augmentation to data-constrained autoregressive pretraining, not developing a new generative algorithm.
+
+\begin{figure}[h]
+    \centering
+    \fbox{\begin{minipage}{0.94\columnwidth}
+        \centering\small
+        BabyLM training text $\longrightarrow$ DFM $\longrightarrow$ synthetic data\\[5pt]
+        \begin{tabular}{c@{\qquad}c}
+            \textbf{Real-only LM} & \textbf{Real + synthetic LM}\\
+            $\downarrow$ & $\downarrow$\\
+            Full QQP fine-tuning & Full QQP fine-tuning
+        \end{tabular}\\[5pt]
+        $\downarrow$\\
+        Held-out QQP comparison at three LM sizes
+    \end{minipage}}
+    \caption{Main experiment, repeated for three model sizes and three seeds. Both LMs and DFM start from scratch.}
+    \label{fig:overview}
+\end{figure}
+
+\textbf{Baseline-adjacent replication.} To fulfill the replication requirement and verify our pipeline, we separately attempt to reproduce the official BabyLM 2026 Strict-Small GPT-2 baseline's published 61.67 QQP F1 score \cite{babylm2026eval}, following its pretraining configuration\footnote{\url{https://github.com/babylm-org/babylm-baselines}} and official fine-tuning/evaluation pipeline\footnote{\url{https://github.com/babylm-org/babylm-eval}}. We will report published and reproduced F1 side by side; this replication also helps us understand GPT-2 pretraining, fine-tuning, and evaluation pipelines.
+
+\textbf{Data and generator.} We split the BabyLM Strict-Small raw text by passage into 90\% training, 5\% development, and 5\% test data. We train an 8,192-entry BPE tokenizer to be used across all models, and we choose a context size of 128 tokens. We train one ~14M-parameter bidirectional DFM generator from scratch on the training split using a linear mask-to-data path: we sample $t\sim\mathrm{Uniform}(0,1)$, independently mask each token with probability $1-t$, and minimize cross-entropy on masked tokens using bidirectional context. We evaluate reconstruction loss on 30\%-masked development passages after each epoch, keep the checkpoint with the lowest loss, and stop after three epochs without improvement.
+
+For actual synthetic generation, we mask 30\% of the tokens in each training passage and use the DFM model to fill these positions over 16 sampling steps while holding unmasked tokens fixed. This gives us additional synthetic text that is mostly grounded in the original passage rather than fully generated from scratch \citep{zhu2025synthesize}. We can manually check synthetic passages for obvious errors and measure how often the masked tokens actually change to tweak temperature/sampling step parameters.
+
+\textbf{Autoregressive pretraining.} We use six-layer GPT-2-style Transformers with hidden widths 256, 320, and 384 (approximately 7M, 10M, and 14M parameters). For each size and random seed (11, 22, and 33), we initialize two LMs from the same random weights. The real-only model always sees original passages, where the mixed data model trains on batches that pull real text with weight 0.7 and synthetic text with weight 0.3, giving an approximately 70/30 real/synthetic mixture motivated by \citet{ulm2025contrastive}.
+
+We train with AdamW, batches of 128 sequences, and dropout. We evaluate both models after every epoch using next-token loss on the real development split. Again, we keep the checkpoint with the lowest development loss and stop if the loss has not improved for three consecutive epochs. For each size and seed, both conditions use the same maximum training-token and optimizer-update budgets, optimizer schedule, and checkpoint-selection rule. We can tune hyperparamaters as necessary on development data.
+
+\textbf{QQP fine-tuning.} We then fully fine tune every selected LM on QQP, updating all weights together with a new binary classification head on the final $[EOS]$ hidden state. As described before, we use around 9,000 QQP pairs for training and 1,000 for development, keeping all pairs linked through shared questions in the same split to prevent leakage. Each input is formatted as (question 1, $[SEP]$, question 2, $[EOS]$). We use AdamW, batch size 32, and dropout, selecting the fine-tuned checkpoint with the highest development balanced accuracy, stopping after two epochs without improvement. Again, we can tune hyperparameters as necessary on development data. 
+
+\textbf{Evaluation.} We evaluate balanced accuracy on the official held-out QQP validation split, next-token loss (before fine tuning) on the raw-text test split, and generator reconstruction loss on masked raw-text test passages.
+
+
+\section{Expected Outcomes}
+\textbf{Research questions.} (1) Does DFM-generated synthetic data improve autoregressive LMs' out-of-sample generalization and fine-tuning performance on QQP (our proxy for conceptual understanding), even without introducing external pretraining information? (2) How does the effect of DFM synthetic data on this performance vary across LM sizes?
+We expect the real/synthetic mixture to give modest improvements in QQP balanced accuracy, particularly for larger autoregressive LMs. We hypothesize larger models may be more prone to memorizing repeated passages, while partially regenerated text may encourage them to learn patterns that transfer across different wordings. On the other hand, synthetic text may also introduce grammatical or semantic errors, and theoretically there should be no additional training signal (since the generator itself is trained on the same dataset). We even think it is possible that the data-efficiency of the bidirectional generator could even potentially improve raw text prediction loss, though this is not the main hypothesis. 
+
+Our main result will be the difference in held-out QQP balanced accuracy between the mixed and real-only models at each size. This yields three paired seed differences, their mean and standard deviation, and relationship versus model size. We will also compare real-text training and development loss curves, the selected pretraining epochs, and compute used to compare convergence and some notions of training efficiency. Falling training loss with rising development loss could be treated as evidence of pretraining overfitting. The generator's reconstruction loss, the fraction of edited tokens, and a few example passages will help explain whether the synthetic data provided meaningful variation.
+
+A positive QQP gain would suggest that DFM-generated variations help models learn representations that transfer to paraphrase detection, our proxy for conceptual understanding. If the synthetic-trained models consistently perform worse across seeds, generation errors may outweigh the benefits of variation. We can compare this statistic across the different model sizes to see how the effect scales (if it aligns with our larger-model $\Longrightarrow$ more benefit from reducing memorization hypothesis).
+
+
+\section{Plan, Human Work, \& AI Use}
+\textbf{Milestones:} \\
+Nov. 5--11: First liaison meeting; split QQP training pairs into training/development sets (reserving official validation for testing); begin the separate GPT-2 replication and real-only AR pretraining across model sizes/seeds, get familiar with using cloud compute.\\
+Nov. 12--20: Design and train the generator, begin matched real + synthetic AR pretraining, and fine-tune at least one real-only QQP baseline to report an initial task result in the Midway Executive Summary.\\
+Nov. 19--25: Fine-tune the remaining models on QQP, and compare the two training conditions at all three model sizes on held-out QQP balanced accuracy and F1. \\
+Nov. 26--Dec. 2: Second liaison meeting, gather results, and prepare the final poster.\\
+Dec. 4: Present findings.\\
+Dec. 5--10: Complete the Final Executive Summary and code submission.
+
+\textbf{Human work.} For pretraining, we can each train one of three total size of model for all 3 seeds and tune hyperparameters. For the DFM, we can each iterate on the architecture to improve its performance. Tony focuses on coding the pretraining pipeline and base model architectures, as well as the separate official GPT-2 baseline replication. Alex/Evelyn review the code and replication results. Each person trains a different size AR model for all 3 seeds, sharing results and cross-checking each other's work. Each person also experiments with the DFM to improve development performance. Evelyn focuses on pooling these improvements together to finalize the generator. Each person then trains their paired model on the synthetic data, and collects next-token held-out loss for both of their models (real-only, mixed). Alex builds and optimizes the pipeline for fine-tuning and collecting results, Tony/Evelyn review the code, then everyone can run both of their models through the pipeline. Everyone contributes together on writing documents and the presentation.
+
+\textbf{AI use.} We plan to use ChatGPT for document editing (for sanity-checks) and literature research, and avoid it for ideation, design, interpretation, and analysis. We anticipate a lot of agent coding/debugging (Codex, Claude Code) to execute our ideas and plans, ie. building the training pipeline. We plan to review this manually to make sure it aligns with our plan. We have already used AI to help us gather relevant research and make document edits in this proposal.
+
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

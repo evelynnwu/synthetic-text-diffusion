@@ -49,6 +49,7 @@ datasets/
 # === Models & Checkpoints ===
 models/
 checkpoints/
+results/
 *.pt
 *.pth
 *.ckpt

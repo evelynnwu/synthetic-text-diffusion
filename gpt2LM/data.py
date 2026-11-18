@@ -12,6 +12,7 @@ from transformers import PreTrainedTokenizerFast
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATASET = "BabyLM-community/BabyLM-2026-Strict-Small"
+DEFAULT_TOKENIZER_PATH = "tokenizer/babylm_bpe_8k.json"
 
 
 def _repo_path(path):
@@ -19,7 +20,7 @@ def _repo_path(path):
   return path if path.is_absolute() else REPO_ROOT / path
 
 
-def load_tokenizer(path="tokenizer/babylm_bpe_8k.json"):
+def load_tokenizer(path=DEFAULT_TOKENIZER_PATH):
   return PreTrainedTokenizerFast(tokenizer_file=str(_repo_path(path)), pad_token="[PAD]", mask_token="[MASK]", eos_token="[EOS]",)
 
 def load_babylm_splits(val_fraction=0.05, test_fraction=0.05, chunk_lines=1000, seed=0,dataset_name=DATASET,):
@@ -70,15 +71,17 @@ def load_babylm_blocks(tokenizer, lines, seq_len, cache_dir, split_name):
   blocks = stream[:num_blocks * seq_len].reshape(num_blocks, seq_len)
   cache_path.parent.mkdir(parents=True, exist_ok=True)
   # Atomic replacement prevents another run from reading a partially written cache.
-  with tempfile.NamedTemporaryFile(dir=cache_path.parent, suffix=".npy", delete=False) as f:
-    temp_path = Path(f.name)
-    try:
-      np.save(f, blocks, allow_pickle=False)
-    except BaseException:
-      temp_path.unlink(missing_ok=True)
-      raise
+  file = tempfile.NamedTemporaryFile(dir=cache_path.parent, suffix=".npy", delete=False)
+  temp_path = Path(file.name)
   try:
-    temp_path.replace(cache_path)
+    with file:
+      np.save(file, blocks, allow_pickle=False)
+    try:
+      temp_path.replace(cache_path)
+    except PermissionError:
+      # On Windows, a competing reader can hold the identical cache open.
+      if not cache_path.exists():
+        raise
   finally:
     temp_path.unlink(missing_ok=True)
   return np.load(cache_path, mmap_mode="r", allow_pickle=False)
@@ -95,11 +98,12 @@ class TokenBlockDataset(Dataset):
         return torch.from_numpy(self.blocks[index].astype(np.int64))
 
 
-def prepare_data(config):
+def prepare_data(config, *, tokenizer=None):
     data_config = config["data"]
     seq_len = data_config["seq_len"]
     batch_size = config["training"]["batch_size"]
-    tokenizer = load_tokenizer(data_config.get("tokenizer_path", "tokenizer/babylm_bpe_8k.json"))
+    if tokenizer is None:
+        tokenizer = load_tokenizer(data_config.get("tokenizer_path", DEFAULT_TOKENIZER_PATH))
     
     splits = load_babylm_splits(
         dataset_name=data_config["dataset_name"],

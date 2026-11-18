@@ -1,5 +1,7 @@
 import json
+import math
 from pathlib import Path
+
 import torch
 from torch.optim import AdamW
 
@@ -55,11 +57,14 @@ class Trainer:
     path = self.output_dir / filename
     temporary_path = path.with_suffix(".tmp")
 
-    torch.save(checkpoint, temporary_path)
-    temporary_path.replace(path)
+    try:
+      torch.save(checkpoint, temporary_path)
+      temporary_path.replace(path)
+    finally:
+      temporary_path.unlink(missing_ok=True)
 
   def load_checkpoint(self, path):
-    checkpoint = torch.load(path)
+    checkpoint = torch.load(path, map_location="cpu", weights_only=True)
 
     self.model.load_state_dict(checkpoint["model"])
     self.optimizer.load_state_dict(checkpoint["optimizer"])
@@ -96,6 +101,9 @@ class Trainer:
 
       outputs = self.model(input_ids=batch, labels=batch)
       loss = outputs.loss
+      loss_value = loss.item()
+      if not math.isfinite(loss_value):
+        raise FloatingPointError(f"Non-finite training loss at batch {batch_index}.")
 
       # Each length-L sequence provides L-1 next-token targets.
       num_tokens = batch.shape[0] * (batch.shape[1] - 1)
@@ -104,7 +112,7 @@ class Trainer:
       (loss * num_tokens).backward()
       accumulated_tokens += num_tokens
 
-      total_loss += loss.item() * num_tokens
+      total_loss += loss_value * num_tokens
       total_tokens += num_tokens
 
       update_now = (
@@ -129,12 +137,13 @@ class Trainer:
 
     return total_loss / total_tokens
 
-  def evaluate(self):
+  def evaluate(self, loader=None):
+    loader = self.val_loader if loader is None else loader
     self.model.eval()
     total_loss = 0.0
     total_tokens = 0
     with torch.inference_mode():
-      for batch in self.val_loader:
+      for batch in loader:
         batch = batch.to(self.device)
 
         outputs = self.model(input_ids=batch, labels=batch)
@@ -145,10 +154,11 @@ class Trainer:
         total_tokens += num_tokens
 
     if total_tokens == 0:
-      print("Warning: Validation loader was empty.")
-      return float("inf")
-    
-    return total_loss/total_tokens
+      raise ValueError("Evaluation loader contained no prediction targets.")
+    if not math.isfinite(total_loss):
+      raise FloatingPointError("Non-finite evaluation loss.")
+
+    return total_loss / total_tokens
 
   def fit(self):
     for epoch in range(self.start_epoch, self.max_epochs):
@@ -158,8 +168,19 @@ class Trainer:
       if val_loss < self.best_val_loss:
         self.best_val_loss = val_loss
         self.epochs_without_improvement = 0
+        self.save_checkpoint("best.pt", epoch, train_loss, val_loss)
       else:
         self.epochs_without_improvement += 1
+
+      metrics = {
+        "epoch": epoch + 1,
+        "optimizer_updates": self.global_step,
+        "train_loss": train_loss,
+        "real_dev_loss": val_loss,
+      }
+      with (self.output_dir / "metrics.jsonl").open("a", encoding="utf-8") as file:
+        file.write(json.dumps(metrics) + "\n")
+      print(f"Epoch {epoch + 1}: train loss {train_loss:.4f}, dev loss {val_loss:.4f}", flush=True)
 
       break_out = self.epochs_without_improvement >= self.early_stopping_patience
       if (epoch + 1) % 5 == 0 or epoch + 1 == self.max_epochs or break_out:
