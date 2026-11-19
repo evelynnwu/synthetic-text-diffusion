@@ -8,11 +8,12 @@ import numpy as np
 import torch
 from datasets import load_dataset
 from torch.utils.data import DataLoader, Dataset
-from transformers import PreTrainedTokenizerFast
+from transformers import AutoTokenizer, PreTrainedTokenizerFast
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATASET = "BabyLM-community/BabyLM-2026-Strict-Small"
 DEFAULT_TOKENIZER_PATH = "tokenizer/babylm_bpe_8k.json"
+DEFAULT_CACHE_DIR = "data/gpt2"
 
 
 def _repo_path(path):
@@ -20,9 +21,15 @@ def _repo_path(path):
   return path if path.is_absolute() else REPO_ROOT / path
 
 
+# A .json path loads a tokenizer from custom_tokenizer.py; anything else is a Hub name (e.g. "gpt2").
 def load_tokenizer(path=DEFAULT_TOKENIZER_PATH):
+  if not str(path).endswith(".json"):
+    return AutoTokenizer.from_pretrained(path)
   return PreTrainedTokenizerFast(tokenizer_file=str(_repo_path(path)), pad_token="[PAD]", mask_token="[MASK]", eos_token="[EOS]",)
 
+# Split raw lines into train/val/test before tokenization, so the tokenizer sees train only.
+# Whole chunks of contiguous lines go to one split, so a passage doesn't leak across splits;
+# chunks are drawn over the whole corpus, so every source shows up in every split.
 def load_babylm_splits(val_fraction=0.05, test_fraction=0.05, chunk_lines=1000, seed=0,dataset_name=DATASET,):
   ds = load_dataset(dataset_name)["train"]
   lines = [line for line in ds["text"] if line.strip()]
@@ -116,7 +123,7 @@ def prepare_data(config, *, tokenizer=None):
     loaders = {}
     for name, lines in splits.items():
         blocks = load_babylm_blocks(
-            tokenizer, lines, seq_len, data_config.get("cache_dir", "data/gpt2"), name,
+            tokenizer, lines, seq_len, data_config.get("cache_dir", DEFAULT_CACHE_DIR), name,
         )
         # Keep data order independent of random draws during model construction.
         generator = torch.Generator().manual_seed(config["training"]["seed"])

@@ -83,6 +83,13 @@ class Trainer:
         f"optimizer step {self.global_step}."
     )
 
+  def _next_token_loss(self, batch):
+    batch = batch.to(self.device)
+    loss = self.model(input_ids=batch, labels=batch).loss
+    # Each length-L sequence provides L-1 next-token targets.
+    num_tokens = batch.shape[0] * (batch.shape[1] - 1)
+    return loss, num_tokens
+
   def train_one_epoch(self):
     self.model.train()
     self.optimizer.zero_grad(set_to_none=True)
@@ -97,16 +104,10 @@ class Trainer:
     num_batches = len(self.train_loader)
 
     for batch_index, batch in enumerate(self.train_loader, start=1):
-      batch = batch.to(self.device)
-
-      outputs = self.model(input_ids=batch, labels=batch)
-      loss = outputs.loss
+      loss, num_tokens = self._next_token_loss(batch)
       loss_value = loss.item()
       if not math.isfinite(loss_value):
         raise FloatingPointError(f"Non-finite training loss at batch {batch_index}.")
-
-      # Each length-L sequence provides L-1 next-token targets.
-      num_tokens = batch.shape[0] * (batch.shape[1] - 1)
 
       # Accumulate summed gradients; normalize before the update.
       (loss * num_tokens).backward()
@@ -144,13 +145,8 @@ class Trainer:
     total_tokens = 0
     with torch.inference_mode():
       for batch in loader:
-        batch = batch.to(self.device)
-
-        outputs = self.model(input_ids=batch, labels=batch)
-
-        num_tokens = batch.shape[0] * (batch.shape[1] - 1)
-
-        total_loss += outputs.loss.item() * num_tokens
+        loss, num_tokens = self._next_token_loss(batch)
+        total_loss += loss.item() * num_tokens
         total_tokens += num_tokens
 
     if total_tokens == 0:

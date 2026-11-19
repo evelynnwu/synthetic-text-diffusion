@@ -1,101 +1,26 @@
-import itertools
-import math
-import numpy as np
 import torch
 
 from torch.utils import data
 from pathlib import Path
 from torch.optim import Adam
 from torchvision import utils
-from datasets import load_dataset
-from transformers import AutoTokenizer, PreTrainedTokenizerFast
 
 from tqdm import tqdm
 import wandb
+
+from gpt2LM.data import (
+    DEFAULT_CACHE_DIR,
+    TokenBlockDataset,
+    load_babylm_blocks,
+    load_babylm_splits,
+    load_tokenizer,
+)
 
 
 def cycle(dl):
     while True:
         for data in dl:
             yield data
-
-
-def load_babylm_splits(val_fraction=0.05, test_fraction=0.05, chunk_lines=1000, seed=0):
-    """
-    Splits the raw BabyLM Strict-Small text into train / val / test *before* any
-    tokenization, so a tokenizer can be trained on the train lines only.
-
-    Lines are grouped into contiguous chunks of `chunk_lines` lines and whole
-    chunks are assigned to a split, so a conversation or book passage does not
-    leak across splits. Chunks are drawn at random over the whole corpus, so
-    every source (CHILDES, Gutenberg, ...) shows up in every split.
-    Returns {"train": [...], "val": [...], "test": [...]} lists of lines.
-    """
-    ds = load_dataset("BabyLM-community/BabyLM-2026-Strict-Small")["train"]
-    lines = [line for line in ds["text"] if line.strip()]
-
-    num_chunks = math.ceil(len(lines) / chunk_lines)
-    perm = np.random.default_rng(seed).permutation(num_chunks)
-    num_val = max(1, int(num_chunks * val_fraction))
-    num_test = max(1, int(num_chunks * test_fraction))
-    split_of = {c: "train" for c in perm[num_val + num_test :]}
-    split_of.update({c: "val" for c in perm[:num_val]})
-    split_of.update({c: "test" for c in perm[num_val : num_val + num_test]})
-
-    splits = {"train": [], "val": [], "test": []}
-    for c in range(num_chunks):
-        splits[split_of[c]].extend(lines[c * chunk_lines : (c + 1) * chunk_lines])
-    return splits
-
-
-def load_tokenizer(tokenizer_name):
-    """
-    A path ending in .json loads a tokenizer trained with custom_tokenizer.py;
-    anything else is treated as a Hugging Face Hub name (e.g. "gpt2").
-    """
-    if tokenizer_name.endswith(".json"):
-        return PreTrainedTokenizerFast(
-            tokenizer_file=tokenizer_name,
-            pad_token="[PAD]",
-            mask_token="[MASK]",
-            eos_token="[EOS]",
-        )
-    return AutoTokenizer.from_pretrained(tokenizer_name)
-
-
-def load_babylm_blocks(tokenizer, lines, seq_len, cache_path):
-    """
-    Tokenizes `lines`, appends EOS after every line, concatenates everything
-    into one token stream and packs it into (num_blocks, seq_len).
-    The packed array is cached to disk so tokenization only runs once.
-    """
-    cache_path = Path(cache_path)
-    if cache_path.exists():
-        return np.load(cache_path)
-
-    ids = tokenizer(lines, add_special_tokens=False)["input_ids"]
-    stream = np.fromiter(
-        itertools.chain.from_iterable(x + [tokenizer.eos_token_id] for x in ids),
-        dtype=np.int32,
-    )
-    num_blocks = len(stream) // seq_len
-    blocks = stream[: num_blocks * seq_len].reshape(num_blocks, seq_len)
-
-    cache_path.parent.mkdir(parents=True, exist_ok=True)
-    np.save(cache_path, blocks)
-    return blocks
-
-
-class Dataset(data.Dataset):
-    def __init__(self, blocks):
-        super().__init__()
-        self.blocks = blocks
-
-    def __len__(self):
-        return len(self.blocks)
-
-    def __getitem__(self, index):
-        return torch.from_numpy(self.blocks[index].astype(np.int64))
 
 
 class Trainer(object):
@@ -135,14 +60,13 @@ class Trainer(object):
 
         # split the raw text into train, val, and test, then tokenize + pack each split
         splits = load_babylm_splits(val_fraction, test_fraction)
-        cache_prefix = f"./data/babylm_{Path(tokenizer_name).stem}_{seq_len}_v{val_fraction}_t{test_fraction}"
         blocks = {
-            name: load_babylm_blocks(self.tokenizer, lines, seq_len, f"{cache_prefix}_{name}.npy")
+            name: load_babylm_blocks(self.tokenizer, lines, seq_len, DEFAULT_CACHE_DIR, name)
             for name, lines in splits.items()
         }
-        self.ds = Dataset(blocks["train"])
-        self.val_ds = Dataset(blocks["val"])
-        self.test_ds = Dataset(blocks["test"])
+        self.ds = TokenBlockDataset(blocks["train"])
+        self.val_ds = TokenBlockDataset(blocks["val"])
+        self.test_ds = TokenBlockDataset(blocks["test"])
         print(
             f"train blocks: {len(self.ds)}, val blocks: {len(self.val_ds)}, "
             f"test blocks: {len(self.test_ds)}, "
