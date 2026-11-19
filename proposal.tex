@@ -15,7 +15,7 @@
 \linenumbers
 
 \begin{abstract}
-We test whether synthetic text synthesized by a discrete flow matching (DFM) generator trained from scratch improves fine tuning performance after autoregressive LM pretraining on the data-limited BabyLM 2026 Strict-Small corpus. For the main comparison, two autoregressive LMs are pretrained on either real-only or real + synthetic text, then are fine tuned on paraphrase detection, our proxy for conceptual understanding. We plan to test three different sizes of the autoregressive model, hypothesizing that larger models are more prone to overfitting in pretraining and may benefit from synthetic data that discourages sequence memorization.
+We test whether synthetic text synthesized by a discrete flow matching (DFM) generator trained from scratch improves fine tuning performance after autoregressive LM pretraining on the data-limited BabyLM 2026 Strict-Small corpus. We pretrain autoregressive LMs on real text alone and on three mixtures of real and DFM-infilled text, then fine-tune them on paraphrase detection, our proxy for conceptual understanding. We plan to test three different sizes of the autoregressive model, hypothesizing that larger models are more prone to overfitting in pretraining and may benefit from synthetic data that discourages sequence memorization.
 \end{abstract}
 
 \section{Introduction}
@@ -24,7 +24,7 @@ In data-constrained settings, autoregressive LMs can overfit when trained repeat
 \section{Dataset, Task}
 The BabyLM 2026 Strict-Small 10M-word training dataset\footnote{\url{https://huggingface.co/datasets/BabyLM-community/babylm_2026_strict_small}} provides the raw, ``real'' text data that trains the DFM text generator and autoregressive LMs \cite{babylm2026data}. Our generative task is context-conditioned text infilling with DFM; downstream QQP paraphrase detection serves as a proxy for conceptual understanding.
 
-Both autoregressive LMs learn next-token prediction, then are fine tuned on the Quora Question Pairs (QQP) task: given two questions, identify whether or not a second question 'paraphrases' the first question. We plan to fine tune the autoregressive models after attaching a classification head to the hidden state of the $[EOS]$ token. The official filtered release\footnote{\url{https://huggingface.co/datasets/BabyLM-community/babylm_2026_evaluation}} has 10,000 training and 20,215 validation pairs \cite{babylm2026eval}. We plan to split these 10,000 training examples approximately 9,000/1,000 for training/development; reserving validation for final testing.
+All autoregressive LMs learn next-token prediction, then are fine-tuned on the Quora Question Pairs (QQP) task: given two questions, identify whether or not a second question 'paraphrases' the first question. We plan to fine tune the autoregressive models after attaching a classification head to the hidden state of the $[EOS]$ token. The official filtered release\footnote{\url{https://huggingface.co/datasets/BabyLM-community/babylm_2026_evaluation}} has 10,000 training and 20,215 validation pairs \cite{babylm2026eval}. We plan to split these 10,000 training examples approximately 9,000/1,000 for training/development; reserving validation for final testing.
 
 Primary metric: \emph{balanced accuracy}, averaging recall for paraphrases and non-paraphrases. We also report QQP F1 for comparison with the published baseline, and real-text train/dev/test next-token loss.
 
@@ -37,7 +37,7 @@ How should we generate this synthetic variation? \citet{gat2024discrete} constru
 
 
 \section{Approach}
-Our baseline is an LM trained on real text only; our main method is the same LM trained from scratch on a 70/30 mixture of real and synthetic text. We repeat this comparison at three LM sizes. Our key contribution is applying DFM text augmentation to data-constrained autoregressive pretraining, not developing a new generative algorithm.
+At each model width and seed, we train four LMs from scratch with 0\%, 30\%, 50\%, or 70\% DFM-infilled blocks. The real-only run provides the control for all three mixtures. Our key contribution is applying DFM text augmentation to data-constrained autoregressive pretraining, not developing a new generative algorithm.
 
 \begin{figure}[h]
     \centering
@@ -45,14 +45,14 @@ Our baseline is an LM trained on real text only; our main method is the same LM 
         \centering\small
         BabyLM training text $\longrightarrow$ DFM $\longrightarrow$ synthetic data\\[5pt]
         \begin{tabular}{c@{\qquad}c}
-            \textbf{Real-only LM} & \textbf{Real + synthetic LM}\\
+            \textbf{Real-only LM} & \textbf{Mixed LMs (30/50/70\% infilled)}\\
             $\downarrow$ & $\downarrow$\\
             Full QQP fine-tuning & Full QQP fine-tuning
         \end{tabular}\\[5pt]
         $\downarrow$\\
         Held-out QQP comparison at three LM sizes
     \end{minipage}}
-    \caption{Main experiment, repeated for three model sizes and three seeds. Both LMs and DFM start from scratch.}
+    \caption{Main experiment at every model width and seed. All LMs and the shared DFM start from scratch.}
     \label{fig:overview}
 \end{figure}
 
@@ -62,9 +62,9 @@ Our baseline is an LM trained on real text only; our main method is the same LM 
 
 For actual synthetic generation, we mask 30\% of the tokens in each training passage and use the DFM model to fill these positions over 16 sampling steps while holding unmasked tokens fixed. This gives us additional synthetic text that is mostly grounded in the original passage rather than fully generated from scratch \citep{zhu2025synthesize}. We can manually check synthetic passages for obvious errors and measure how often the masked tokens actually change to tweak temperature/sampling step parameters.
 
-\textbf{Autoregressive pretraining.} We use six-layer GPT-2-style Transformers with hidden widths 256, 320, and 384 (approximately 7M, 10M, and 14M parameters). For each size and random seed (11, 22, and 33), we initialize two LMs from the same random weights. The real-only model always sees original passages, where the mixed data model trains on batches that pull real text with weight 0.7 and synthetic text with weight 0.3, giving an approximately 70/30 real/synthetic mixture motivated by \citet{ulm2025contrastive}.
+\textbf{Autoregressive pretraining.} We use six-layer GPT-2-style Transformers with hidden widths 256, 320, and 384 (approximately 7M, 10M, and 14M parameters). For each width and random seed (11, 22, and 33), we initialize all four LMs from the same random weights. The three mixed conditions draw 30\%, 50\%, and 70\% of each epoch's 128-token blocks from one fixed pool of DFM infills. The 30\% mask rate and 16 sampling steps are fixed, so the mixes target approximately 9\%, 15\%, and 21\% of all token positions, respectively. We measure how many token IDs actually change. The 30\% and 50\% mixes are motivated by \citet{ulm2025contrastive} and \citet{tampier2025recombitext}. The 70\% mix tests higher exposure. The full design has 9 real-only and 27 mixed runs.
 
-We train with AdamW, batches of 128 sequences, and dropout. We evaluate both models after every epoch using next-token loss on the real development split. Again, we keep the checkpoint with the lowest development loss and stop if the loss has not improved for three consecutive epochs. For each size and seed, both conditions use the same maximum training-token and optimizer-update budgets, optimizer schedule, and checkpoint-selection rule. We can tune hyperparamaters as necessary on development data.
+We train with AdamW, batches of 128 sequences, and dropout. We evaluate every model after every epoch using next-token loss on the real development split. Again, we keep the checkpoint with the lowest development loss and stop if the loss has not improved for three consecutive epochs. For each width and seed, all four conditions use the same maximum training-token and optimizer-update budgets, optimizer schedule, and checkpoint-selection rule. We can tune hyperparamaters as necessary on development data.
 
 \textbf{QQP fine-tuning.} We then fully fine tune every selected LM on QQP, updating all weights together with a new binary classification head on the final $[EOS]$ hidden state. As described before, we use around 9,000 QQP pairs for training and 1,000 for development, keeping all pairs linked through shared questions in the same split to prevent leakage. Each input is formatted as (question 1, $[SEP]$, question 2, $[EOS]$). We use AdamW, batch size 32, and dropout, selecting the fine-tuned checkpoint with the highest development balanced accuracy, stopping after two epochs without improvement. Again, we can tune hyperparameters as necessary on development data. 
 
@@ -72,10 +72,10 @@ We train with AdamW, batches of 128 sequences, and dropout. We evaluate both mod
 
 
 \section{Expected Outcomes}
-\textbf{Research questions.} (1) Does DFM-generated synthetic data improve autoregressive LMs' out-of-sample generalization and fine-tuning performance on QQP (our proxy for conceptual understanding), even without introducing external pretraining information? (2) How does the effect of DFM synthetic data on this performance vary across LM sizes?
+\textbf{Research questions.} (1) Does DFM-generated synthetic data improve autoregressive LMs' out-of-sample generalization and fine-tuning performance on QQP (our proxy for conceptual understanding), even without introducing external pretraining information? (2) How does the effect vary with the fraction of infilled blocks and with LM width?
 We expect the real/synthetic mixture to give modest improvements in QQP balanced accuracy, particularly for larger autoregressive LMs. We hypothesize larger models may be more prone to memorizing repeated passages, while partially regenerated text may encourage them to learn patterns that transfer across different wordings. On the other hand, synthetic text may also introduce grammatical or semantic errors, and theoretically there should be no additional training signal (since the generator itself is trained on the same dataset). We even think it is possible that the data-efficiency of the bidirectional generator could even potentially improve raw text prediction loss, though this is not the main hypothesis. 
 
-Our main result will be the difference in held-out QQP balanced accuracy between the mixed and real-only models at each size. This yields three paired seed differences, their mean and standard deviation, and relationship versus model size. We will also compare real-text training and development loss curves, the selected pretraining epochs, and compute used to compare convergence and some notions of training efficiency. Falling training loss with rising development loss could be treated as evidence of pretraining overfitting. The generator's reconstruction loss, the fraction of edited tokens, and a few example passages will help explain whether the synthetic data provided meaningful variation.
+For each width and mixture, we report the three paired seed differences in held-out QQP balanced accuracy relative to real-only, with their mean and standard deviation. We compare the dose response across widths. We will also compare real-text training and development loss curves, the selected pretraining epochs, and compute used to compare convergence and some notions of training efficiency. Falling training loss with rising development loss could be treated as evidence of pretraining overfitting. The generator's reconstruction loss, the fraction of edited tokens, and a few example passages will help explain whether the synthetic data provided meaningful variation.
 
 A positive QQP gain would suggest that DFM-generated variations help models learn representations that transfer to paraphrase detection, our proxy for conceptual understanding. If the synthetic-trained models consistently perform worse across seeds, generation errors may outweigh the benefits of variation. We can compare this statistic across the different model sizes to see how the effect scales (if it aligns with our larger-model $\Longrightarrow$ more benefit from reducing memorization hypothesis).
 
@@ -84,12 +84,12 @@ A positive QQP gain would suggest that DFM-generated variations help models lear
 \textbf{Milestones:} \\
 Nov. 5--11: First liaison meeting; split QQP training pairs into training/development sets (reserving official validation for testing); begin the separate GPT-2 replication and real-only AR pretraining across model sizes/seeds, get familiar with using cloud compute.\\
 Nov. 12--20: Design and train the generator, begin matched real + synthetic AR pretraining, and fine-tune at least one real-only QQP baseline to report an initial task result in the Midway Executive Summary.\\
-Nov. 19--25: Fine-tune the remaining models on QQP, and compare the two training conditions at all three model sizes on held-out QQP balanced accuracy and F1. \\
+Nov. 19--25: Fine-tune the remaining models on QQP, and compare all four conditions at all three model widths on held-out QQP balanced accuracy and F1.\\
 Nov. 26--Dec. 2: Second liaison meeting, gather results, and prepare the final poster.\\
 Dec. 4: Present findings.\\
 Dec. 5--10: Complete the Final Executive Summary and code submission.
 
-\textbf{Human work.} For pretraining, we can each train one of three total size of model for all 3 seeds and tune hyperparameters. For the DFM, we can each iterate on the architecture to improve its performance. Tony focuses on coding the pretraining pipeline and base model architectures, as well as the separate official GPT-2 baseline replication. Alex/Evelyn review the code and replication results. Each person trains a different size AR model for all 3 seeds, sharing results and cross-checking each other's work. Each person also experiments with the DFM to improve development performance. Evelyn focuses on pooling these improvements together to finalize the generator. Each person then trains their paired model on the synthetic data, and collects next-token held-out loss for both of their models (real-only, mixed). Alex builds and optimizes the pipeline for fine-tuning and collecting results, Tony/Evelyn review the code, then everyone can run both of their models through the pipeline. Everyone contributes together on writing documents and the presentation.
+\textbf{Human work.} For pretraining, we can each train one of three total size of model for all 3 seeds and tune hyperparameters. For the DFM, we can each iterate on the architecture to improve its performance. Tony focuses on coding the pretraining pipeline and base model architectures, as well as the separate official GPT-2 baseline replication. Alex/Evelyn review the code and replication results. Each person trains a different size AR model for all 3 seeds, sharing results and cross-checking each other's work. Each person also experiments with the DFM to improve development performance. Evelyn focuses on pooling these improvements together to finalize the generator. Each person then trains the three mixed conditions at their width and records held-out next-token loss for all four conditions at every seed. Alex builds and optimizes the pipeline for fine-tuning and collecting results, Tony/Evelyn review the code, then everyone can run both of their models through the pipeline. Everyone contributes together on writing documents and the presentation.
 
 \textbf{AI use.} We plan to use ChatGPT for document editing (for sanity-checks) and literature research, and avoid it for ideation, design, interpretation, and analysis. We anticipate a lot of agent coding/debugging (Codex, Claude Code) to execute our ideas and plans, ie. building the training pipeline. We plan to review this manually to make sure it aligns with our plan. We have already used AI to help us gather relevant research and make document edits in this proposal.
 

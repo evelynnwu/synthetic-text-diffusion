@@ -1,0 +1,65 @@
+{
+  "model": {
+    "activation_function": "gelu_new",
+    "architectures": [
+      "GPT2LMHeadModel"
+    ],
+    "attn_pdrop": 0.1,
+    "bos_token_id": 1,
+    "dtype": "float32",
+    "embd_pdrop": 0.1,
+    "eos_token_id": 2,
+    "initializer_range": 0.02,
+    "layer_norm_epsilon": 1e-05,
+    "model_type": "gpt2",
+    "n_ctx": 1024,
+    "n_embd": 768,
+    "n_head": 12,
+    "n_inner": null,
+    "n_layer": 12,
+    "n_positions": 1024,
+    "reorder_and_upcast_attn": false,
+    "resid_pdrop": 0.1,
+    "scale_attn_by_inverse_layer_idx": false,
+    "scale_attn_weights": true,
+    "summary_activation": null,
+    "summary_first_dropout": 0.1,
+    "summary_proj_to_labels": true,
+    "summary_type": "cls_index",
+    "summary_use_proj": true,
+    "task_specific_params": {
+      "text-generation": {
+        "do_sample": true,
+        "max_length": 50
+      }
+    },
+    "transformers_version": "4.57.3",
+    "use_cache": true,
+    "vocab_size": 16384
+  },
+  "data": {
+    "dataset_name": "BabyLM-community/BabyLM-2026-Strict-Small",
+    "seq_len": 512,
+    "words_per_epoch": 10000000
+  },
+  "training": {
+    "seed": 42,
+    "batch_size": 16,
+    "learning_rate": 5e-05,
+    "weight_decay": 0,
+    "max_epochs": 10,
+    "warmup_ratio": 0.01,
+    "gradient_clip_norm": 1
+  },
+  "upstream": {
+    "base_folder": "experiments",
+    "checkpoint_dir": "experiments/BabyLM-2026-Strict-Small/checkpoints",
+    "expdir": "experiments/BabyLM-2026-Strict-Small",
+    "experiment_name": "BabyLM-2026-Strict-Small",
+    "logdir": "experiments/BabyLM-2026-Strict-Small/logging",
+    "sft_learning_rate": 5e-05,
+    "use_wandb": false,
+    "wandb_experiment_name": "experiment_name",
+    "wandb_project_name": "babylm_gpt2"
+  }
+}

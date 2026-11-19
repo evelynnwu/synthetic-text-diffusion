@@ -1,0 +1,5 @@
+{
+  "selected_epoch": 10,
+  "checkpoint_words": 100000000,
+  "final_logged_train_loss": 3.2230242496128185
+}

@@ -1,0 +1,6 @@
+{
+  "task": "qqp",
+  "base_model": "../pretrain/best_model",
+  "checkpoint_format": "BabyLM evaluator state_dict",
+  "num_labels": 2
+}

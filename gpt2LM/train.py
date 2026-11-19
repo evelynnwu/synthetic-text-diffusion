@@ -7,8 +7,12 @@ from pathlib import Path
 import torch
 from transformers import set_seed
 
-from .data import prepare_data
-from .mixed_data import prepare_mixed_data
+from .data import DATASET, DATASET_REVISION, prepare_data
+from .mixed_data import (
+    DEFAULT_SYNTHETIC_PERCENT,
+    SWEEP_SYNTHETIC_PERCENTS,
+    prepare_mixed_data,
+)
 from .model import build_model
 from .trainer import Trainer
 
@@ -27,28 +31,41 @@ def main():
     parser.add_argument(
         "--synthetic",
         type=Path,
-        help="Tokenized synthetic blocks (.npy) for a 70/30 run.",
+        help="Tokenized synthetic blocks (.npy) for a mixed run.",
+    )
+    parser.add_argument(
+        "--synthetic-percent",
+        type=int,
+        choices=SWEEP_SYNTHETIC_PERCENTS,
+        help="Percentage of training blocks drawn from the infill pool (default: 30).",
     )
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()
 
     config_path = PACKAGE_DIR / "configs" / f"model{args.width}.json"
     config = json.loads(config_path.read_text(encoding="utf-8"))
+    data_config = config["data"]
     training = config["training"]
+    if data_config["dataset_name"] == DATASET:
+        data_config["dataset_revision"] = DATASET_REVISION
     if args.seed is not None:
         training["seed"] = args.seed
     if args.synthetic is not None:
         if not args.synthetic.is_file():
             parser.error(f"Synthetic data file does not exist: {args.synthetic}")
-        config["data"]["synthetic_path"] = str(args.synthetic.resolve())
+        data_config["synthetic_path"] = str(args.synthetic.resolve())
 
     seed = training["seed"]
     if not 0 <= seed < 2**32:
         parser.error("Seed must be in the range 0 to 2**32 - 1.")
     run_name = f"width{args.width}_seed{seed}"
-    mixed = config["data"].get("synthetic_path") is not None
+    mixed = data_config.get("synthetic_path") is not None
+    if args.synthetic_percent is not None and not mixed:
+        parser.error("--synthetic-percent requires --synthetic.")
     if mixed:
-        run_name += "_mixed"
+        synthetic_percent = args.synthetic_percent or DEFAULT_SYNTHETIC_PERCENT
+        data_config["synthetic_percent"] = synthetic_percent
+        run_name += "_mixed" if args.synthetic_percent is None else f"_synth{synthetic_percent}"
     output_dir = args.output_dir or PACKAGE_DIR / "results" / run_name
     if output_dir.exists():
         parser.error(f"Output directory already exists: {output_dir}")

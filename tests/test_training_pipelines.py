@@ -1,3 +1,5 @@
+import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -5,28 +7,71 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import numpy as np
+import torch
 from transformers import GPT2Config, GPT2LMHeadModel
 
 import replicate_babylm as replication
+from gpt2LM.data import (
+    DATASET,
+    DATASET_REVISION,
+    DEFAULT_TOKENIZER_PATH,
+    load_babylm_splits,
+    load_tokenizer,
+)
 from gpt2LM.mixed_data import MixedSampler, prepare_mixed_data
 from gpt2LM.trainer import Trainer
 
 
 class TrainingTests(unittest.TestCase):
     def test_mixed_sampler_matches_real_epoch_size_and_is_reproducible(self):
-        sampler = MixedSampler(num_real=20, num_synthetic=4, seed=22)
-        repeat = MixedSampler(num_real=20, num_synthetic=4, seed=22)
-        for _ in range(2):
-            indices = list(sampler)
-            self.assertEqual(indices, list(repeat))
-            self.assertEqual(len(indices), 20)
-            real = [index for index in indices if index < 20]
-            synthetic = [index for index in indices if index >= 20]
-            self.assertEqual(len(set(real)), 14)
-            self.assertEqual(len(synthetic), 6)
-            self.assertEqual(set(synthetic), {20, 21, 22, 23})
+        for percent, synthetic_count in ((30, 6), (50, 10), (70, 14)):
+            with self.subTest(percent=percent):
+                sampler = MixedSampler(20, 4, 22, percent)
+                repeat = MixedSampler(20, 4, 22, percent)
+                for _ in range(2):
+                    indices = list(sampler)
+                    self.assertEqual(indices, list(repeat))
+                    self.assertEqual(len(indices), 20)
+                    real = [index for index in indices if index < 20]
+                    synthetic = [index for index in indices if index >= 20]
+                    self.assertEqual(len(real), 20 - synthetic_count)
+                    self.assertEqual(len(real), len(set(real)))
+                    self.assertEqual(len(synthetic), synthetic_count)
+                    self.assertEqual(set(synthetic), {20, 21, 22, 23})
         with self.assertRaises(ValueError):
             MixedSampler(num_real=20, num_synthetic=0, seed=22)
+
+    def test_project_split_verifies_ordered_corpus_before_splitting(self):
+        lines = ["first", "second", "third"]
+        digest = hashlib.sha256()
+        for line in lines:
+            digest.update(len(line).to_bytes(8, "big"))
+            digest.update(line.encode("utf-8"))
+        with (
+            patch("gpt2LM.data.DATASET_TEXT_SHA256", digest.hexdigest()),
+            patch("gpt2LM.data.load_dataset", return_value={"train": {"text": lines}}) as download,
+        ):
+            splits = load_babylm_splits(chunk_lines=1)
+            download.assert_called_once_with(DATASET, revision=DATASET_REVISION)
+            download.return_value = {"train": {"text": list(reversed(lines))}}
+            with self.assertRaisesRegex(ValueError, "row order differs from pinned revision"):
+                load_babylm_splits()
+        self.assertEqual(
+            sorted(line for lines in splits.values() for line in lines),
+            lines,
+        )
+
+    def test_bundled_tokenizer_rejects_changed_content(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            altered = root / DEFAULT_TOKENIZER_PATH
+            altered.parent.mkdir()
+            altered.write_text("{}", encoding="utf-8")
+            with (
+                patch("gpt2LM.data.REPO_ROOT", root),
+                self.assertRaisesRegex(ValueError, "bundled BabyLM tokenizer has changed"),
+            ):
+                load_tokenizer()
 
     def test_invalid_synthetic_inputs_fail_before_corpus_download(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -98,6 +143,38 @@ class TrainingTests(unittest.TestCase):
 
 
 class ReplicationTests(unittest.TestCase):
+    def test_export_recovers_recorded_dataset_revision(self):
+        with tempfile.TemporaryDirectory() as directory:
+            run = Path(directory)
+            experiment = run / "experiments" / replication.DATASET
+            source_checkpoint = experiment / "checkpoints" / "epoch_100M" / "latest_student.pt"
+            source_checkpoint.parent.mkdir(parents=True)
+            model_config = GPT2Config(vocab_size=8, n_embd=8, n_layer=1, n_head=1)
+            model_config.save_pretrained(run / "configs" / replication.DATASET)
+            torch.save(GPT2LMHeadModel(model_config).state_dict(), source_checkpoint)
+            tokenizer_dir = run / "tokenizers" / replication.DATASET
+            tokenizer_dir.mkdir(parents=True)
+            for name in ("tokenizer.json", "tokenizer_config.json"):
+                (tokenizer_dir / name).write_text("{}", encoding="utf-8")
+            logs = experiment / "logging"
+            logs.mkdir()
+            (logs / "exp_cfg.yaml").write_text(
+                f"dataset: {replication.DATASET}\nn_epochs: 1\n"
+                "words_per_epoch: 100000000\ndatapoint_length: 16\nseed: 42\n"
+                "batch_size: 2\nlearning_rate: 0.001\nweight_decay: 0\n"
+                "warmup_ratio: 0.01\ngradient_clip_norm: 1\n",
+                encoding="utf-8",
+            )
+            replication.write_json(run / "config.json", {"data": {"revision": "saved-pin"}})
+            torch.save({"loss": 3.0}, logs / "epoch_0_metrics.pth")
+
+            replication.export_checkpoint(run)
+
+            config = json.loads((run / "config.json").read_text(encoding="utf-8"))
+            self.assertEqual(config["data"]["revision"], "saved-pin")
+            weights = torch.load(run / "best.pt", map_location="cpu", weights_only=True)
+            self.assertEqual(weights["config"], config)
+
     def test_official_pretraining_requires_cuda_bfloat16(self):
         with (
             patch("torch.cuda.is_available", return_value=True),
@@ -161,11 +238,19 @@ class ReplicationTests(unittest.TestCase):
                 self.assertEqual(
                     command[:2], ("-m", "evaluation_pipeline.finetune.run")
                 )
-                result_dir = args.output_dir / "model" / "main" / "finetune" / "qqp"
+                upstream = Path(command[command.index("--results_dir") + 1])
+                result_dir = upstream / "model" / "main" / "finetune" / "qqp"
                 result_dir.mkdir(parents=True)
                 (result_dir / "results.txt").write_text(
                     "accuracy: 0.7\nf1: 0.625\n", encoding="utf-8"
                 )
+                (result_dir / "predictions.json").write_text(
+                    '{"qqp":{"predictions":[]}}', encoding="utf-8"
+                )
+                save_dir = Path(command[command.index("--save_dir") + 1])
+                checkpoint_dir = save_dir / "model" / "qqp"
+                checkpoint_dir.mkdir(parents=True)
+                (checkpoint_dir / "model.pt").write_bytes(b"original checkpoint")
 
             with (
                 patch.object(replication, "snapshot_download", return_value=snapshot),
@@ -174,6 +259,11 @@ class ReplicationTests(unittest.TestCase):
             ):
                 replication.qqp(args)
             self.assertIn("QQP F1 62.50 (published 61.67)", output.call_args.args[0])
+            self.assertEqual(
+                sorted(path.name for path in args.output_dir.iterdir()),
+                ["best.pt", "config.json", "predictions.json", "results.txt", "summary.json"],
+            )
+            self.assertEqual((args.output_dir / "best.pt").read_bytes(), b"original checkpoint")
 
 
 if __name__ == "__main__":

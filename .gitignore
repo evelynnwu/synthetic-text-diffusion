@@ -61,11 +61,16 @@ catboost_info/
 wandb/
 mlruns/
 
-# Share the completed real-only baseline.
+# Share the completed real-only baselines.
 !/gpt2LM/results/
 /gpt2LM/results/*
 !/gpt2LM/results/width256_seed11/
-!/gpt2LM/results/width256_seed11/*.pt
+!/gpt2LM/results/width256_seed22/
+!/gpt2LM/results/width256_seed33/
+!/gpt2LM/results/width256_seed*/*.pt
+
+# Keep the saved replication artifacts available to collaborators.
+!/replication/*/best.pt
 
 # === Environment & IDEs ===
 .DS_Store
