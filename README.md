@@ -1,5 +1,6 @@
 # synthetic-text-diffusion
 
+
 ## Project model pretraining
 
 Install `requirements.txt`, then run from the repository root.
