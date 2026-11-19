@@ -1,7 +1,7 @@
 from pathlib import Path
 from tokenizers import Tokenizer, models, trainers, pre_tokenizers, decoders
 
-from trainer import load_babylm_splits
+from gpt2LM.data import load_babylm_splits
 
 tokenizer = Tokenizer(models.BPE()) # BPE stands for Byte-Pair encoding
 
