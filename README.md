@@ -5,7 +5,7 @@
 Install `requirements.txt`, then run from the repository root.
 
 ```sh
-python -m gpt2LM.train --width 256 --seed 11
+python -m gpt2LM.train --width 256 --seed 11 --output-dir gpt2LM/results/width256_seed11_rerun
 python -m gpt2LM.train --width 256 --seed 11 --synthetic data/dfm_train.npy
 ```
 
@@ -23,6 +23,12 @@ losses in `metrics.jsonl`, the selected Hugging Face checkpoint and
 tokenizer in `best_model/`, and the selected checkpoint's real-text train,
 development, and test losses in `summary.json`. Use a fresh `--output-dir`
 for reruns. Use development loss for model selection.
+
+The completed real-only baseline is in `gpt2LM/results/width256_seed11/`.
+Use the full `best_model/` directory for fine-tuning. The run directory also
+contains the metrics, final summary, and shared split verification. Its `.pt`
+training checkpoints use Git LFS. Run `git lfs pull` to fetch those checkpoints
+if your clone contains only LFS pointers.
 
 For project QQP fine-tuning, load the selected checkpoint and its tokenizer,
 register `[SEP]` with `tokenizer.add_special_tokens({"sep_token": "[SEP]"})`,

@@ -61,6 +61,12 @@ catboost_info/
 wandb/
 mlruns/
 
+# Share the completed real-only baseline.
+!/gpt2LM/results/
+/gpt2LM/results/*
+!/gpt2LM/results/width256_seed11/
+!/gpt2LM/results/width256_seed11/*.pt
+
 # === Environment & IDEs ===
 .DS_Store
 Thumbs.db

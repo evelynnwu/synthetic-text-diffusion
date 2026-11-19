@@ -8,17 +8,21 @@ fixtures.
 
 By November 20
 
-[ ] Start real-only pretraining. Verify the shared BabyLM split, launch width 256 with
-    seed 11, and hand the best checkpoint to Alex. (Tony)
+[x] Complete project real-only pretraining. Verified the shared BabyLM split and
+    finished width 256, seed 11. Epoch 20 was selected with dev loss 3.1058 and
+    test loss 3.2590. Artifacts are in gpt2LM/results/width256_seed11/.
+
+[ ] Hand off the project checkpoint. Share best_model/ and summary.json from the
+    real-only run for project QQP fine-tuning.
 
 [ ] Get the first QQP result. Keep pairs linked by shared questions together when
     splitting roughly 9,000/1,000 for train/dev. Add [SEP] at fine-tuning, classify from
     [EOS], and report dev balanced accuracy. Reserve official validation for final
-    testing. (Alex)
+    testing.
 
 [ ] Generate synthetic training blocks. Train discrete flow matching (DFM) on BabyLM
     training data. Select by masked dev loss, infill 30% of tokens over 16 steps,
-    spot-check samples, and export 128-token blocks for the first 70/30 run. (Evelyn)
+    spot-check samples, and export 128-token blocks for the first 70/30 run.
 
 By November 25
 
@@ -29,9 +33,13 @@ By November 25
 [ ] Summarize the results. Report held-out QQP balanced accuracy and F1, paired gains by
     width with mean and standard deviation, and real-text test loss. (Team)
 
-[ ] Run the official replication. Start upstream pretraining in parallel with project
-    runs. Score the checkpoint with the official evaluator and record QQP F1 beside the
-    published 61.67. (Tony)
+[ ] Replicate the official BabyLM Strict-Small GPT-2 baseline. Set up the pinned
+    upstream checkouts and Python environments in README.md and record the checkout
+    commits. Run replicate_babylm.py pretrain alongside the project runs to train and
+    export the upstream 100M-word checkpoint.
+
+[ ] Score the official replication on QQP. Run replicate_babylm.py qqp on the upstream
+    checkpoint and record the official evaluator's F1 beside the published 61.67.
 
 Poster and Submission
 
