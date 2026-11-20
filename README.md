@@ -1,5 +1,18 @@
 # synthetic-text-diffusion
 
+## DFM generator
+
+See [dfm/README.md](dfm/README.md) for the proposal-aligned model, Meta Flow
+Matching integration, training/resume commands, and synthetic-pool export.
+
+```sh
+python -m dfm.train --device cuda --output-dir dfm/results/seed11
+python -m dfm.generate --checkpoint dfm/results/seed11/best.pt --output-dir data/dfm_pool --device cuda
+```
+
+Use `data/dfm_pool/dfm_train.npy` with the mixed-data pretraining commands below.
+For a CPU check without a corpus download, add `--smoke-test --device cpu` to
+the training command and choose a separate output directory.
 
 ## Project model pretraining
 
