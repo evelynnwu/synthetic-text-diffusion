@@ -1,3 +1,5 @@
+import copy
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,12 +10,13 @@ import torch
 from torch.utils.data import DataLoader
 
 from dfm.flow import corrupt, masked_cross_entropy
+from dfm.data import prepare
 from dfm.generate import export_pool
 from dfm.model import DFMModel
 from dfm.sampling import infill
-from dfm.train import seed_all
+from dfm.train import DEFAULT_CONFIG, seed_all
 from dfm.trainer import Trainer, atomic_save
-from gpt2LM.data import TokenBlockDataset, load_tokenizer
+from gpt2LM.data import TokenBlockDataset, load_tokenizer, prepare_data
 from gpt2LM.mixed_data import load_synthetic_blocks
 
 
@@ -100,6 +103,96 @@ class DFMTests(unittest.TestCase):
         self.assertTrue(torch.equal(again, trajectory[-1]))
         unchanged, _ = infill(model, clean, 1, edit_mask=torch.zeros_like(mask))
         self.assertTrue(torch.equal(unchanged, clean))
+
+    def test_default_architecture_backward_and_sampling_do_not_see_hidden_answers(self):
+        seed_all(0)
+        config = json.loads(DEFAULT_CONFIG.read_text())
+        model = DFMModel(**config['model'], vocab_size=8192, seq_len=128)
+        self.assertEqual(sum(p.numel() for p in model.parameters()), 14_146_304)
+        clean = torch.arange(4, 132)[None, :]
+        mask = torch.zeros_like(clean, dtype=torch.bool)
+        mask[:, ::3] = True
+        logits = model(clean.masked_fill(mask, 1), torch.tensor([0.7]))
+        self.assertEqual(logits.shape, (1, 128, 8192))
+        loss, count = masked_cross_entropy(logits, clean, mask)
+        (loss / count).backward()
+        for name, parameter in model.named_parameters():
+            self.assertIsNotNone(parameter.grad, name)
+            self.assertTrue(torch.isfinite(parameter.grad).all(), name)
+        self.assertGreater(model.blocks[0].self_attn.in_proj_weight.grad.abs().sum().item(), 0)
+        self.assertGreater(model.time_mlp[0].weight.grad.abs().sum().item(), 0)
+
+        calls = []
+        handle = model.register_forward_pre_hook(lambda module, args: calls.append(args[1].clone()))
+        try:
+            first, _ = infill(model, clean, 1, edit_mask=mask)
+        finally:
+            handle.remove()
+        self.assertEqual(len(calls), 16)
+        self.assertTrue(torch.allclose(torch.cat(calls), torch.linspace(0.7, 1, 17)[:-1]))
+        other_answers = clean.masked_fill(mask, 500)
+        second, _ = infill(model, other_answers, 1, edit_mask=mask)
+        self.assertTrue(torch.equal(first, second))
+
+    def test_dfm_and_ar_use_identical_data_blocks_and_token_ids(self):
+        config = json.loads(DEFAULT_CONFIG.read_text())
+        # Distinct fixture text for each split exercises the real tokenization/packing path.
+        texts = {name: [text * 150] for name, text in [
+            ('train', 'The red bird sings. '),
+            ('val', 'A blue boat sails. '),
+            ('test', 'Some green trees grow. ')]}
+        with tempfile.TemporaryDirectory() as directory:
+            config['data']['cache_dir'] = directory
+            with patch('gpt2LM.data.load_babylm_splits', return_value=texts) as split:
+                ar_tokenizer, ar_loaders = prepare_data(copy.deepcopy(config))
+                dfm_tokenizer, dfm_loaders = prepare(config)
+            self.assertEqual(split.call_args_list[0], split.call_args_list[1])
+            self.assertEqual(ar_tokenizer.get_vocab(), dfm_tokenizer.get_vocab())
+            for name in texts:
+                self.assertTrue(np.array_equal(
+                    ar_loaders[name].dataset.blocks, dfm_loaders[name].dataset.blocks))
+            for other in ['val', 'test']:
+                self.assertFalse(np.array_equal(dfm_loaders['train'].dataset.blocks[0],
+                                                dfm_loaders[other].dataset.blocks[0]))
+
+    def test_accumulation_weights_masked_targets_and_handles_partial_group(self):
+        seed_all(0)
+        config, _ = fixture()
+        config['model']['dropout'] = 0.0
+        blocks = np.tile(np.arange(4, 12, dtype=np.int32), (7, 1))
+        blocks[:, 0] = np.arange(4, 11)  # Vary masked-target counts by sequence.
+
+        def fixed_corruption(clean, mask_id):
+            mask = torch.arange(clean.shape[1])[None, :] < (clean[:, :1] % 4)
+            return clean.masked_fill(mask, mask_id), torch.full((len(clean),), 0.7), mask
+
+        with tempfile.TemporaryDirectory() as directory:
+            base = DFMModel(**config['model'])
+            results = []
+            for batch_size, accumulation in [(2, 4), (7, 1)]:
+                local = copy.deepcopy(config)
+                local['training']['gradient_accumulation_steps'] = accumulation
+                loader = DataLoader(TokenBlockDataset(blocks), batch_size=batch_size)
+                trainer = Trainer(copy.deepcopy(base), {'train': loader}, local, directory)
+                gradients = {}
+                original_step = trainer.optimizer.step
+
+                def record_step():
+                    gradients.update({name: p.grad.clone()
+                                      for name, p in trainer.model.named_parameters()})
+                    original_step()
+
+                with patch('dfm.trainer.corrupt', side_effect=fixed_corruption), \
+                     patch.object(trainer.optimizer, 'step', side_effect=record_step):
+                    loss = trainer.train_one_epoch()
+                self.assertEqual(trainer.global_step, 1)
+                results.append((loss, gradients))
+            self.assertAlmostEqual(results[0][0], results[1][0], places=5)
+            # Compare normalized gradients: Adam can amplify floating-point noise
+            # in theoretically zero gradients (e.g. the attention key bias).
+            for name in results[0][1]:
+                self.assertTrue(torch.allclose(results[0][1][name], results[1][1][name],
+                                               atol=1e-7, rtol=1e-5), name)
 
     def test_dev_evaluation_is_fixed_and_does_not_consume_training_rng(self):
         config, loaders = fixture()
