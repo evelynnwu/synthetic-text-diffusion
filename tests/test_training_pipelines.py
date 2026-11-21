@@ -11,6 +11,7 @@ import torch
 from transformers import GPT2Config, GPT2LMHeadModel
 
 import replicate_babylm as replication
+from gpt2LM import train as project_train
 from gpt2LM.data import (
     DATASET,
     DATASET_REVISION,
@@ -116,7 +117,9 @@ class TrainingTests(unittest.TestCase):
             tempfile.TemporaryDirectory() as directory,
             patch("torch.cuda.is_available", return_value=False),
         ):
-            output = Path(directory)
+            root = Path(directory)
+            output = root / "run"
+            best_checkpoint = root / "best.pt"
             trainer = Trainer(model, [], [], config, output)
             with (
                 patch.object(trainer, "train_one_epoch", return_value=1.0),
@@ -124,7 +127,7 @@ class TrainingTests(unittest.TestCase):
                     trainer, "evaluate", side_effect=[1.1, 1.0, 1.1, 1.2, 1.3]
                 ),
             ):
-                trainer.fit()
+                trainer.fit(best_checkpoint)
 
             def interrupted_save(_checkpoint, temporary_path):
                 temporary_path.write_bytes(b"partial checkpoint")
@@ -134,18 +137,60 @@ class TrainingTests(unittest.TestCase):
                 patch("gpt2LM.trainer.torch.save", side_effect=interrupted_save),
                 self.assertRaisesRegex(OSError, "interrupted write"),
             ):
-                trainer.save_checkpoint("best.pt", 5, 1.0, 1.4)
-            self.assertFalse((output / "best.tmp").exists())
-            trainer.load_checkpoint(output / "best.pt")
+                trainer.save_checkpoint(best_checkpoint, 5, 1.0, 1.4)
+            self.assertFalse(best_checkpoint.with_suffix(".tmp").exists())
+            trainer.load_checkpoint(best_checkpoint)
             self.assertEqual(trainer.start_epoch, 2)
             self.assertEqual(trainer.best_val_loss, 1.0)
-            self.assertTrue((output / "checkpoint_epoch_5.pt").is_file())
+            self.assertEqual(list(root.rglob("*.pt")), [best_checkpoint])
+
+    def test_project_run_delivers_only_export_and_run_records(self):
+        config = {
+            "model": {"n_embd": 8, "n_layer": 1, "n_head": 1, "n_positions": 16},
+            "data": {"dataset_name": DATASET, "seq_len": 3},
+            "training": {
+                "seed": 11,
+                "learning_rate": 0.001,
+                "weight_decay": 0.0,
+                "gradient_accumulation_steps": 1,
+                "max_epochs": 1,
+                "early_stopping_patience": 3,
+            },
+        }
+        tokenizer = load_tokenizer()
+        loader = torch.utils.data.DataLoader(torch.tensor([[1, 2, 3]]), batch_size=1)
+        loaders = {"train": loader, "val": loader, "test": loader}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "run"
+            configs = root / "configs"
+            configs.mkdir()
+            replication.write_json(configs / "model256.json", config)
+            with (
+                patch.object(project_train, "PACKAGE_DIR", root),
+                patch.object(project_train, "prepare_data", return_value=(tokenizer, loaders)),
+                patch("sys.argv", ["train", "--output-dir", str(output)]),
+                patch("torch.cuda.is_available", return_value=False),
+                patch("gpt2LM.trainer.torch.save", wraps=torch.save) as save_checkpoint,
+            ):
+                project_train.main()
+            save_checkpoint.assert_called_once()
+            working_file = save_checkpoint.call_args.args[1]
+            self.assertFalse(working_file.is_relative_to(output))
+            self.assertFalse(working_file.parent.exists())
+            self.assertEqual(
+                {path.name for path in output.iterdir()},
+                {"best_model", "config.json", "metrics.jsonl", "summary.json"},
+            )
+            self.assertTrue((output / "best_model" / "model.safetensors").is_file())
+            self.assertTrue((output / "best_model" / "tokenizer.json").is_file())
 
 
 class ReplicationTests(unittest.TestCase):
     def test_export_recovers_recorded_dataset_revision(self):
         with tempfile.TemporaryDirectory() as directory:
-            run = Path(directory)
+            run = Path(directory) / "upstream"
+            output = Path(directory) / "delivery"
             experiment = run / "experiments" / replication.DATASET
             source_checkpoint = experiment / "checkpoints" / "epoch_100M" / "latest_student.pt"
             source_checkpoint.parent.mkdir(parents=True)
@@ -168,12 +213,16 @@ class ReplicationTests(unittest.TestCase):
             replication.write_json(run / "config.json", {"data": {"revision": "saved-pin"}})
             torch.save({"loss": 3.0}, logs / "epoch_0_metrics.pth")
 
-            replication.export_checkpoint(run)
+            replication.export_checkpoint(run, output_dir=output)
 
-            config = json.loads((run / "config.json").read_text(encoding="utf-8"))
+            config = json.loads((output / "config.json").read_text(encoding="utf-8"))
             self.assertEqual(config["data"]["revision"], "saved-pin")
-            weights = torch.load(run / "best.pt", map_location="cpu", weights_only=True)
-            self.assertEqual(weights["config"], config)
+            self.assertEqual(
+                {path.name for path in output.iterdir()},
+                {"best_model", "config.json", "metrics.jsonl", "summary.json"},
+            )
+            self.assertTrue((output / "best_model" / "model.safetensors").is_file())
+            self.assertTrue(source_checkpoint.is_file())
 
     def test_official_pretraining_requires_cuda_bfloat16(self):
         with (
@@ -251,6 +300,7 @@ class ReplicationTests(unittest.TestCase):
                 checkpoint_dir = save_dir / "model" / "qqp"
                 checkpoint_dir.mkdir(parents=True)
                 (checkpoint_dir / "model.pt").write_bytes(b"original checkpoint")
+                (checkpoint_dir / "epoch_1.pt").write_bytes(b"intermediate checkpoint")
 
             with (
                 patch.object(replication, "snapshot_download", return_value=snapshot),

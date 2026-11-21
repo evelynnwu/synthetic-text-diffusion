@@ -1,88 +1,14 @@
-# === Python ===
+# Local development files
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-env/
+*.pyc
 .venv/
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-*.egg-info/
-.installed.cfg
-*.egg
-
-# === Virtual & Conda Environments ===
-.env
-.venv
-env/
 venv/
-ENV/
-conda-env/
-
-# === Jupyter Notebook ===
-.ipynb_checkpoints
-*tf_log*
-*.local.html
-
-# === Data & Large Assets ===
-data/
-datasets/
-*.csv
-*.parquet
-*.h5
-*.hdf5
-*.pkl
-*.pickle
-*.npy
-*.npz
-
-# === Models & Checkpoints ===
-models/
-checkpoints/
-results/
-*.pt
-*.pth
-*.ckpt
-*.onnx
-*.pb
-*.weights
-*.bin
-catboost_info/
-wandb/
-mlruns/
-
-# Share the completed real-only baselines.
-!/gpt2LM/results/
-/gpt2LM/results/*
-!/gpt2LM/results/width256_seed11/
-!/gpt2LM/results/width256_seed22/
-!/gpt2LM/results/width256_seed33/
-!/gpt2LM/results/width256_seed*/*.pt
-
-# Keep the saved replication artifacts available to collaborators.
-!/replication/*/best.pt
-
-# === Environment & IDEs ===
+.env
+.ipynb_checkpoints/
 .DS_Store
 Thumbs.db
-.vscode/
-.idea/
-*.swp
-*.swo
 
-# === Logs & Caching ===
-*.log
-logs/
-.pytest_cache/
-.coverage
-htmlcov/
+# Local data, upstream work files, and W&B logs
+/data/
+.upstream/
+wandb/

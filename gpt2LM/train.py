@@ -77,9 +77,11 @@ def main():
     output_dir.mkdir(parents=True, exist_ok=False)
 
     trainer = Trainer(model, loaders["train"], loaders["val"], config, output_dir)
-    trainer.fit()
+    with tempfile.TemporaryDirectory() as working_dir:
+        best_checkpoint = Path(working_dir) / "best.pt"
+        trainer.fit(best_checkpoint)
+        best = torch.load(best_checkpoint, map_location="cpu", weights_only=True)
 
-    best = torch.load(output_dir / "best.pt", map_location="cpu", weights_only=True)
     trainer.model.load_state_dict(best["model"])
     with tempfile.TemporaryDirectory(dir=output_dir) as staging:
         model_dir = Path(staging) / "model"

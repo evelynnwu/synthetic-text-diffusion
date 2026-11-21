@@ -37,8 +37,10 @@ The completed width-256 real-only runs are under `gpt2LM/results/` as
 pinned BabyLM corpus revision and verifies the ordered text as soon as it
 loads, including when running offline. It also checks the bundled tokenizer
 when opening it.
-Model weights and training checkpoints use Git LFS. Run `git lfs pull` if a
-clone contains only pointers.
+Share each run's `best_model/`, `config.json`, `metrics.jsonl`, and
+`summary.json`. The exported weights use Git LFS. Run `git lfs pull` if a
+clone contains only pointers. The runner uses a system temporary directory
+for the working checkpoint and removes it after loading the selected model.
 
 For project QQP fine-tuning, load the selected checkpoint and its tokenizer,
 register `[SEP]` with `tokenizer.add_special_tokens({"sep_token": "[SEP]"})`,
@@ -67,24 +69,25 @@ python replicate_babylm.py qqp ../babylm-eval --model results/replication-pretra
 ```
 
 The first command trains the official configuration from scratch and
-packages its 100M-word checkpoint as `best.pt` and `best_model/`. If training
-finishes but packaging is interrupted, run
-`python replicate_babylm.py export results/replication-pretrain` against the
-original training directory. It reads the existing checkpoint, tokenizer,
-logs, and recorded dataset revision. The wrapper
+exports the 100M-word model to `best_model/` with its run config, epoch
+losses, and summary. Both launchers keep upstream work files under
+`.upstream/<run-name>/` beside the delivery directory. To package a
+completed pretraining run after an interruption, use
+`python replicate_babylm.py export results/.upstream/replication-pretrain --output-dir results/replication-pretrain`.
+The exporter reads the checkpoint, tokenizer, logs, and recorded dataset
+revision from the upstream directory. The wrapper
 defaults to pretraining seed 42 because the upstream default draws a seed
 randomly. The second command uses the official QQP train and validation
 files and checkpoint selection by F1. The launcher prints the reproduced
 and published F1 scores on the same 0–100 scale.
 
 The saved replication pretraining run is in `replication/pretrain/`. It uses
-the same `config.json`, `metrics.jsonl`, `summary.json`, `best.pt`, and
-Hugging Face `best_model/` layout as project runs. Load `best.pt` for the
-100M-word weights and model config, or use `best_model/` for Hugging Face
-loading and QQP. The replication `best.pt` contains weights and metadata.
+the same `config.json`, `metrics.jsonl`, `summary.json`, and Hugging Face
+`best_model/` layout as project runs. Load `best_model/` for the 100M-word
+model and its tokenizer for QQP.
 Resuming upstream training requires the original optimizer checkpoints, which
 the upstream trainer saves under `experiments/BabyLM-2026-Strict-Small/checkpoints/`
-in a full training run. The saved replication copy has the 100M-word weights.
+in a full training run.
 
 `config.json` records the resolved replication settings. Warmup and gradient
 clipping are under `training`. Upstream naming, paths, logging, and SFT

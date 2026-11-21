@@ -156,7 +156,7 @@ class Trainer:
 
     return total_loss / total_tokens
 
-  def fit(self):
+  def fit(self, best_checkpoint):
     for epoch in range(self.start_epoch, self.max_epochs):
       train_loss = self.train_one_epoch()
       val_loss = self.evaluate()
@@ -164,7 +164,7 @@ class Trainer:
       if val_loss < self.best_val_loss:
         self.best_val_loss = val_loss
         self.epochs_without_improvement = 0
-        self.save_checkpoint("best.pt", epoch, train_loss, val_loss)
+        self.save_checkpoint(best_checkpoint, epoch, train_loss, val_loss)
       else:
         self.epochs_without_improvement += 1
 
@@ -178,16 +178,7 @@ class Trainer:
         file.write(json.dumps(metrics) + "\n")
       print(f"Epoch {epoch + 1}: train loss {train_loss:.4f}, dev loss {val_loss:.4f}", flush=True)
 
-      break_out = self.epochs_without_improvement >= self.early_stopping_patience
-      if (epoch + 1) % 5 == 0 or epoch + 1 == self.max_epochs or break_out:
-        self.save_checkpoint(
-          filename=f"checkpoint_epoch_{epoch + 1}.pt",
-          epoch=epoch,
-          train_loss=train_loss,
-          val_loss=val_loss,
-        )
-
-      if break_out:
+      if self.epochs_without_improvement >= self.early_stopping_patience:
         print("Stopping: validation loss has stopped improving.")
         break
         
