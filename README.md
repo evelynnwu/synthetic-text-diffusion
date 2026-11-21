@@ -6,7 +6,7 @@
 Install `requirements.txt`, then run from the repository root.
 
 ```sh
-python -m gpt2LM.train --width 320 --seed 11
+python -m gpt2LM.train --width 320 --seed 11 --output-dir gpt2LM/results/width320_seed11_rerun
 python -m gpt2LM.train --width 256 --seed 11 --synthetic data/dfm_train.npy --synthetic-percent 50
 ```
 
@@ -30,6 +30,9 @@ losses in `metrics.jsonl`, the selected Hugging Face checkpoint and
 tokenizer in `best_model/`, and the selected checkpoint's real-text train,
 development, and test losses in `summary.json`. Use a fresh `--output-dir`
 for reruns. Use development loss for model selection.
+
+The saved width-320 real-only runs for seeds 11, 22, and 33 contain training
+records only. Rerun in a fresh output directory to produce a model export.
 
 The completed width-256 real-only runs are under `gpt2LM/results/` as
 `width256_seed11`, `width256_seed22`, and `width256_seed33`. Use the full
