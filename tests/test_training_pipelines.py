@@ -10,7 +10,9 @@ import numpy as np
 import torch
 from transformers import AutoTokenizer, GPT2Config, GPT2LMHeadModel
 
+import dfm
 import replicate_babylm as replication
+from gpt2LM import qqp
 from gpt2LM import train as project_train
 from gpt2LM.data import (
     DATASET,
@@ -22,6 +24,7 @@ from gpt2LM.data import (
     load_tokenizer,
 )
 from gpt2LM.mixed_data import MixedSampler, prepare_mixed_data
+from gpt2LM.model import has_model_export
 from gpt2LM.trainer import Trainer
 
 
@@ -80,6 +83,15 @@ class TrainingTests(unittest.TestCase):
                 ):
                     load_tokenizer()
 
+    def test_custom_tokenizer_directory_resolves_from_repository(self):
+        tokenizer = load_tokenizer()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tokenizer.save_pretrained(root / "custom")
+            with patch("gpt2LM.data.REPO_ROOT", root):
+                restored = load_tokenizer("custom")
+        self.assertEqual(restored.get_vocab(), tokenizer.get_vocab())
+
     def test_invalid_synthetic_inputs_fail_before_corpus_download(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "synthetic.npy"
@@ -95,6 +107,7 @@ class TrainingTests(unittest.TestCase):
                     np.full((1, 128), 8192, dtype=np.int32),
                     "outside the shared vocabulary",
                 ),
+                (np.full((1, 128), 1, dtype=np.int32), "filled, unpadded"),
             )
             with patch("gpt2LM.data.load_dataset") as download:
                 for array, message in invalid_arrays:
@@ -150,6 +163,28 @@ class TrainingTests(unittest.TestCase):
             self.assertEqual(trainer.best_val_loss, 1.0)
             self.assertEqual(list(root.rglob("*.pt")), [best_checkpoint])
 
+    def test_random_replacement_changes_only_training_inputs(self):
+        tokenizer = load_tokenizer()
+        model = GPT2LMHeadModel(GPT2Config(vocab_size=len(tokenizer), n_embd=8, n_layer=1, n_head=1))
+        config = {"data": {"random_replacement_rate": 0.15}, "training": {
+            "seed": 11, "learning_rate": 0.001, "weight_decay": 0.0,
+            "gradient_accumulation_steps": 1, "max_epochs": 1, "early_stopping_patience": 3,
+        }}
+        batch = torch.full((2, 64), 10)
+        with tempfile.TemporaryDirectory() as directory, patch("torch.cuda.is_available", return_value=False):
+            trainer = Trainer(model, [], [], config, directory, tokenizer=tokenizer)
+            with patch.object(model, "forward", wraps=model.forward) as forward:
+                trainer._next_token_loss(batch)
+                training_call = forward.call_args.kwargs
+                model.eval()
+                trainer._next_token_loss(batch)
+                evaluation_call = forward.call_args.kwargs
+        self.assertTrue(torch.equal(training_call["labels"], batch))
+        changed = training_call["input_ids"][training_call["input_ids"].ne(batch)]
+        self.assertGreater(changed.numel(), 0)
+        self.assertTrue(set(changed.tolist()).isdisjoint(tokenizer.all_special_ids))
+        self.assertTrue(torch.equal(evaluation_call["input_ids"], batch))
+
     def test_project_run_delivers_only_export_and_run_records(self):
         config = {
             "model": {"n_embd": 8, "n_layer": 1, "n_head": 1, "n_positions": 16},
@@ -189,23 +224,142 @@ class TrainingTests(unittest.TestCase):
                 {"best_model", "config.json", "metrics.jsonl", "summary.json"},
             )
             export = output / "best_model"
+            self.assertTrue(has_model_export(export))
             self.assertEqual(
                 {path.name for path in export.iterdir()},
                 {"config.json", "model.safetensors"},
             )
             run_config = json.loads((output / "config.json").read_text(encoding="utf-8"))
             self.assertEqual(run_config["data"]["tokenizer_path"], DEFAULT_TOKENIZER_PATH)
-            bundled = replication.prepare_qqp_model(export, root / "upstream")
-            reloaded_tokenizer = AutoTokenizer.from_pretrained(bundled, local_files_only=True)
+            reloaded_tokenizer = qqp.load_project_tokenizer(export)
             self.assertEqual(reloaded_tokenizer.get_vocab(), tokenizer.get_vocab())
             self.assertEqual(reloaded_tokenizer.special_tokens_map, tokenizer.special_tokens_map)
+            (export / "model.safetensors").write_text("version https://git-lfs.github.com/spec/v1\n")
+            self.assertFalse(has_model_export(export))
+
+    def test_project_qqp_selects_and_exports_a_classifier(self):
+        tokenizer = load_tokenizer()
+        rows = [
+            {"question1": f"Shared question {group}?", "question2": f"Other {group} {label}? " * 40,
+             "label": label, "id": f"pair-{group}-{label}"}
+            for group in range(25) for label in (0, 1)
+        ]
+        train, dev = qqp.grouped_split(rows)
+        self.assertTrue({row["question1"] for row in train}.isdisjoint(row["question1"] for row in dev))
+        with tempfile.TemporaryDirectory() as directory, patch("torch.cuda.is_available", return_value=False):
+            root = Path(directory)
+            model_dir = root / "detached_model"
+            GPT2LMHeadModel(GPT2Config(
+                vocab_size=len(tokenizer), n_embd=8, n_layer=1, n_head=1, n_positions=16,
+                pad_token_id=tokenizer.pad_token_id, eos_token_id=tokenizer.eos_token_id,
+            )).save_pretrained(model_dir)
+            train_path, test_path = root / "train.jsonl", root / "test.jsonl"
+            train_path.write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
+            test_path.write_text("\n".join(map(json.dumps, rows[:4])), encoding="utf-8")
+            output = root / "qqp"
+            with patch.object(qqp, "download_qqp", return_value=(root, (train_path, test_path))):
+                qqp.fine_tune(SimpleNamespace(
+                    model=model_dir, output_dir=output, seed=42, batch_size=8, learning_rate=0.001, max_epochs=1,
+                ))
             self.assertEqual(
-                (bundled / "model.safetensors").read_bytes(),
-                (export / "model.safetensors").read_bytes(),
+                {path.name for path in output.iterdir()},
+                {"best_model", "config.json", "metrics.jsonl", "predictions.json", "summary.json"},
             )
+            self.assertEqual(
+                {path.name for path in (output / "best_model").iterdir()},
+                {"config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json"},
+            )
+            summary = json.loads((output / "summary.json").read_text(encoding="utf-8"))
+            self.assertEqual(summary["selected_epoch"], 1)
+            self.assertEqual(sum(map(sum, summary["test"]["confusion_matrix"])), 4)
+            predictions = json.loads((output / "predictions.json").read_text(encoding="utf-8"))
+            self.assertEqual([row["id"] for row in predictions["qqp"]["predictions"]],
+                             [row["id"] for row in rows[:4]])
+            tuned_tokenizer = AutoTokenizer.from_pretrained(output / "best_model", local_files_only=True)
+            batch = next(iter(qqp.pair_loader(rows[:2], tuned_tokenizer, 16, 2)))
+            self.assertEqual(batch["input_ids"].shape, (2, 16))
+            self.assertTrue((batch["input_ids"][:, -1] == tuned_tokenizer.eos_token_id).all())
+            self.assertTrue(batch["input_ids"].eq(tuned_tokenizer.sep_token_id).sum(dim=1).eq(1).all())
+
+    def test_dfm_keeps_context_and_exports_compatible_training_blocks(self):
+        model = dfm.DiscreteFlowModel(32, 128, width=8, layers=1, heads=2).eval()
+        tokens = torch.arange(4 * 128).reshape(4, 128) % 29 + 3
+        device = torch.device("cpu")
+        rng = torch.Generator().manual_seed(42)
+        mask = dfm.exact_mask(tokens, 0.30, rng)
+        generated = dfm.infill(model, tokens, mask, 1.0, 16, 1, 0, rng)
+        self.assertTrue(torch.equal(generated[~mask], tokens[~mask]))
+        self.assertFalse(torch.any(generated < 2))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            loader = torch.utils.data.DataLoader(tokens, batch_size=2)
+            loaders = {name: loader for name in ("train", "val", "test")}
+            config = {
+                "model": {"vocab_size": 32, "seq_len": 128, "width": 8, "layers": 1, "heads": 2},
+                "data": {
+                    "seq_len": 128,
+                    "dataset_revision": DATASET_REVISION,
+                    "tokenizer_sha256": DEFAULT_TOKENIZER_SHA256["tokenizer.json"],
+                },
+                "training": {"seed": 42, "max_epochs": 1, "learning_rate": 0.001, "early_stopping_patience": 3},
+            }
+            model_dir = root / "model"
+            dfm.train(model, loaders, 1, device, config, model_dir)
+            self.assertEqual(
+                {path.name for path in model_dir.iterdir()},
+                {"best_model", "config.json", "metrics.jsonl", "summary.json"},
+            )
+            self.assertTrue(has_model_export(model_dir / "best_model"))
+
+            sweep_dir = root / "sweep"
+            output = root / "pool"
+            tokenizer = SimpleNamespace(mask_token_id=1, pad_token_id=0)
+
+            def prepare_fixture(_config, *, split_names):
+                return tokenizer, {name: loaders[name] for name in split_names}
+
+            with (
+                patch.object(dfm, "prepare_data", new=prepare_fixture),
+                patch("torch.cuda.is_available", return_value=False),
+            ):
+                with patch("sys.argv", ["dfm", "sweep", "--model", str(model_dir), "--output-dir", str(sweep_dir)]):
+                    dfm.main()
+                with patch("sys.argv", [
+                    "dfm", "generate", "--model", str(model_dir), "--output-dir", str(output),
+                    "--mask-rate", "0.15", "--temperature", "1.0", "--steps", "16",
+                ]):
+                    dfm.main()
+            self.assertEqual(
+                {path.name for path in sweep_dir.iterdir()}, {"config.json", "metrics.jsonl", "summary.json"}
+            )
+            rows = (sweep_dir / "metrics.jsonl").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(rows), 18)
+            summary = json.loads((sweep_dir / "summary.json").read_text(encoding="utf-8"))
+            self.assertEqual(set(summary), {"masked_dev_loss"})
+            self.assertEqual({path.name for path in output.iterdir()}, {"config.json", "dfm_train.npy", "summary.json"})
+            pool_config = json.loads((output / "config.json").read_text(encoding="utf-8"))
+            self.assertEqual((pool_config["mask_rate"], pool_config["temperature"], pool_config["steps"]), (0.15, 1.0, 16))
+            blocks = np.load(output / "dfm_train.npy", allow_pickle=False)
+            self.assertEqual(blocks.shape, (4, 128))
+            self.assertEqual(blocks.dtype, np.int32)
+            self.assertTrue(np.all((blocks >= 2) & (blocks < 32)))
 
 
 class ReplicationTests(unittest.TestCase):
+    def test_project_checkpoint_is_routed_to_project_qqp(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            script = root / "strict/evaluation_pipeline/finetune/run.py"
+            script.parent.mkdir(parents=True)
+            script.touch()
+            model_dir = root / "best_model"
+            GPT2Config(n_positions=128, bos_token_id=None, use_cache=False).save_pretrained(model_dir)
+            args = SimpleNamespace(checkout=root, model=str(model_dir), output_dir=root / "qqp")
+            with patch.object(replication, "download_qqp") as download:
+                with self.assertRaisesRegex(ValueError, "gpt2LM.qqp"):
+                    replication.qqp(args)
+            download.assert_not_called()
+
     def test_export_recovers_recorded_dataset_revision(self):
         with tempfile.TemporaryDirectory() as directory:
             run = Path(directory) / "upstream"

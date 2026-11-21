@@ -12,6 +12,8 @@ from pathlib import Path
 from huggingface_hub import snapshot_download
 from huggingface_hub.utils import validate_repo_id
 
+from gpt2LM.artifacts import require_files, unused_directory, write_json, write_jsonl
+
 
 DATASET = "BabyLM-2026-Strict-Small"
 EVAL_DATASET = "BabyLM-community/BabyLM-2026-Strict-Evals"
@@ -35,21 +37,6 @@ def run_python(directory, *arguments):
     )
 
 
-def require_files(directory, filenames):
-    paths = [directory / filename for filename in filenames]
-    missing = [str(path) for path in paths if not path.is_file()]
-    if missing:
-        raise FileNotFoundError("Missing required files:\n" + "\n".join(missing))
-    return paths
-
-
-def unused_directory(path):
-    directory = path.resolve()
-    if directory.exists():
-        raise FileExistsError(f"Output directory already exists: {directory}")
-    return directory
-
-
 def require_bf16_cuda():
     import torch
 
@@ -57,10 +44,6 @@ def require_bf16_cuda():
         raise RuntimeError(
             "Official GPT-2 pretraining requires a CUDA GPU with bfloat16 support."
         )
-
-
-def write_json(path, value):
-    path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
 def pretrain_run_config(model_config, upstream, data_revision=None):
@@ -105,9 +88,7 @@ def write_pretrain_results(run_dir, log_dir, model_config, data_revision=None):
         metrics.append({"epoch": epoch, "train_loss": loss})
 
     write_json(run_dir / "config.json", config)
-    (run_dir / "metrics.jsonl").write_text(
-        "".join(json.dumps(row) + "\n" for row in metrics), encoding="utf-8"
-    )
+    write_jsonl(run_dir / "metrics.jsonl", metrics)
     write_json(
         run_dir / "summary.json",
         {
@@ -222,32 +203,18 @@ def collect_qqp_results(output_dir, results_dir, checkpoint_dir, config):
     return scores
 
 
-def prepare_qqp_model(model_dir, upstream_dir):
-    run_config_file = model_dir.parent / "config.json"
-    if model_dir.name != "best_model" or not run_config_file.is_file():
-        return model_dir
-    if (model_dir / "tokenizer_config.json").is_file():
-        return model_dir
-
-    from gpt2LM.data import (
-        DEFAULT_TOKENIZER_PATH,
-        DEFAULT_TOKENIZER_SHA256,
-        REPO_ROOT,
-        load_tokenizer,
+def download_qqp(data_revision):
+    train_file = QQP_DIR / "qqp.train.jsonl"
+    valid_file = QQP_DIR / "qqp.valid.jsonl"
+    snapshot = Path(
+        snapshot_download(
+            EVAL_DATASET,
+            repo_type="dataset",
+            revision=data_revision,
+            allow_patterns=[train_file.as_posix(), valid_file.as_posix()],
+        )
     )
-
-    run_config = json.loads(run_config_file.read_text(encoding="utf-8"))
-    if run_config.get("data", {}).get("tokenizer_path") != DEFAULT_TOKENIZER_PATH:
-        return model_dir
-
-    require_files(model_dir, ("config.json", "model.safetensors"))
-    load_tokenizer()
-    bundled_model = upstream_dir / "input" / model_dir.name
-    shutil.copytree(model_dir, bundled_model)
-    shared_tokenizer = REPO_ROOT / DEFAULT_TOKENIZER_PATH
-    for name in DEFAULT_TOKENIZER_SHA256:
-        shutil.copyfile(shared_tokenizer / name, bundled_model / name)
-    return bundled_model
+    return snapshot, require_files(snapshot, (train_file, valid_file))
 
 
 def qqp(args):
@@ -255,26 +222,26 @@ def qqp(args):
     require_files(source, ("evaluation_pipeline/finetune/run.py",))
 
     model_path = Path(args.model)
-    if not model_path.is_dir():
-        validate_repo_id(args.model)
+    model = args.model
+    sequence_length = 512
+    if model_path.is_dir():
+        config = json.loads((model_path / "config.json").read_text(encoding="utf-8"))
+        positions = config.get("max_position_embeddings") or config.get("n_positions") or sequence_length
+        # Existing project exports carry these GPT-2 settings even when copied on their own.
+        if (
+            config.get("model_type") == "gpt2" and positions == 128
+            and config.get("bos_token_id") is None and config.get("use_cache") is False
+        ):
+            raise ValueError("Use python -m gpt2LM.qqp for project checkpoints.")
+        model = str(model_path.resolve())
+        sequence_length = min(sequence_length, positions)
+    else:
+        validate_repo_id(model)
     output_dir = unused_directory(args.output_dir)
     upstream_dir = unused_directory(output_dir.parent / ".upstream" / output_dir.name)
-    train_file = QQP_DIR / "qqp.train.jsonl"
-    valid_file = QQP_DIR / "qqp.valid.jsonl"
-    snapshot = Path(
-        snapshot_download(
-            EVAL_DATASET,
-            repo_type="dataset",
-            revision=args.data_revision,
-            allow_patterns=[train_file.as_posix(), valid_file.as_posix()],
-        )
-    )
-    train_file, valid_file = require_files(snapshot, (train_file, valid_file))
+    _, (train_file, valid_file) = download_qqp(args.data_revision)
 
     upstream_dir.mkdir(parents=True, exist_ok=False)
-    model = args.model
-    if model_path.is_dir():
-        model = str(prepare_qqp_model(model_path.resolve(), upstream_dir))
     command = (
         "-m",
         "evaluation_pipeline.finetune.run",
@@ -297,7 +264,7 @@ def qqp(args):
         "--num_epochs",
         "10",
         "--sequence_length",
-        "512",
+        str(sequence_length),
         "--results_dir",
         upstream_dir,
         "--save",

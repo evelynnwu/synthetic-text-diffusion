@@ -48,7 +48,7 @@ class MixedSampler(Sampler):
         return iter(indices[index] for index in order)
 
 
-def load_synthetic_blocks(path, seq_len, vocab_size):
+def load_synthetic_blocks(path, seq_len, vocab_size, *, forbidden_ids=()):
     path = _repo_path(path)
     if path.suffix.lower() != ".npy":
         raise ValueError("Synthetic data must be a .npy file.")
@@ -69,6 +69,8 @@ def load_synthetic_blocks(path, seq_len, vocab_size):
         raise ValueError(
             "Synthetic data contains token IDs outside the shared vocabulary."
         )
+    if any(np.any(blocks == token_id) for token_id in forbidden_ids if token_id is not None):
+        raise ValueError("Synthetic blocks must contain filled, unpadded token sequences.")
     return blocks
 
 
@@ -78,7 +80,10 @@ def prepare_mixed_data(config):
         data_config.get("tokenizer_path", DEFAULT_TOKENIZER_PATH)
     )
     blocks = load_synthetic_blocks(
-        data_config["synthetic_path"], data_config["seq_len"], len(tokenizer)
+        data_config["synthetic_path"],
+        data_config["seq_len"],
+        len(tokenizer),
+        forbidden_ids=(tokenizer.mask_token_id, tokenizer.pad_token_id),
     )
     _, loaders = prepare_data(config, tokenizer=tokenizer)
 

@@ -44,7 +44,8 @@ def load_tokenizer(path=DEFAULT_TOKENIZER_PATH):
       _verify_tokenizer_file(shared_tokenizer / name, sha256)
     tokenizer_path = shared_tokenizer / "tokenizer.json"
   elif tokenizer_path.suffix != ".json":
-    return AutoTokenizer.from_pretrained(path)
+    source = tokenizer_path if tokenizer_path.is_dir() else path
+    return AutoTokenizer.from_pretrained(source)
   return PreTrainedTokenizerFast(
     tokenizer_file=str(tokenizer_path), pad_token="[PAD]", mask_token="[MASK]", eos_token="[EOS]",
   )
@@ -140,7 +141,7 @@ class TokenBlockDataset(Dataset):
         return torch.from_numpy(self.blocks[index].astype(np.int64))
 
 
-def prepare_data(config, *, tokenizer=None):
+def prepare_data(config, *, tokenizer=None, split_names=("train", "val", "test")):
     data_config = config["data"]
     seq_len = data_config["seq_len"]
     batch_size = config["training"]["batch_size"]
@@ -155,9 +156,9 @@ def prepare_data(config, *, tokenizer=None):
         chunk_lines=data_config.get("chunk_lines", 1000),
     )
     loaders = {}
-    for name, lines in splits.items():
+    for name in split_names:
         blocks = load_babylm_blocks(
-            tokenizer, lines, seq_len, data_config.get("cache_dir", DEFAULT_CACHE_DIR), name,
+            tokenizer, splits[name], seq_len, data_config.get("cache_dir", DEFAULT_CACHE_DIR), name,
         )
         # Keep data order independent of random draws during model construction.
         generator = torch.Generator().manual_seed(config["training"]["seed"])

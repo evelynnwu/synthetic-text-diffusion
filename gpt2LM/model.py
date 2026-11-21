@@ -1,5 +1,6 @@
 import json
 
+from safetensors import SafetensorError, safe_open
 from transformers import GenerationConfig, GPT2Config, GPT2LMHeadModel
 
 
@@ -14,6 +15,17 @@ def build_model(config, tokenizer):
     )
 
     return GPT2LMHeadModel(model_config)
+
+
+def has_model_export(model_dir):
+    weights = model_dir / "model.safetensors"
+    if not (model_dir / "config.json").is_file() or not weights.is_file():
+        return False
+    try:
+        with safe_open(weights, framework="pt") as file:
+            return bool(file.keys())
+    except SafetensorError:
+        return False
 
 
 def prune_redundant_export_metadata(model_dir, model_config):

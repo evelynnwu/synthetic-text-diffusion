@@ -6,24 +6,22 @@
 Install `requirements.txt`, then run from the repository root.
 
 ```sh
-python -m gpt2LM.train --width 320 --seed 11 --output-dir gpt2LM/results/width320_seed11_rerun
-python -m gpt2LM.train --width 256 --seed 11 --synthetic data/dfm_train.npy --synthetic-percent 50
+python -m gpt2LM.train --width 256 --seed 11 --random-replacement
+python -m gpt2LM.train --width 256 --seed 11 --synthetic data/dfm/pool/dfm_train.npy --synthetic-percent 50
 ```
 
-At each width (256, 320, 384) and seed (11, 22, 33), compare a real-only run
-with 30%, 50%, and 70% infilled blocks. This gives 27 mixed runs and 9
-real-only runs. Keep the DFM mask rate at 30% and use the same pool of 16-step
-infills across doses. The three mixes target roughly 9%, 15%, and 21% of all
-token positions. Record the fraction of token IDs that actually changed.
+At each width (256, 320, 384) and seed (11, 22, 33), train five conditions
+from the same initialization and with the same maximum token and update
+budgets. Omit augmentation flags for real-only. `--random-replacement`
+replaces training input tokens at a 15% rate using the non-special vocabulary
+while keeping the original next-token targets. The other three conditions
+draw 30%, 50%, or 70% of their blocks from the same DFM pool. All
+conditions select the checkpoint with the lowest real development loss.
 
 Pass `--synthetic-percent 30`, `50`, or `70` for the sweep. An explicit
 percentage appears in the run name, for example `width256_seed11_synth50`.
-The synthetic file is an integer NumPy array of shape `(N, 128)` in the
-shared tokenizer's IDs. Match
-initialization, the maximum training budget, optimizer updates per epoch,
-learning rate, and real-dev checkpoint selection within each width and seed.
-Fine-tune on the same project QQP splits and report each mix's paired
-difference from real-only.
+The synthetic file is a nonempty integer NumPy array of shape `(N, 128)` in
+the shared tokenizer's IDs, with every mask filled and no padding.
 
 Runs write to `gpt2LM/results/` by default. Each run saves its per-epoch
 losses in `metrics.jsonl`, the selected model's config and weights in
@@ -31,13 +29,7 @@ losses in `metrics.jsonl`, the selected model's config and weights in
 development, and test losses in `summary.json`. Use a fresh `--output-dir`
 for reruns. Use development loss for model selection.
 
-The saved width-320 real-only runs for seeds 11, 22, and 33 contain training
-records only. Rerun in a fresh output directory to produce a model export.
-
-The completed width-256 real-only runs are under `gpt2LM/results/` as
-`width256_seed11`, `width256_seed22`, and `width256_seed33`. Use the full
-`best_model/` directory and the shared `tokenizer/` directory for fine-tuning.
-The project loader requests the
+Use completed exports from `gpt2LM/results/` for fine-tuning. The project loader requests the
 pinned BabyLM corpus revision and verifies the ordered text as soon as it
 loads, including when running offline. It also checks the bundled tokenizer
 when opening it.
@@ -48,14 +40,51 @@ The exported weights use Git LFS. Run `git lfs pull` if a
 clone contains only pointers. The runner uses a system temporary directory
 for the working checkpoint and removes it after loading the selected model.
 
-For project QQP fine-tuning, load the model with
-`AutoModelForCausalLM.from_pretrained(model_dir)` and the shared tokenizer
-with `gpt2LM.data.load_tokenizer()`. If the run includes a custom tokenizer,
-load it with `AutoTokenizer.from_pretrained(model_dir)`. Register `[SEP]`
-with `tokenizer.add_special_tokens({"sep_token": "[SEP]"})`, then call
-`model.resize_token_embeddings(len(tokenizer))` before creating the optimizer.
-This preserves existing token IDs. Save the updated tokenizer with the
-fine-tuned model.
+## Shared DFM infills
+
+```sh
+python dfm.py train --output-dir data/dfm/model
+python dfm.py sweep --model data/dfm/model --output-dir data/dfm/sweep
+```
+
+Training uses the pinned BabyLM split and tokenizer. It selects on
+30%-masked development reconstruction loss with patience three and exports
+`best_model/`, `config.json`, `metrics.jsonl`, and `summary.json`.
+
+The sweep records all 18 settings in `metrics.jsonl` and the real development
+reconstruction loss in `summary.json`. Review the measured change rates and
+relative perplexity. The proposal targets 12–25% changed tokens and relative
+perplexity of 0.90–1.15. Set `MASK_RATE`, `TEMPERATURE`, and `STEPS` to the
+values you choose before generating the pool.
+
+```sh
+python dfm.py generate --model data/dfm/model --output-dir data/dfm/pool \
+  --mask-rate "$MASK_RATE" --temperature "$TEMPERATURE" --steps "$STEPS"
+```
+
+Generation writes `dfm_train.npy`, `config.json` with the supplied settings,
+and `summary.json` with the measured training change rate. Share that pool
+directory across widths, seeds, and mixtures.
+
+## Project QQP fine-tuning
+
+```sh
+python -m gpt2LM.qqp --model gpt2LM/results/width256_seed11 --output-dir results/qqp/width256_seed11
+```
+
+Pass the run directory or its `best_model/` export. The launcher uses the
+embedded custom tokenizer when present and the pinned shared tokenizer for
+standard project exports. It adds `[SEP]`, resizes the embeddings, and
+keeps `[SEP]` and final `[EOS]` within the checkpoint's context limit. The
+classifier trains all weights and pools at `[EOS]`.
+
+The launcher splits official QQP training pairs into roughly 90/10 train
+and development partitions, keeping linked questions together. It selects
+by development balanced accuracy with patience two and scores the selected
+model on official validation. Outputs include `best_model/` with the
+classifier and tokenizer, `config.json`, `metrics.jsonl`, `summary.json`,
+and `predictions.json`. The summary reports development and test balanced
+accuracy, F1, and class recalls on 0–1 scales, plus confusion matrix counts.
 
 ## Official BabyLM replication
 

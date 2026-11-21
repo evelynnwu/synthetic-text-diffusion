@@ -1,1 +1,5 @@
-from trainer import Trainer 
+from dfm import main
+
+
+if __name__ == "__main__":
+    main()

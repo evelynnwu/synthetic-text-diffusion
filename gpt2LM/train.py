@@ -25,6 +25,7 @@ from .trainer import Trainer
 
 
 PACKAGE_DIR = Path(__file__).resolve().parent
+RANDOM_REPLACEMENT_RATE = 0.15
 
 
 def main():
@@ -35,10 +36,15 @@ def main():
     parser.add_argument(
         "--seed", type=int, help="Model and data-order seed (default: 11)."
     )
-    parser.add_argument(
+    augmentation = parser.add_mutually_exclusive_group()
+    augmentation.add_argument(
         "--synthetic",
         type=Path,
         help="Tokenized synthetic blocks (.npy) for a mixed run.",
+    )
+    augmentation.add_argument(
+        "--random-replacement", action="store_true",
+        help="Replace 15%% of training input tokens, keeping the original targets.",
     )
     parser.add_argument(
         "--synthetic-percent",
@@ -62,18 +68,25 @@ def main():
         if not args.synthetic.is_file():
             parser.error(f"Synthetic data file does not exist: {args.synthetic}")
         data_config["synthetic_path"] = str(args.synthetic.resolve())
+    if args.random_replacement:
+        data_config["random_replacement_rate"] = RANDOM_REPLACEMENT_RATE
 
     seed = training["seed"]
     if not 0 <= seed < 2**32:
         parser.error("Seed must be in the range 0 to 2**32 - 1.")
     run_name = f"width{args.width}_seed{seed}"
     mixed = data_config.get("synthetic_path") is not None
+    replacement = data_config.get("random_replacement_rate", 0)
+    if replacement and mixed:
+        parser.error("Random replacement and synthetic mixing are separate conditions.")
     if args.synthetic_percent is not None and not mixed:
         parser.error("--synthetic-percent requires --synthetic.")
     if mixed:
         synthetic_percent = args.synthetic_percent or DEFAULT_SYNTHETIC_PERCENT
         data_config["synthetic_percent"] = synthetic_percent
         run_name += "_mixed" if args.synthetic_percent is None else f"_synth{synthetic_percent}"
+    elif replacement:
+        run_name += "_random15"
     output_dir = args.output_dir or PACKAGE_DIR / "results" / run_name
     if output_dir.exists():
         parser.error(f"Output directory already exists: {output_dir}")
@@ -84,7 +97,9 @@ def main():
     model = build_model(config, tokenizer)
     output_dir.mkdir(parents=True, exist_ok=False)
 
-    trainer = Trainer(model, loaders["train"], loaders["val"], config, output_dir)
+    trainer = Trainer(
+        model, loaders["train"], loaders["val"], config, output_dir, tokenizer=tokenizer,
+    )
     with tempfile.TemporaryDirectory() as working_dir:
         best_checkpoint = Path(working_dir) / "best.pt"
         trainer.fit(best_checkpoint)

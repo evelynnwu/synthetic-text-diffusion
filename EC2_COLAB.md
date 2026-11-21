@@ -130,8 +130,8 @@ job **outside** `tmux`.
 
 ## Drive
 
-- **Hosted Colab runtime:** `drive.mount` works; the notebook's ☁️ cells link `gpt2LM/results/` and
-  `data/` to `MyDrive/synthetic-text-diffusion/`.
+- **Hosted Colab runtime:** The optional Drive setup stores new runs under
+  `MyDrive/synthetic-text-diffusion/results/` and `qqp/`, with the DFM pool under `data/dfm/`.
 - **EC2 runtime:** there is no `google.colab`, so **skip every ☁️ Colab only cell** (Drive mount,
   Secrets, clone/install; you did those on the instance). Results stay on the instance's disk;
   move files with `scp`/`rsync`.
@@ -164,9 +164,10 @@ Then upload what you want to keep to `MyDrive/synthetic-text-diffusion/`.
 # different installed `tests` package)
 python -m unittest discover -s tests -v
 
-# Project pretraining (results in gpt2LM/results/width{W}_seed{S}[_mixed]/)
-python -m gpt2LM.train --width 256 --seed 11
-python -m gpt2LM.train --width 256 --seed 11 --synthetic data/dfm_train.npy   # once DFM data exists
+# Project pretraining and QQP (use the project environment)
+python -m gpt2LM.train --width 256 --seed 11 --random-replacement
+python -m gpt2LM.train --width 256 --seed 11 --synthetic data/dfm/pool/dfm_train.npy --synthetic-percent 30
+python -m gpt2LM.qqp --model gpt2LM/results/width256_seed11 --output-dir results/qqp/width256_seed11
 
 # Official replication QQP (eval environment; ~15-45 min on the A10G)
 ~/envs/eval/bin/python replicate_babylm.py qqp ~/babylm-eval \
