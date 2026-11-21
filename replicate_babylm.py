@@ -1,6 +1,8 @@
 """Run the upstream BabyLM 2026 Strict-Small GPT-2 and QQP recipes."""
 
 import argparse
+import json
+import math
 import shutil
 import subprocess
 import sys
@@ -24,6 +26,7 @@ TRAIN_FILES = (
     "switchboard.train.txt",
 )
 QQP_DIR = Path("evaluation_data/full_eval/glue_filtered")
+CHECKPOINT_WORDS = 100_000_000
 
 
 def run_python(directory, *arguments):
@@ -56,28 +59,109 @@ def require_bf16_cuda():
         )
 
 
-def export_checkpoint(run_dir):
+def write_json(path, value):
+    path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+
+
+def pretrain_run_config(model_config, upstream, data_revision=None):
+    upstream = upstream.copy()
+    config = {
+        "model": model_config,
+        "data": {
+            "dataset_name": f"BabyLM-community/{upstream.pop('dataset')}",
+            "seq_len": upstream.pop("datapoint_length"),
+            "words_per_epoch": upstream.pop("words_per_epoch"),
+        },
+        "training": {
+            "seed": upstream.pop("seed"),
+            "batch_size": upstream.pop("batch_size"),
+            "learning_rate": upstream.pop("learning_rate"),
+            "weight_decay": upstream.pop("weight_decay"),
+            "max_epochs": upstream.pop("n_epochs"),
+            "warmup_ratio": upstream.pop("warmup_ratio"),
+            "gradient_clip_norm": upstream.pop("gradient_clip_norm"),
+        },
+        "upstream": upstream,
+    }
+    if data_revision is not None:
+        config["data"]["revision"] = data_revision
+    return config
+
+
+def write_pretrain_results(run_dir, log_dir, model_config, data_revision=None):
+    import torch
+    import yaml
+
+    config_path, = require_files(log_dir, ("exp_cfg.yaml",))
+    upstream = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    config = pretrain_run_config(model_config, upstream, data_revision)
+    epochs = config["training"]["max_epochs"]
+    logs = require_files(log_dir, [f"epoch_{i}_metrics.pth" for i in range(epochs)])
+    metrics = []
+    for epoch, log in enumerate(logs, start=1):
+        loss = float(torch.load(log, map_location="cpu", weights_only=True)["loss"])
+        if not math.isfinite(loss):
+            raise ValueError(f"Invalid training loss in {log}: {loss}")
+        metrics.append({"epoch": epoch, "train_loss": loss})
+
+    write_json(run_dir / "config.json", config)
+    (run_dir / "metrics.jsonl").write_text(
+        "".join(json.dumps(row) + "\n" for row in metrics), encoding="utf-8"
+    )
+    write_json(
+        run_dir / "summary.json",
+        {
+            "selected_epoch": math.ceil(CHECKPOINT_WORDS / upstream["words_per_epoch"]),
+            "checkpoint_words": CHECKPOINT_WORDS,
+            "final_logged_train_loss": metrics[-1]["train_loss"],
+        },
+    )
+
+
+def save_pretrain_weights(run_dir, model):
+    import torch
+
+    config = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
+    summary = json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))
+    torch.save(
+        {
+            "model": model.state_dict(),
+            "model_config": model.config.to_dict(),
+            "config": config,
+            "selected_epoch": summary["selected_epoch"],
+            "checkpoint_words": summary["checkpoint_words"],
+        },
+        run_dir / "best.pt",
+    )
+
+
+def export_checkpoint(run_dir, data_revision=None):
     import torch
     from transformers import GPT2Config, GPT2LMHeadModel
 
-    model_dir = unused_directory(run_dir / "model")
+    model_dir = unused_directory(run_dir / "best_model")
+    run_config_path = run_dir / "config.json"
+    if data_revision is None and run_config_path.is_file():
+        run_config = json.loads(run_config_path.read_text(encoding="utf-8"))
+        data_revision = run_config.get("data", {}).get("revision")
     tokenizer_dir = run_dir / "tokenizers" / DATASET
     require_files(tokenizer_dir, ("tokenizer.json", "tokenizer_config.json"))
     config = GPT2Config.from_pretrained(run_dir / "configs" / DATASET)
-    checkpoint = (
-        run_dir
-        / "experiments"
-        / DATASET
-        / "checkpoints"
-        / "epoch_100M"
-        / "latest_student.pt"
-    )
+    experiment = run_dir / "experiments" / DATASET
+    checkpoint = experiment / "checkpoints" / "epoch_100M" / "latest_student.pt"
     model = GPT2LMHeadModel(config)
     model.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True))
     with tempfile.TemporaryDirectory(dir=run_dir) as staging:
-        staged_model = Path(staging) / "model"
+        staged_run = Path(staging)
+        staged_model = staged_run / "best_model"
         model.save_pretrained(staged_model)
         shutil.copytree(tokenizer_dir, staged_model, dirs_exist_ok=True)
+        write_pretrain_results(
+            staged_run, experiment / "logging", model.config.to_dict(), data_revision
+        )
+        save_pretrain_weights(staged_run, model)
+        for name in ("config.json", "metrics.jsonl", "summary.json", "best.pt"):
+            (staged_run / name).replace(run_dir / name)
         staged_model.rename(model_dir)
     print(f"Exported {model_dir}")
 
@@ -101,6 +185,7 @@ def pretrain(args):
     sources = require_files(snapshot, TRAIN_FILES)
 
     run_dir.mkdir(parents=True, exist_ok=False)
+    write_json(run_dir / "config.json", {"data": {"revision": snapshot.name}})
     data_dir = run_dir / "data" / DATASET
     data_dir.mkdir(parents=True)
     for path in sources:
@@ -122,6 +207,35 @@ def pretrain(args):
         args.seed,
     )
     export_checkpoint(run_dir)
+
+
+def collect_qqp_results(output_dir, results_dir, checkpoint_dir, config):
+    scores_path, predictions = require_files(results_dir, ("results.txt", "predictions.json"))
+    checkpoint, = require_files(checkpoint_dir, ("model.pt",))
+    scores = {}
+    for line in scores_path.read_text(encoding="utf-8").splitlines():
+        key, separator, value = line.partition(":")
+        if separator and key.strip():
+            scores[key.strip()] = float(value)
+    if not 0 <= scores.get("f1", math.nan) <= 1:
+        raise ValueError(f"Missing or invalid QQP F1 in {scores_path}")
+
+    for name in ("config.json", "summary.json", "results.txt", "predictions.json", "best.pt"):
+        if (output_dir / name).exists():
+            raise FileExistsError(output_dir / name)
+
+    write_json(output_dir / "config.json", config)
+    write_json(output_dir / "summary.json", scores)
+    scores_path.rename(output_dir / "results.txt")
+    predictions.rename(output_dir / "predictions.json")
+    checkpoint.rename(output_dir / "best.pt")
+    return scores
+
+
+def remove_empty_parents(directory, stop):
+    while directory != stop and not any(directory.iterdir()):
+        directory.rmdir()
+        directory = directory.parent
 
 
 def qqp(args):
@@ -148,8 +262,8 @@ def qqp(args):
     train_file, valid_file = require_files(snapshot, (train_file, valid_file))
 
     output_dir.mkdir(parents=True, exist_ok=False)
-    run_python(
-        source,
+    upstream_dir = output_dir / "upstream"
+    command = (
         "-m",
         "evaluation_pipeline.finetune.run",
         "--model_name_or_path",
@@ -173,10 +287,10 @@ def qqp(args):
         "--sequence_length",
         "512",
         "--results_dir",
-        output_dir,
+        upstream_dir,
         "--save",
         "--save_dir",
-        output_dir / "models",
+        upstream_dir,
         "--metrics",
         "accuracy",
         "f1",
@@ -190,20 +304,28 @@ def qqp(args):
         "left",
         "--take_final",
     )
-    results_path = (
-        output_dir / Path(model).stem / "main" / "finetune" / "qqp" / "results.txt"
+    run_python(source, *command)
+    model_dir = upstream_dir / Path(model).stem
+    results_dir = model_dir / "main" / "finetune" / "qqp"
+    checkpoint_dir = model_dir / "qqp"
+    scores = collect_qqp_results(
+        output_dir,
+        results_dir,
+        checkpoint_dir,
+        {
+            "task": "qqp",
+            "base_model": args.model,
+            "checkpoint_format": "BabyLM evaluator state_dict",
+            "data": {"dataset_name": EVAL_DATASET, "revision": args.data_revision},
+            "command_args": [str(arg) for arg in command],
+        },
     )
-    for line in results_path.read_text(encoding="utf-8").splitlines():
-        key, _, value = line.partition(":")
-        if key == "f1":
-            score = float(value)
-            if not 0 <= score <= 1:
-                raise ValueError(f"Invalid QQP F1 in {results_path}: {score}")
-            print(
-                f"QQP F1 {100 * score:.2f} (published 61.67). Results in {results_path}"
-            )
-            return
-    raise ValueError(f"Missing QQP F1 in {results_path}")
+    remove_empty_parents(results_dir, output_dir)
+    remove_empty_parents(checkpoint_dir, output_dir)
+    print(
+        f"QQP F1 {100 * scores['f1']:.2f} (published 61.67). "
+        f"Results in {output_dir / 'summary.json'}"
+    )
 
 
 def main():

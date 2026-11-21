@@ -8,30 +8,40 @@ fixtures.
 
 By November 20
 
-[ ] Start real-only pretraining. Verify the shared BabyLM split, launch width 256 with
-    seed 11, and hand the best checkpoint to Alex. (Tony)
+[x] Complete width-256 real-only pretraining for seeds 11, 22, and 33.
+    The selected checkpoints and verified loss summaries are in gpt2LM/results/.
+
+[ ] Hand off the project checkpoint. Share best_model/ and summary.json from the
+    real-only run for project QQP fine-tuning.
 
 [ ] Get the first QQP result. Keep pairs linked by shared questions together when
     splitting roughly 9,000/1,000 for train/dev. Add [SEP] at fine-tuning, classify from
     [EOS], and report dev balanced accuracy. Reserve official validation for final
-    testing. (Alex)
+    testing.
 
 [ ] Generate synthetic training blocks. Train discrete flow matching (DFM) on BabyLM
     training data. Select by masked dev loss, infill 30% of tokens over 16 steps,
-    spot-check samples, and export 128-token blocks for the first 70/30 run. (Evelyn)
+    spot-check samples, and export one pool of 128-token infills for all mixes.
 
 By November 25
 
-[ ] Run the paired comparisons. Assign one width each (256, 320, 384). At seeds 11, 22,
-    and 33, match initial weights and budgets across both conditions. Fine-tune both on
-    QQP. (Team)
+[x] Enable the 30%, 50%, and 70% infilled block shares in the mixed-data launcher.
+
+[ ] Run the full sweep. At each width (256, 320, 384) and seed (11, 22, 33), use
+    the same initialization and training budget for 0%, 30%, 50%, and 70% infilled
+    blocks. The fixed 30% mask rate targets approximately 0%, 9%, 15%, and 21%
+    of all token positions, respectively. Run 27 mixed and 9 real-only
+    conditions in total and fine-tune each on QQP. (Team)
 
 [ ] Summarize the results. Report held-out QQP balanced accuracy and F1, paired gains by
-    width with mean and standard deviation, and real-text test loss. (Team)
+    width and mix with mean and standard deviation across the three seeds.
+    Report real-text test loss and the measured fraction of edited tokens. (Team)
 
-[ ] Run the official replication. Start upstream pretraining in parallel with project
-    runs. Score the checkpoint with the official evaluator and record QQP F1 beside the
-    published 61.67. (Tony)
+[x] Replicate the official BabyLM Strict-Small GPT-2 baseline. The 100M-word
+    export, upstream settings, and epoch losses are in replication/pretrain/.
+
+[x] Score the official replication on QQP. The evaluator reported 62.12 F1
+    compared with the published 61.67. Artifacts are in replication/qqp/.
 
 Poster and Submission
 

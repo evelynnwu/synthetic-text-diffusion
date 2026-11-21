@@ -10,16 +10,23 @@ from .data import (
     prepare_data,
 )
 
+DEFAULT_SYNTHETIC_PERCENT = 30
+SWEEP_SYNTHETIC_PERCENTS = (30, 50, 70)
+
 
 class MixedSampler(Sampler):
-    """Sample a 70/30 mix with the same examples per epoch as the real-only run."""
+    """Keep the real-only epoch size while replacing a share of its blocks."""
 
-    def __init__(self, num_real, num_synthetic, seed):
+    def __init__(
+        self, num_real, num_synthetic, seed, synthetic_percent=DEFAULT_SYNTHETIC_PERCENT
+    ):
         if num_real < 1 or num_synthetic < 1:
             raise ValueError("A mixed run needs both real and synthetic blocks.")
+        if synthetic_percent not in SWEEP_SYNTHETIC_PERCENTS:
+            raise ValueError("Synthetic block percentage must be 30, 50, or 70.")
         self.num_real = num_real
         self.num_synthetic = num_synthetic
-        self.synthetic_per_epoch = round(0.3 * num_real)
+        self.synthetic_per_epoch = round(num_real * (synthetic_percent / 100))
         self.generator = torch.Generator().manual_seed(seed)
 
     def __len__(self):
@@ -83,7 +90,12 @@ def prepare_mixed_data(config):
     loaders["train"] = DataLoader(
         ConcatDataset([real, synthetic]),
         batch_size=real_loader.batch_size,
-        sampler=MixedSampler(len(real), len(synthetic), seed),
+        sampler=MixedSampler(
+            len(real),
+            len(synthetic),
+            seed,
+            data_config.get("synthetic_percent", DEFAULT_SYNTHETIC_PERCENT),
+        ),
         drop_last=real_loader.drop_last,
         num_workers=real_loader.num_workers,
         generator=torch.Generator().manual_seed(seed),

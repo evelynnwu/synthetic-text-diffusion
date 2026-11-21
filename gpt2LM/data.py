@@ -12,7 +12,11 @@ from transformers import AutoTokenizer, PreTrainedTokenizerFast
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATASET = "BabyLM-community/BabyLM-2026-Strict-Small"
+DATASET_REVISION = "c92ab16b4f08858304b0815706065b3354d8fc0a"
+# Digest of the pinned corpus as ordered, length-prefixed nonblank UTF-8 lines.
+DATASET_TEXT_SHA256 = "7a45bcca72307d23d621637a8b1205bc6646346b0cfb16bc0e48cac0ae824583"
 DEFAULT_TOKENIZER_PATH = "tokenizer/babylm_bpe_8k.json"
+DEFAULT_TOKENIZER_SHA256 = "9a7c455ab5addb7f889867bc3a1f438e31fc8f2940ff8daf4ecb20d172419c90"
 DEFAULT_CACHE_DIR = "data/gpt2"
 
 
@@ -25,14 +29,37 @@ def _repo_path(path):
 def load_tokenizer(path=DEFAULT_TOKENIZER_PATH):
   if not str(path).endswith(".json"):
     return AutoTokenizer.from_pretrained(path)
-  return PreTrainedTokenizerFast(tokenizer_file=str(_repo_path(path)), pad_token="[PAD]", mask_token="[MASK]", eos_token="[EOS]",)
+  tokenizer_path = _repo_path(path)
+  if tokenizer_path.resolve() == _repo_path(DEFAULT_TOKENIZER_PATH).resolve():
+    source = tokenizer_path.read_bytes().replace(b"\r\n", b"\n")
+    if hashlib.sha256(source).hexdigest() != DEFAULT_TOKENIZER_SHA256:
+      raise ValueError(f"The bundled BabyLM tokenizer has changed: {tokenizer_path}")
+  return PreTrainedTokenizerFast(
+    tokenizer_file=str(tokenizer_path), pad_token="[PAD]", mask_token="[MASK]", eos_token="[EOS]",
+  )
+
+
+def _update_text_hash(digest, lines):
+  for line in lines:
+    encoded = line.encode("utf-8")
+    digest.update(len(encoded).to_bytes(8, "big"))
+    digest.update(encoded)
 
 # Split raw lines into train/val/test before tokenization, so the tokenizer sees train only.
-# Whole chunks of contiguous lines go to one split, so a passage doesn't leak across splits;
-# chunks are drawn over the whole corpus, so every source shows up in every split.
+# Assign contiguous chunks of lines to a single split.
 def load_babylm_splits(val_fraction=0.05, test_fraction=0.05, chunk_lines=1000, seed=0,dataset_name=DATASET,):
-  ds = load_dataset(dataset_name)["train"]
-  lines = [line for line in ds["text"] if line.strip()]
+  revision = DATASET_REVISION if dataset_name == DATASET else None
+  ds = load_dataset(dataset_name, revision=revision)["train"]
+  lines = [line for line in ds["text"][:] if line.strip()]
+  if revision is not None:
+    # Hugging Face can fall back to another cached revision when offline.
+    digest = hashlib.sha256()
+    _update_text_hash(digest, lines)
+    if digest.hexdigest() != DATASET_TEXT_SHA256:
+      raise ValueError(
+        f"Loaded BabyLM text or row order differs from pinned revision {revision}. "
+        "Refresh the dataset cache and retry."
+      )
   num_chunks = math.ceil(len(lines) / chunk_lines)
   num_val = max(1, int(num_chunks * val_fraction))
   num_test = max(1, int(num_chunks * test_fraction))
@@ -55,10 +82,7 @@ def load_babylm_blocks(tokenizer, lines, seq_len, cache_dir, split_name):
   digest = hashlib.sha256()
   digest.update(f"babylm-packing-v1:{seq_len}:{tokenizer.eos_token_id}".encode())
   digest.update(tokenizer.backend_tokenizer.to_str().encode("utf-8"))
-  for line in lines:
-    encoded = line.encode("utf-8")
-    digest.update(len(encoded).to_bytes(8, "big"))
-    digest.update(encoded)
+  _update_text_hash(digest, lines)
   cache_path = _repo_path(cache_dir) / f"{split_name}_{digest.hexdigest()}.npy"
   if cache_path.exists():
       return np.load(cache_path, mmap_mode="r", allow_pickle=False)
@@ -119,7 +143,6 @@ def prepare_data(config, *, tokenizer=None):
         seed=data_config["split_seed"],
         chunk_lines=data_config.get("chunk_lines", 1000),
     )
-    
     loaders = {}
     for name, lines in splits.items():
         blocks = load_babylm_blocks(
