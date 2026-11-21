@@ -1,7 +1,9 @@
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from tokenizers import Tokenizer, models, trainers, pre_tokenizers, decoders
+from transformers import PreTrainedTokenizerFast
 
-from gpt2LM.data import load_babylm_splits
+from gpt2LM.data import DEFAULT_TOKENIZER_PATH, DEFAULT_TOKENIZER_SHA256, REPO_ROOT, load_babylm_splits
 
 tokenizer = Tokenizer(models.BPE()) # BPE stands for Byte-Pair encoding
 
@@ -27,5 +29,14 @@ trainer = trainers.BpeTrainer(
 train_texts = load_babylm_splits()["train"]
 tokenizer.train_from_iterator(train_texts, trainer=trainer)
 
-Path("tokenizer").mkdir(exist_ok=True)
-tokenizer.save("tokenizer/babylm_bpe_8k.json")
+# Project models use the exported vocabulary with prefix-space disabled.
+tokenizer.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
+fast_tokenizer = PreTrainedTokenizerFast(
+    tokenizer_object=tokenizer, pad_token="[PAD]", mask_token="[MASK]", eos_token="[EOS]",
+)
+output_dir = REPO_ROOT / DEFAULT_TOKENIZER_PATH
+output_dir.mkdir(exist_ok=True)
+with TemporaryDirectory(dir=output_dir) as staging:
+    fast_tokenizer.save_pretrained(staging)
+    for name in DEFAULT_TOKENIZER_SHA256:
+        (Path(staging) / name).replace(output_dir / name)

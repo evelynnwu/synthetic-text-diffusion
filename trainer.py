@@ -10,6 +10,7 @@ import wandb
 
 from gpt2LM.data import (
     DEFAULT_CACHE_DIR,
+    DEFAULT_TOKENIZER_PATH,
     TokenBlockDataset,
     load_babylm_blocks,
     load_babylm_splits,
@@ -30,7 +31,7 @@ class Trainer(object):
         *,
         dataloader_workers=16,
         seq_len=128,
-        tokenizer_name="tokenizer/babylm_bpe_8k.json",
+        tokenizer_name=DEFAULT_TOKENIZER_PATH,
         val_fraction=0.05,
         test_fraction=0.05,
         num_samples=16,

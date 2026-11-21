@@ -176,7 +176,8 @@ python -m gpt2LM.train --width 256 --seed 11 --synthetic data/dfm_train.npy   # 
 Outputs:
 
 - `gpt2LM` run folder contains `config.json`, `metrics.jsonl` with per-epoch losses,
-  `best_model/` with the Hugging Face model and tokenizer for QQP, and `summary.json`.
+  `best_model/` with the Hugging Face model, and `summary.json`. Use the repo's
+  shared `tokenizer/` with those models for QQP.
 - `~/replication/qqp/` contains the selected classifier in `best.pt`, run settings in
   `config.json`, predictions in `predictions.json`, and scores in `summary.json` and
   `results.txt`. Scores are on a 0–1 scale. The script prints F1 × 100. The pretrained

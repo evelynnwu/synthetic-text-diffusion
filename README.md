@@ -26,8 +26,8 @@ Fine-tune on the same project QQP splits and report each mix's paired
 difference from real-only.
 
 Runs write to `gpt2LM/results/` by default. Each run saves its per-epoch
-losses in `metrics.jsonl`, the selected Hugging Face checkpoint and
-tokenizer in `best_model/`, and the selected checkpoint's real-text train,
+losses in `metrics.jsonl`, the selected model's config and weights in
+`best_model/`, and the selected checkpoint's real-text train,
 development, and test losses in `summary.json`. Use a fresh `--output-dir`
 for reruns. Use development loss for model selection.
 
@@ -36,20 +36,26 @@ records only. Rerun in a fresh output directory to produce a model export.
 
 The completed width-256 real-only runs are under `gpt2LM/results/` as
 `width256_seed11`, `width256_seed22`, and `width256_seed33`. Use the full
-`best_model/` directory for fine-tuning. The project loader requests the
+`best_model/` directory and the shared `tokenizer/` directory for fine-tuning.
+The project loader requests the
 pinned BabyLM corpus revision and verifies the ordered text as soon as it
 loads, including when running offline. It also checks the bundled tokenizer
 when opening it.
 Share each run's `best_model/`, `config.json`, `metrics.jsonl`, and
-`summary.json`. The exported weights use Git LFS. Run `git lfs pull` if a
+`summary.json`, plus the shared `tokenizer/` directory once. Runs configured
+with a custom tokenizer include its files in `best_model/`.
+The exported weights use Git LFS. Run `git lfs pull` if a
 clone contains only pointers. The runner uses a system temporary directory
 for the working checkpoint and removes it after loading the selected model.
 
-For project QQP fine-tuning, load the selected checkpoint and its tokenizer,
-register `[SEP]` with `tokenizer.add_special_tokens({"sep_token": "[SEP]"})`,
-and call `model.resize_token_embeddings(len(tokenizer))` before creating the
-optimizer. This preserves existing token IDs. Save the updated tokenizer
-with the fine-tuned model.
+For project QQP fine-tuning, load the model with
+`AutoModelForCausalLM.from_pretrained(model_dir)` and the shared tokenizer
+with `gpt2LM.data.load_tokenizer()`. If the run includes a custom tokenizer,
+load it with `AutoTokenizer.from_pretrained(model_dir)`. Register `[SEP]`
+with `tokenizer.add_special_tokens({"sep_token": "[SEP]"})`, then call
+`model.resize_token_embeddings(len(tokenizer))` before creating the optimizer.
+This preserves existing token IDs. Save the updated tokenizer with the
+fine-tuned model.
 
 ## Official BabyLM replication
 
@@ -84,10 +90,9 @@ randomly. The second command uses the official QQP train and validation
 files and checkpoint selection by F1. The launcher prints the reproduced
 and published F1 scores on the same 0–100 scale.
 
-The saved replication pretraining run is in `replication/pretrain/`. It uses
-the same `config.json`, `metrics.jsonl`, `summary.json`, and Hugging Face
-`best_model/` layout as project runs. Load `best_model/` for the 100M-word
-model and its tokenizer for QQP.
+The saved replication pretraining run is in `replication/pretrain/`, with
+`config.json`, `metrics.jsonl`, and `summary.json`. Its `best_model/` export
+contains the 100M-word model and the official tokenizer for QQP.
 Resuming upstream training requires the original optimizer checkpoints, which
 the upstream trainer saves under `experiments/BabyLM-2026-Strict-Small/checkpoints/`
 in a full training run.

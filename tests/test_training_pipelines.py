@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import numpy as np
 import torch
-from transformers import GPT2Config, GPT2LMHeadModel
+from transformers import AutoTokenizer, GPT2Config, GPT2LMHeadModel
 
 import replicate_babylm as replication
 from gpt2LM import train as project_train
@@ -16,6 +16,8 @@ from gpt2LM.data import (
     DATASET,
     DATASET_REVISION,
     DEFAULT_TOKENIZER_PATH,
+    DEFAULT_TOKENIZER_SHA256,
+    REPO_ROOT,
     load_babylm_splits,
     load_tokenizer,
 )
@@ -63,16 +65,20 @@ class TrainingTests(unittest.TestCase):
         )
 
     def test_bundled_tokenizer_rejects_changed_content(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            altered = root / DEFAULT_TOKENIZER_PATH
-            altered.parent.mkdir()
-            altered.write_text("{}", encoding="utf-8")
-            with (
-                patch("gpt2LM.data.REPO_ROOT", root),
-                self.assertRaisesRegex(ValueError, "bundled BabyLM tokenizer has changed"),
-            ):
-                load_tokenizer()
+        for name in DEFAULT_TOKENIZER_SHA256:
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                shared = root / DEFAULT_TOKENIZER_PATH
+                shared.mkdir()
+                for filename in DEFAULT_TOKENIZER_SHA256:
+                    source = REPO_ROOT / DEFAULT_TOKENIZER_PATH / filename
+                    (shared / filename).write_bytes(source.read_bytes())
+                (shared / name).write_text("{}", encoding="utf-8")
+                with (
+                    patch("gpt2LM.data.REPO_ROOT", root),
+                    self.assertRaisesRegex(ValueError, "bundled BabyLM tokenizer has changed"),
+                ):
+                    load_tokenizer()
 
     def test_invalid_synthetic_inputs_fail_before_corpus_download(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -182,8 +188,21 @@ class TrainingTests(unittest.TestCase):
                 {path.name for path in output.iterdir()},
                 {"best_model", "config.json", "metrics.jsonl", "summary.json"},
             )
-            self.assertTrue((output / "best_model" / "model.safetensors").is_file())
-            self.assertTrue((output / "best_model" / "tokenizer.json").is_file())
+            export = output / "best_model"
+            self.assertEqual(
+                {path.name for path in export.iterdir()},
+                {"config.json", "model.safetensors"},
+            )
+            run_config = json.loads((output / "config.json").read_text(encoding="utf-8"))
+            self.assertEqual(run_config["data"]["tokenizer_path"], DEFAULT_TOKENIZER_PATH)
+            bundled = replication.prepare_qqp_model(export, root / "upstream")
+            reloaded_tokenizer = AutoTokenizer.from_pretrained(bundled, local_files_only=True)
+            self.assertEqual(reloaded_tokenizer.get_vocab(), tokenizer.get_vocab())
+            self.assertEqual(reloaded_tokenizer.special_tokens_map, tokenizer.special_tokens_map)
+            self.assertEqual(
+                (bundled / "model.safetensors").read_bytes(),
+                (export / "model.safetensors").read_bytes(),
+            )
 
 
 class ReplicationTests(unittest.TestCase):
@@ -199,8 +218,9 @@ class ReplicationTests(unittest.TestCase):
             torch.save(GPT2LMHeadModel(model_config).state_dict(), source_checkpoint)
             tokenizer_dir = run / "tokenizers" / replication.DATASET
             tokenizer_dir.mkdir(parents=True)
-            for name in ("tokenizer.json", "tokenizer_config.json"):
-                (tokenizer_dir / name).write_text("{}", encoding="utf-8")
+            replication.write_json(tokenizer_dir / "tokenizer.json", {})
+            for name in ("tokenizer_config.json", "special_tokens_map.json"):
+                replication.write_json(tokenizer_dir / name, {"pad_token": "<pad>"})
             logs = experiment / "logging"
             logs.mkdir()
             (logs / "exp_cfg.yaml").write_text(
@@ -221,7 +241,10 @@ class ReplicationTests(unittest.TestCase):
                 {path.name for path in output.iterdir()},
                 {"best_model", "config.json", "metrics.jsonl", "summary.json"},
             )
-            self.assertTrue((output / "best_model" / "model.safetensors").is_file())
+            self.assertEqual(
+                {path.name for path in (output / "best_model").iterdir()},
+                {"config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json"},
+            )
             self.assertTrue(source_checkpoint.is_file())
 
     def test_official_pretraining_requires_cuda_bfloat16(self):

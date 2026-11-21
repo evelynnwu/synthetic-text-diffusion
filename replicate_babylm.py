@@ -122,6 +122,8 @@ def export_checkpoint(run_dir, data_revision=None, *, output_dir=None):
     import torch
     from transformers import GPT2Config, GPT2LMHeadModel
 
+    from gpt2LM.model import prune_redundant_export_metadata
+
     delivery_dir = run_dir if output_dir is None else unused_directory(output_dir)
     model_dir = unused_directory(delivery_dir / "best_model")
     run_config_path = run_dir / "config.json"
@@ -141,6 +143,7 @@ def export_checkpoint(run_dir, data_revision=None, *, output_dir=None):
         staged_model = staged_run / "best_model"
         model.save_pretrained(staged_model)
         shutil.copytree(tokenizer_dir, staged_model, dirs_exist_ok=True)
+        prune_redundant_export_metadata(staged_model, model.config)
         write_pretrain_results(
             staged_run, experiment / "logging", model.config.to_dict(), data_revision
         )
@@ -219,16 +222,41 @@ def collect_qqp_results(output_dir, results_dir, checkpoint_dir, config):
     return scores
 
 
+def prepare_qqp_model(model_dir, upstream_dir):
+    run_config_file = model_dir.parent / "config.json"
+    if model_dir.name != "best_model" or not run_config_file.is_file():
+        return model_dir
+    if (model_dir / "tokenizer_config.json").is_file():
+        return model_dir
+
+    from gpt2LM.data import (
+        DEFAULT_TOKENIZER_PATH,
+        DEFAULT_TOKENIZER_SHA256,
+        REPO_ROOT,
+        load_tokenizer,
+    )
+
+    run_config = json.loads(run_config_file.read_text(encoding="utf-8"))
+    if run_config.get("data", {}).get("tokenizer_path") != DEFAULT_TOKENIZER_PATH:
+        return model_dir
+
+    require_files(model_dir, ("config.json", "model.safetensors"))
+    load_tokenizer()
+    bundled_model = upstream_dir / "input" / model_dir.name
+    shutil.copytree(model_dir, bundled_model)
+    shared_tokenizer = REPO_ROOT / DEFAULT_TOKENIZER_PATH
+    for name in DEFAULT_TOKENIZER_SHA256:
+        shutil.copyfile(shared_tokenizer / name, bundled_model / name)
+    return bundled_model
+
+
 def qqp(args):
     source = args.checkout.resolve() / "strict"
     require_files(source, ("evaluation_pipeline/finetune/run.py",))
 
     model_path = Path(args.model)
-    model = args.model
-    if model_path.is_dir():
-        model = str(model_path.resolve())
-    else:
-        validate_repo_id(model)
+    if not model_path.is_dir():
+        validate_repo_id(args.model)
     output_dir = unused_directory(args.output_dir)
     upstream_dir = unused_directory(output_dir.parent / ".upstream" / output_dir.name)
     train_file = QQP_DIR / "qqp.train.jsonl"
@@ -244,6 +272,9 @@ def qqp(args):
     train_file, valid_file = require_files(snapshot, (train_file, valid_file))
 
     upstream_dir.mkdir(parents=True, exist_ok=False)
+    model = args.model
+    if model_path.is_dir():
+        model = str(prepare_qqp_model(model_path.resolve(), upstream_dir))
     command = (
         "-m",
         "evaluation_pipeline.finetune.run",

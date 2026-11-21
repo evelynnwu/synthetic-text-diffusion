@@ -12,7 +12,7 @@ By November 20
     The selected checkpoints and verified loss summaries are in gpt2LM/results/.
 
 [ ] Hand off the project checkpoint. Share best_model/ and summary.json from the
-    real-only run for project QQP fine-tuning.
+    real-only run plus the shared tokenizer/ folder for project QQP fine-tuning.
 
 [ ] Get the first QQP result. Keep pairs linked by shared questions together when
     splitting roughly 9,000/1,000 for train/dev. Add [SEP] at fine-tuning, classify from

@@ -15,8 +15,12 @@ DATASET = "BabyLM-community/BabyLM-2026-Strict-Small"
 DATASET_REVISION = "c92ab16b4f08858304b0815706065b3354d8fc0a"
 # Digest of the pinned corpus as ordered, length-prefixed nonblank UTF-8 lines.
 DATASET_TEXT_SHA256 = "7a45bcca72307d23d621637a8b1205bc6646346b0cfb16bc0e48cac0ae824583"
-DEFAULT_TOKENIZER_PATH = "tokenizer/babylm_bpe_8k.json"
-DEFAULT_TOKENIZER_SHA256 = "9a7c455ab5addb7f889867bc3a1f438e31fc8f2940ff8daf4ecb20d172419c90"
+DEFAULT_TOKENIZER_PATH = "tokenizer"
+DEFAULT_TOKENIZER_SHA256 = {
+    "tokenizer.json": "d23b5cdcd616c644982fc3eba7a0d76a5709c1abb4b773261c7bff8db970094a",
+    "tokenizer_config.json": "e860fb4a155eb66443cc6badc3922602b9ef69eacea62e0c4c7b6fba64cbec00",
+}
+LEGACY_TOKENIZER_PATH = "tokenizer/babylm_bpe_8k.json"
 DEFAULT_CACHE_DIR = "data/gpt2"
 
 
@@ -25,15 +29,22 @@ def _repo_path(path):
   return path if path.is_absolute() else REPO_ROOT / path
 
 
-# A .json path loads a tokenizer from custom_tokenizer.py; anything else is a Hub name (e.g. "gpt2").
+def _verify_tokenizer_file(path, expected_sha256):
+  source = path.read_bytes().replace(b"\r\n", b"\n")
+  if hashlib.sha256(source).hexdigest() != expected_sha256:
+    raise ValueError(f"The bundled BabyLM tokenizer has changed: {path}")
+
+
 def load_tokenizer(path=DEFAULT_TOKENIZER_PATH):
-  if not str(path).endswith(".json"):
-    return AutoTokenizer.from_pretrained(path)
   tokenizer_path = _repo_path(path)
-  if tokenizer_path.resolve() == _repo_path(DEFAULT_TOKENIZER_PATH).resolve():
-    source = tokenizer_path.read_bytes().replace(b"\r\n", b"\n")
-    if hashlib.sha256(source).hexdigest() != DEFAULT_TOKENIZER_SHA256:
-      raise ValueError(f"The bundled BabyLM tokenizer has changed: {tokenizer_path}")
+  shared_tokenizer = _repo_path(DEFAULT_TOKENIZER_PATH)
+  default_paths = (shared_tokenizer.resolve(), _repo_path(LEGACY_TOKENIZER_PATH).resolve())
+  if tokenizer_path.resolve() in default_paths:
+    for name, sha256 in DEFAULT_TOKENIZER_SHA256.items():
+      _verify_tokenizer_file(shared_tokenizer / name, sha256)
+    tokenizer_path = shared_tokenizer / "tokenizer.json"
+  elif tokenizer_path.suffix != ".json":
+    return AutoTokenizer.from_pretrained(path)
   return PreTrainedTokenizerFast(
     tokenizer_file=str(tokenizer_path), pad_token="[PAD]", mask_token="[MASK]", eos_token="[EOS]",
   )

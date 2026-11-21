@@ -7,13 +7,20 @@ from pathlib import Path
 import torch
 from transformers import set_seed
 
-from .data import DATASET, DATASET_REVISION, prepare_data
+from .data import (
+    DATASET,
+    DATASET_REVISION,
+    DEFAULT_TOKENIZER_PATH,
+    DEFAULT_TOKENIZER_SHA256,
+    REPO_ROOT,
+    prepare_data,
+)
 from .mixed_data import (
     DEFAULT_SYNTHETIC_PERCENT,
     SWEEP_SYNTHETIC_PERCENTS,
     prepare_mixed_data,
 )
-from .model import build_model
+from .model import build_model, prune_redundant_export_metadata
 from .trainer import Trainer
 
 
@@ -46,6 +53,7 @@ def main():
     config = json.loads(config_path.read_text(encoding="utf-8"))
     data_config = config["data"]
     training = config["training"]
+    data_config.setdefault("tokenizer_path", DEFAULT_TOKENIZER_PATH)
     if data_config["dataset_name"] == DATASET:
         data_config["dataset_revision"] = DATASET_REVISION
     if args.seed is not None:
@@ -87,6 +95,23 @@ def main():
         model_dir = Path(staging) / "model"
         trainer.model.save_pretrained(model_dir)
         tokenizer.save_pretrained(model_dir)
+        prune_redundant_export_metadata(model_dir, trainer.model.config)
+
+        if (
+            data_config["tokenizer_path"] == DEFAULT_TOKENIZER_PATH
+            and not (model_dir / "special_tokens_map.json").exists()
+        ):
+            tokenizer_files = [model_dir / name for name in DEFAULT_TOKENIZER_SHA256]
+            shared_dir = REPO_ROOT / DEFAULT_TOKENIZER_PATH
+            if all(
+                path.is_file()
+                and path.read_bytes().replace(b"\r\n", b"\n")
+                == (shared_dir / path.name).read_bytes().replace(b"\r\n", b"\n")
+                for path in tokenizer_files
+            ):
+                for path in tokenizer_files:
+                    path.unlink()
+
         model_dir.rename(output_dir / "best_model")
 
     steps_per_epoch = math.ceil(
