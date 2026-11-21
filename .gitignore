@@ -49,13 +49,13 @@ datasets/
 # === Models & Checkpoints ===
 models/
 checkpoints/
-results/
 *.pt
 *.pth
 *.ckpt
 *.onnx
 *.pb
 *.weights
+*.safetensors
 *.bin
 catboost_info/
 wandb/
@@ -86,3 +86,4 @@ logs/
 .pytest_cache/
 .coverage
 htmlcov/
+latex/
