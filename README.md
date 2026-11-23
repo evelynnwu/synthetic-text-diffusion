@@ -1,6 +1,6 @@
 # synthetic-text-diffusion
 
-## DFM generator
+## Meta Flow Matching generator
 
 See [dfm/README.md](dfm/README.md) for the proposal-aligned model, Meta Flow
 Matching integration, training/resume commands, and synthetic-pool export.
@@ -10,7 +10,8 @@ python -m dfm.train --device cuda --output-dir dfm/results/seed11
 python -m dfm.generate --checkpoint dfm/results/seed11/best.pt --output-dir data/dfm_pool --device cuda
 ```
 
-Use `data/dfm_pool/dfm_train.npy` with the mixed-data pretraining commands below.
+Use `data/dfm_pool/dfm_train.npy` as the `--synthetic` path in the mixed-data
+pretraining commands below.
 For a CPU check without a corpus download, add `--smoke-test --device cpu` to
 the training command and choose a separate output directory.
 
@@ -19,45 +20,91 @@ the training command and choose a separate output directory.
 Install `requirements.txt`, then run from the repository root.
 
 ```sh
-python -m gpt2LM.train --width 320 --seed 11
-python -m gpt2LM.train --width 256 --seed 11 --synthetic data/dfm_train.npy --synthetic-percent 50
+python -m gpt2LM.train --width 256 --seed 11 --random-replacement
+python -m gpt2LM.train --width 256 --seed 11 --synthetic data/dfm/pool/dfm_train.npy --synthetic-percent 50
 ```
 
-At each width (256, 320, 384) and seed (11, 22, 33), compare a real-only run
-with 30%, 50%, and 70% infilled blocks. This gives 27 mixed runs and 9
-real-only runs. Keep the DFM mask rate at 30% and use the same pool of 16-step
-infills across doses. The three mixes target roughly 9%, 15%, and 21% of all
-token positions. Record the fraction of token IDs that actually changed.
+At each width (256, 320, 384) and seed (11, 22, 33), train five conditions
+from the same initialization and with the same maximum token and update
+budgets. Omit augmentation flags for real-only. `--random-replacement`
+replaces training input tokens at a 15% rate using the non-special vocabulary
+while keeping the original next-token targets. The other three conditions
+draw 30%, 50%, or 70% of their blocks from the same DFM pool. All
+conditions select the checkpoint with the lowest real development loss.
 
 Pass `--synthetic-percent 30`, `50`, or `70` for the sweep. An explicit
 percentage appears in the run name, for example `width256_seed11_synth50`.
-The synthetic file is an integer NumPy array of shape `(N, 128)` in the
-shared tokenizer's IDs. Match
-initialization, the maximum training budget, optimizer updates per epoch,
-learning rate, and real-dev checkpoint selection within each width and seed.
-Fine-tune on the same project QQP splits and report each mix's paired
-difference from real-only.
+The synthetic file is a nonempty integer NumPy array of shape `(N, 128)` in
+the shared tokenizer's IDs, with every mask filled and no padding.
 
 Runs write to `gpt2LM/results/` by default. Each run saves its per-epoch
-losses in `metrics.jsonl`, the selected Hugging Face checkpoint and
-tokenizer in `best_model/`, and the selected checkpoint's real-text train,
+losses in `metrics.jsonl`, the selected model's config and weights in
+`best_model/`, and the selected checkpoint's real-text train,
 development, and test losses in `summary.json`. Use a fresh `--output-dir`
 for reruns. Use development loss for model selection.
 
-The completed width-256 real-only runs are under `gpt2LM/results/` as
-`width256_seed11`, `width256_seed22`, and `width256_seed33`. Use the full
-`best_model/` directory for fine-tuning. The project loader requests the
+Use completed exports from `gpt2LM/results/` for fine-tuning. The project loader requests the
 pinned BabyLM corpus revision and verifies the ordered text as soon as it
 loads, including when running offline. It also checks the bundled tokenizer
 when opening it.
-Model weights and training checkpoints use Git LFS. Run `git lfs pull` if a
-clone contains only pointers.
+Share each run's `best_model/`, `config.json`, `metrics.jsonl`, and
+`summary.json`, plus the shared `tokenizer/` directory once. Runs configured
+with a custom tokenizer include its files in `best_model/`.
+The exported weights use Git LFS. Run `git lfs pull` if a
+clone contains only pointers. The runner uses a system temporary directory
+for the working checkpoint and removes it after loading the selected model.
 
-For project QQP fine-tuning, load the selected checkpoint and its tokenizer,
-register `[SEP]` with `tokenizer.add_special_tokens({"sep_token": "[SEP]"})`,
-and call `model.resize_token_embeddings(len(tokenizer))` before creating the
-optimizer. This preserves existing token IDs. Save the updated tokenizer
-with the fine-tuned model.
+## Calibrated DFM baseline
+
+The existing `dfm.py` commands and Colab notebook use the separate baseline
+implementation in `dfm/baseline.py`, including its development-set sweep.
+The Meta Flow Matching package above uses its own model and checkpoint format;
+checkpoints are not interchangeable. Both export token blocks for the same
+mixed-data loader.
+
+```sh
+python dfm.py train --output-dir data/dfm/model
+python dfm.py sweep --model data/dfm/model --output-dir data/dfm/sweep
+```
+
+Training uses the pinned BabyLM split and tokenizer. It selects on
+30%-masked development reconstruction loss with patience three and exports
+`best_model/`, `config.json`, `metrics.jsonl`, and `summary.json`.
+
+The sweep records all 18 settings in `metrics.jsonl` and the real development
+reconstruction loss in `summary.json`. Review the measured change rates and
+relative perplexity. The proposal targets 12–25% changed tokens and relative
+perplexity of 0.90–1.15. Set `MASK_RATE`, `TEMPERATURE`, and `STEPS` to the
+values you choose before generating the pool.
+
+```sh
+python dfm.py generate --model data/dfm/model --output-dir data/dfm/pool \
+  --mask-rate "$MASK_RATE" --temperature "$TEMPERATURE" --steps "$STEPS"
+```
+
+Generation writes `dfm_train.npy`, `config.json` with the supplied settings,
+and `summary.json` with the measured training change rate. Share that pool
+directory across widths, seeds, and mixtures.
+
+## Project QQP fine-tuning
+
+```sh
+python -m gpt2LM.qqp --model gpt2LM/results/width256_seed11 --output-dir results/qqp/width256_seed11
+```
+
+Pass the run directory or its `best_model/` export. The launcher uses the
+embedded custom tokenizer when present and the pinned shared tokenizer for
+standard project exports. It adds `[SEP]`, resizes the embeddings, and
+keeps `[SEP]` and final `[EOS]` within the checkpoint's context limit. The
+classifier trains all weights and pools at `[EOS]`.
+
+The launcher splits official QQP training pairs into roughly 90/10 train
+and development partitions, keeping linked questions together. It selects
+by development balanced accuracy with patience two and scores the selected
+model on official validation. Outputs include `best_model/` with the
+classifier and tokenizer, `config.json`, `metrics.jsonl`, `summary.json`,
+and `predictions.json`. The summary reports development and test balanced
+accuracy, F1, and class recalls on 0–1 scales, plus confusion matrix counts.
 
 ## Official BabyLM replication
 
@@ -80,24 +127,24 @@ python replicate_babylm.py qqp ../babylm-eval --model results/replication-pretra
 ```
 
 The first command trains the official configuration from scratch and
-packages its 100M-word checkpoint as `best.pt` and `best_model/`. If training
-finishes but packaging is interrupted, run
-`python replicate_babylm.py export results/replication-pretrain` against the
-original training directory. It reads the existing checkpoint, tokenizer,
-logs, and recorded dataset revision. The wrapper
+exports the 100M-word model to `best_model/` with its run config, epoch
+losses, and summary. Both launchers keep upstream work files under
+`.upstream/<run-name>/` beside the delivery directory. To package a
+completed pretraining run after an interruption, use
+`python replicate_babylm.py export results/.upstream/replication-pretrain --output-dir results/replication-pretrain`.
+The exporter reads the checkpoint, tokenizer, logs, and recorded dataset
+revision from the upstream directory. The wrapper
 defaults to pretraining seed 42 because the upstream default draws a seed
 randomly. The second command uses the official QQP train and validation
 files and checkpoint selection by F1. The launcher prints the reproduced
 and published F1 scores on the same 0–100 scale.
 
-The saved replication pretraining run is in `replication/pretrain/`. It uses
-the same `config.json`, `metrics.jsonl`, `summary.json`, `best.pt`, and
-Hugging Face `best_model/` layout as project runs. Load `best.pt` for the
-100M-word weights and model config, or use `best_model/` for Hugging Face
-loading and QQP. The replication `best.pt` contains weights and metadata.
+The saved replication pretraining run is in `replication/pretrain/`, with
+`config.json`, `metrics.jsonl`, and `summary.json`. Its `best_model/` export
+contains the 100M-word model and the official tokenizer for QQP.
 Resuming upstream training requires the original optimizer checkpoints, which
 the upstream trainer saves under `experiments/BabyLM-2026-Strict-Small/checkpoints/`
-in a full training run. The saved replication copy has the 100M-word weights.
+in a full training run.
 
 `config.json` records the resolved replication settings. Warmup and gradient
 clipping are under `training`. Upstream naming, paths, logging, and SFT

@@ -7,15 +7,11 @@ from torch.optim import AdamW
 
 
 class Trainer:
-  def __init__(self, model, train_loader, val_loader, config, output_dir):
-    self.model = model
+  def __init__(self, model, train_loader, val_loader, config, output_dir, *, tokenizer=None):
     self.train_loader = train_loader
     self.val_loader = val_loader
     self.config = config
-    if torch.cuda.is_available():
-      self.device = torch.device("cuda")
-    else:
-      self.device = torch.device("cpu")
+    self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     self.model = model.to(self.device)
 
     training = config["training"]
@@ -28,6 +24,14 @@ class Trainer:
     self.gradient_accumulation_steps = training["gradient_accumulation_steps"]
     self.max_epochs = training["max_epochs"]
     self.early_stopping_patience = training["early_stopping_patience"]
+    self.replacement_rate = config.get("data", {}).get("random_replacement_rate", 0)
+    if self.replacement_rate:
+      special_ids = set(tokenizer.all_special_ids)
+      self.replacement_ids = torch.tensor(
+          [index for index in range(len(tokenizer)) if index not in special_ids],
+          device=self.device,
+      )
+      self.replacement_rng = torch.Generator(device=self.device).manual_seed(training["seed"])
 
     self.best_val_loss = float("inf")
     self.epochs_without_improvement = 0
@@ -85,7 +89,14 @@ class Trainer:
 
   def _next_token_loss(self, batch):
     batch = batch.to(self.device)
-    loss = self.model(input_ids=batch, labels=batch).loss
+    inputs = batch
+    if self.replacement_rate and self.model.training:
+      draws = torch.rand(batch.shape, device=self.device, generator=self.replacement_rng)
+      choices = torch.randint(
+          len(self.replacement_ids), batch.shape, device=self.device, generator=self.replacement_rng,
+      )
+      inputs = torch.where(draws < self.replacement_rate, self.replacement_ids[choices], batch)
+    loss = self.model(input_ids=inputs, labels=batch).loss
     # Each length-L sequence provides L-1 next-token targets.
     num_tokens = batch.shape[0] * (batch.shape[1] - 1)
     return loss, num_tokens
@@ -156,7 +167,7 @@ class Trainer:
 
     return total_loss / total_tokens
 
-  def fit(self):
+  def fit(self, best_checkpoint):
     for epoch in range(self.start_epoch, self.max_epochs):
       train_loss = self.train_one_epoch()
       val_loss = self.evaluate()
@@ -164,7 +175,7 @@ class Trainer:
       if val_loss < self.best_val_loss:
         self.best_val_loss = val_loss
         self.epochs_without_improvement = 0
-        self.save_checkpoint("best.pt", epoch, train_loss, val_loss)
+        self.save_checkpoint(best_checkpoint, epoch, train_loss, val_loss)
       else:
         self.epochs_without_improvement += 1
 
@@ -178,16 +189,7 @@ class Trainer:
         file.write(json.dumps(metrics) + "\n")
       print(f"Epoch {epoch + 1}: train loss {train_loss:.4f}, dev loss {val_loss:.4f}", flush=True)
 
-      break_out = self.epochs_without_improvement >= self.early_stopping_patience
-      if (epoch + 1) % 5 == 0 or epoch + 1 == self.max_epochs or break_out:
-        self.save_checkpoint(
-          filename=f"checkpoint_epoch_{epoch + 1}.pt",
-          epoch=epoch,
-          train_loss=train_loss,
-          val_loss=val_loss,
-        )
-
-      if break_out:
+      if self.epochs_without_improvement >= self.early_stopping_patience:
         print("Stopping: validation loss has stopped improving.")
         break
         

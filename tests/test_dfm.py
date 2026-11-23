@@ -13,7 +13,7 @@ from dfm.flow import corrupt, masked_cross_entropy
 from dfm.data import prepare
 from dfm.generate import export_pool
 from dfm.model import DFMModel
-from dfm.sampling import infill
+from dfm.sampling import InfillPosterior, infill
 from dfm.train import DEFAULT_CONFIG, seed_all
 from dfm.trainer import Trainer, atomic_save
 from gpt2LM.data import TokenBlockDataset, load_tokenizer, prepare_data
@@ -133,6 +133,21 @@ class DFMTests(unittest.TestCase):
         other_answers = clean.masked_fill(mask, 500)
         second, _ = infill(model, other_answers, 1, edit_mask=mask)
         self.assertTrue(torch.equal(first, second))
+
+    def test_infill_excludes_padding_even_when_model_prefers_it(self):
+        config, _ = fixture()
+        model = DFMModel(**config['model'])
+        clean = torch.tensor([[4, 5, 6, 7, 8, 9, 10, 11]])
+        mask = torch.tensor([[True, False, True, False, True, False, False, True]])
+        logits = torch.zeros(1, 8, model.vocab_size)
+        logits[..., 0] = 1000
+        with patch.object(model, 'forward', return_value=logits):
+            posterior = InfillPosterior(model, 1, 1.0, forbidden_ids=(0,))
+            probabilities = posterior(clean.masked_fill(mask, 1), torch.tensor([0.7]))
+            self.assertTrue(probabilities[..., :2].eq(0).all())
+            generated, _ = infill(model, clean, 1, edit_mask=mask, forbidden_ids=(0,))
+        self.assertTrue(torch.equal(generated[~mask], clean[~mask]))
+        self.assertFalse(generated.lt(2).any())
 
     def test_dfm_and_ar_use_identical_data_blocks_and_token_ids(self):
         config = json.loads(DEFAULT_CONFIG.read_text())
@@ -269,7 +284,8 @@ class DFMTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / 'pool'
             metadata = export_pool(model, blocks, tokenizer, config, output, batch_size=2)
-            synthetic = load_synthetic_blocks(output / 'dfm_train.npy', 128, len(tokenizer))
+            synthetic = load_synthetic_blocks(output / 'dfm_train.npy', 128, len(tokenizer),
+                forbidden_ids=(tokenizer.mask_token_id, tokenizer.pad_token_id))
             masks = np.load(output / 'edit_masks.npy')
             self.assertTrue(np.array_equal(synthetic[~masks], blocks[~masks]))
             self.assertEqual(metadata['changed_tokens'], int((synthetic != blocks).sum()))
@@ -278,6 +294,11 @@ class DFMTests(unittest.TestCase):
             self.assertFalse(np.any(synthetic == tokenizer.mask_token_id))
             with self.assertRaises(FileExistsError):
                 export_pool(model, blocks, tokenizer, config, output)
+            padded = blocks.copy()
+            padded[0, 0] = tokenizer.pad_token_id
+            with self.assertRaisesRegex(ValueError, r'Clean source cannot contain \[PAD\]'):
+                export_pool(model, padded, tokenizer, config, Path(directory) / 'padded')
+            self.assertFalse((Path(directory) / 'padded').exists())
 
 
 if __name__ == '__main__':

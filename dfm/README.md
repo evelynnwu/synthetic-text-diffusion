@@ -2,7 +2,10 @@
 
 This package trains a bidirectional text generator from scratch and exports
 context-conditioned infills for the existing GPT-2 mixed-data pipeline.
-It implements the generator protocol in `proposal.tex`.
+It implements the mask-to-data generator training protocol in `proposal.tex`.
+The separate baseline in `baseline.py` preserves the `python dfm.py` training,
+calibration sweep, and generation workflow from `main`. Its checkpoints are
+not interchangeable with this package's Meta Flow Matching checkpoints.
 
 ## Quick start
 
@@ -61,13 +64,15 @@ validated; full-corpus training and generator quality require a GPU experiment.
 - Generate infills by masking 30% of training-block positions and running
   Meta's discrete Euler solver for 16 transitions on a grid from `t=0.7` to 1.
   Context and already revealed tokens have point-mass posteriors so every
-  transition, including the final one, preserves them. `[MASK]` is excluded
-  from generated outputs; other shared vocabulary entries remain allowed.
+  transition, including the final one, preserves them. Pool export excludes
+  `[MASK]` and `[PAD]` to satisfy the mixed-data loader; other shared vocabulary
+  entries remain allowed.
 
-The proposal specifies the parameter budget and masking protocol but leaves
-exact architecture, optimization settings, and sampling grid open. The choices
-above are recorded in the config. Starting at `t=0.7` matches the initial 30%
-masking rate. The existing data loader splits contiguous 1,000-line chunks,
+The exact architecture, optimization settings, and sampling grid above are
+recorded in the config. This package defaults to 30% masks and 16 transitions;
+the proposal's calibration sweep is available in the separate baseline CLI.
+Starting at `t=0.7` matches the initial 30% masking rate.
+The existing data loader splits contiguous 1,000-line chunks,
 whereas the proposal says “passages”; preserving the existing split keeps DFM
 aligned with completed AR experiments.
 

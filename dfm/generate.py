@@ -48,10 +48,13 @@ def export_pool(model, blocks, tokenizer, config, output_dir, batch_size=16,
         for start in range(0, count, batch_size):
             clean = torch.from_numpy(np.array(blocks[start:min(start + batch_size, count)],
                                              dtype=np.int64)).to(device)
+            if tokenizer.pad_token_id is not None and clean.eq(tokenizer.pad_token_id).any():
+                raise ValueError('Clean source cannot contain [PAD]')
             # Record batch size: changing it changes the per-batch RNG streams.
             result, edit_mask = infill(model, clean, tokenizer.mask_token_id,
                 mask_rate=settings['mask_rate'], steps=settings['steps'],
-                temperature=settings['temperature'], seed=settings['seed'] + start)
+                temperature=settings['temperature'], seed=settings['seed'] + start,
+                forbidden_ids=(tokenizer.pad_token_id,))
             values, edits = result.cpu().numpy(), edit_mask.cpu().numpy()
             generated[start:start + len(clean)] = values
             masks[start:start + len(clean)] = edits
