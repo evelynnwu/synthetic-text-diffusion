@@ -1,5 +1,19 @@
 # synthetic-text-diffusion
 
+## Meta Flow Matching generator
+
+See [dfm/README.md](dfm/README.md) for the proposal-aligned model, Meta Flow
+Matching integration, training/resume commands, and synthetic-pool export.
+
+```sh
+python -m dfm.train --device cuda --output-dir dfm/results/seed11
+python -m dfm.generate --checkpoint dfm/results/seed11/best.pt --output-dir data/dfm_pool --device cuda
+```
+
+Use `data/dfm_pool/dfm_train.npy` as the `--synthetic` path in the mixed-data
+pretraining commands below.
+For a CPU check without a corpus download, add `--smoke-test --device cpu` to
+the training command and choose a separate output directory.
 
 ## Project model pretraining
 
@@ -40,7 +54,13 @@ The exported weights use Git LFS. Run `git lfs pull` if a
 clone contains only pointers. The runner uses a system temporary directory
 for the working checkpoint and removes it after loading the selected model.
 
-## Shared DFM infills
+## Calibrated DFM baseline
+
+The existing `dfm.py` commands and Colab notebook use the separate baseline
+implementation in `dfm/baseline.py`, including its development-set sweep.
+The Meta Flow Matching package above uses its own model and checkpoint format;
+checkpoints are not interchangeable. Both export token blocks for the same
+mixed-data loader.
 
 ```sh
 python dfm.py train --output-dir data/dfm/model

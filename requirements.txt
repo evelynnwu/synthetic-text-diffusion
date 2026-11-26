@@ -7,3 +7,4 @@ transformers==4.57.3
 
 tqdm
 wandb
+flow-matching==1.0.10
