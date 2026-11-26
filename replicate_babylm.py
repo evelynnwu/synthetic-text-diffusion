@@ -12,6 +12,8 @@ from pathlib import Path
 from huggingface_hub import snapshot_download
 from huggingface_hub.utils import validate_repo_id
 
+from gpt2LM.artifacts import require_files, unused_directory, write_json, write_jsonl
+
 
 DATASET = "BabyLM-2026-Strict-Small"
 EVAL_DATASET = "BabyLM-community/BabyLM-2026-Strict-Evals"
@@ -35,21 +37,6 @@ def run_python(directory, *arguments):
     )
 
 
-def require_files(directory, filenames):
-    paths = [directory / filename for filename in filenames]
-    missing = [str(path) for path in paths if not path.is_file()]
-    if missing:
-        raise FileNotFoundError("Missing required files:\n" + "\n".join(missing))
-    return paths
-
-
-def unused_directory(path):
-    directory = path.resolve()
-    if directory.exists():
-        raise FileExistsError(f"Output directory already exists: {directory}")
-    return directory
-
-
 def require_bf16_cuda():
     import torch
 
@@ -57,10 +44,6 @@ def require_bf16_cuda():
         raise RuntimeError(
             "Official GPT-2 pretraining requires a CUDA GPU with bfloat16 support."
         )
-
-
-def write_json(path, value):
-    path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
 def pretrain_run_config(model_config, upstream, data_revision=None):
@@ -105,9 +88,7 @@ def write_pretrain_results(run_dir, log_dir, model_config, data_revision=None):
         metrics.append({"epoch": epoch, "train_loss": loss})
 
     write_json(run_dir / "config.json", config)
-    (run_dir / "metrics.jsonl").write_text(
-        "".join(json.dumps(row) + "\n" for row in metrics), encoding="utf-8"
-    )
+    write_jsonl(run_dir / "metrics.jsonl", metrics)
     write_json(
         run_dir / "summary.json",
         {
@@ -118,28 +99,14 @@ def write_pretrain_results(run_dir, log_dir, model_config, data_revision=None):
     )
 
 
-def save_pretrain_weights(run_dir, model):
-    import torch
-
-    config = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
-    summary = json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))
-    torch.save(
-        {
-            "model": model.state_dict(),
-            "model_config": model.config.to_dict(),
-            "config": config,
-            "selected_epoch": summary["selected_epoch"],
-            "checkpoint_words": summary["checkpoint_words"],
-        },
-        run_dir / "best.pt",
-    )
-
-
-def export_checkpoint(run_dir, data_revision=None):
+def export_checkpoint(run_dir, data_revision=None, *, output_dir=None):
     import torch
     from transformers import GPT2Config, GPT2LMHeadModel
 
-    model_dir = unused_directory(run_dir / "best_model")
+    from gpt2LM.model import prune_redundant_export_metadata
+
+    delivery_dir = run_dir if output_dir is None else unused_directory(output_dir)
+    model_dir = unused_directory(delivery_dir / "best_model")
     run_config_path = run_dir / "config.json"
     if data_revision is None and run_config_path.is_file():
         run_config = json.loads(run_config_path.read_text(encoding="utf-8"))
@@ -151,17 +118,19 @@ def export_checkpoint(run_dir, data_revision=None):
     checkpoint = experiment / "checkpoints" / "epoch_100M" / "latest_student.pt"
     model = GPT2LMHeadModel(config)
     model.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True))
-    with tempfile.TemporaryDirectory(dir=run_dir) as staging:
+    delivery_dir.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=delivery_dir.parent) as staging:
         staged_run = Path(staging)
         staged_model = staged_run / "best_model"
         model.save_pretrained(staged_model)
         shutil.copytree(tokenizer_dir, staged_model, dirs_exist_ok=True)
+        prune_redundant_export_metadata(staged_model, model.config)
         write_pretrain_results(
             staged_run, experiment / "logging", model.config.to_dict(), data_revision
         )
-        save_pretrain_weights(staged_run, model)
-        for name in ("config.json", "metrics.jsonl", "summary.json", "best.pt"):
-            (staged_run / name).replace(run_dir / name)
+        delivery_dir.mkdir(exist_ok=output_dir is None)
+        for name in ("config.json", "metrics.jsonl", "summary.json"):
+            (staged_run / name).replace(delivery_dir / name)
         staged_model.rename(model_dir)
     print(f"Exported {model_dir}")
 
@@ -172,7 +141,8 @@ def pretrain(args):
         source, ("config.yaml", "clean_dataset.py", "train_tokenizer.py", "training.py")
     )
 
-    run_dir = unused_directory(args.output_dir)
+    output_dir = unused_directory(args.output_dir)
+    run_dir = unused_directory(output_dir.parent / ".upstream" / output_dir.name)
     require_bf16_cuda()
     snapshot = Path(
         snapshot_download(
@@ -185,6 +155,7 @@ def pretrain(args):
     sources = require_files(snapshot, TRAIN_FILES)
 
     run_dir.mkdir(parents=True, exist_ok=False)
+    print(f"Upstream training files: {run_dir}", flush=True)
     write_json(run_dir / "config.json", {"data": {"revision": snapshot.name}})
     data_dir = run_dir / "data" / DATASET
     data_dir.mkdir(parents=True)
@@ -206,7 +177,7 @@ def pretrain(args):
         "--seed",
         args.seed,
     )
-    export_checkpoint(run_dir)
+    export_checkpoint(run_dir, output_dir=output_dir)
 
 
 def collect_qqp_results(output_dir, results_dir, checkpoint_dir, config):
@@ -232,10 +203,18 @@ def collect_qqp_results(output_dir, results_dir, checkpoint_dir, config):
     return scores
 
 
-def remove_empty_parents(directory, stop):
-    while directory != stop and not any(directory.iterdir()):
-        directory.rmdir()
-        directory = directory.parent
+def download_qqp(data_revision):
+    train_file = QQP_DIR / "qqp.train.jsonl"
+    valid_file = QQP_DIR / "qqp.valid.jsonl"
+    snapshot = Path(
+        snapshot_download(
+            EVAL_DATASET,
+            repo_type="dataset",
+            revision=data_revision,
+            allow_patterns=[train_file.as_posix(), valid_file.as_posix()],
+        )
+    )
+    return snapshot, require_files(snapshot, (train_file, valid_file))
 
 
 def qqp(args):
@@ -244,25 +223,25 @@ def qqp(args):
 
     model_path = Path(args.model)
     model = args.model
+    sequence_length = 512
     if model_path.is_dir():
+        config = json.loads((model_path / "config.json").read_text(encoding="utf-8"))
+        positions = config.get("max_position_embeddings") or config.get("n_positions") or sequence_length
+        # Existing project exports carry these GPT-2 settings even when copied on their own.
+        if (
+            config.get("model_type") == "gpt2" and positions == 128
+            and config.get("bos_token_id") is None and config.get("use_cache") is False
+        ):
+            raise ValueError("Use python -m gpt2LM.qqp for project checkpoints.")
         model = str(model_path.resolve())
+        sequence_length = min(sequence_length, positions)
     else:
         validate_repo_id(model)
     output_dir = unused_directory(args.output_dir)
-    train_file = QQP_DIR / "qqp.train.jsonl"
-    valid_file = QQP_DIR / "qqp.valid.jsonl"
-    snapshot = Path(
-        snapshot_download(
-            EVAL_DATASET,
-            repo_type="dataset",
-            revision=args.data_revision,
-            allow_patterns=[train_file.as_posix(), valid_file.as_posix()],
-        )
-    )
-    train_file, valid_file = require_files(snapshot, (train_file, valid_file))
+    upstream_dir = unused_directory(output_dir.parent / ".upstream" / output_dir.name)
+    _, (train_file, valid_file) = download_qqp(args.data_revision)
 
-    output_dir.mkdir(parents=True, exist_ok=False)
-    upstream_dir = output_dir / "upstream"
+    upstream_dir.mkdir(parents=True, exist_ok=False)
     command = (
         "-m",
         "evaluation_pipeline.finetune.run",
@@ -285,7 +264,7 @@ def qqp(args):
         "--num_epochs",
         "10",
         "--sequence_length",
-        "512",
+        str(sequence_length),
         "--results_dir",
         upstream_dir,
         "--save",
@@ -308,6 +287,7 @@ def qqp(args):
     model_dir = upstream_dir / Path(model).stem
     results_dir = model_dir / "main" / "finetune" / "qqp"
     checkpoint_dir = model_dir / "qqp"
+    output_dir.mkdir(parents=True, exist_ok=False)
     scores = collect_qqp_results(
         output_dir,
         results_dir,
@@ -320,8 +300,6 @@ def qqp(args):
             "command_args": [str(arg) for arg in command],
         },
     )
-    remove_empty_parents(results_dir, output_dir)
-    remove_empty_parents(checkpoint_dir, output_dir)
     print(
         f"QQP F1 {100 * scores['f1']:.2f} (published 61.67). "
         f"Results in {output_dir / 'summary.json'}"
@@ -356,7 +334,10 @@ def main():
     export_parser.add_argument(
         "run_dir", type=Path, help="Existing replication pretraining output."
     )
-    export_parser.set_defaults(run=lambda args: export_checkpoint(args.run_dir))
+    export_parser.add_argument("--output-dir", type=Path, help="Directory for the exported run.")
+    export_parser.set_defaults(
+        run=lambda args: export_checkpoint(args.run_dir, output_dir=args.output_dir)
+    )
     qqp_parser.add_argument(
         "--model", required=True, help="Local Hugging Face export or Hub model ID."
     )

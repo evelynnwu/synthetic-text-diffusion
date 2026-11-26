@@ -1,41 +1,42 @@
 Synthetic Text Pretraining Checklist
 
-10-623 Generative AI  |  November 18, 2026
+10-623 Generative AI  |  November 21, 2026
 
-Midway target. Report one real-only Quora Question Pairs (QQP) result and start a
-matched mixed-data run. The training launchers have passed smoke tests on small
-fixtures.
+Before the full sweep
 
-By November 20
+[x] Complete width-256 and width-384 real-only pretraining for seeds 11, 22, and 33.
+    Selected checkpoints and loss summaries are in gpt2LM/results/.
 
-[x] Complete width-256 real-only pretraining for seeds 11, 22, and 33.
-    The selected checkpoints and verified loss summaries are in gpt2LM/results/.
+[ ] Hand off the project checkpoints. Share each run's best_model/, config.json,
+    metrics.jsonl, and summary.json. Share the pinned tokenizer/ directory once.
+    Fetch Git LFS weights before running QQP.
 
-[ ] Hand off the project checkpoint. Share best_model/ and summary.json from the
-    real-only run for project QQP fine-tuning.
+[ ] Get the first project QQP baseline with python -m gpt2LM.qqp. Confirm the
+    grouped train/dev split, development balanced-accuracy selection, and scores
+    on official validation for the selected checkpoint.
 
-[ ] Get the first QQP result. Keep pairs linked by shared questions together when
-    splitting roughly 9,000/1,000 for train/dev. Add [SEP] at fine-tuning, classify from
-    [EOS], and report dev balanced accuracy. Reserve official validation for final
-    testing.
-
-[ ] Generate synthetic training blocks. Train discrete flow matching (DFM) on BabyLM
-    training data. Select by masked dev loss, infill 30% of tokens over 16 steps,
-    spot-check samples, and export one pool of 128-token infills for all mixes.
+[ ] Train one DFM with dfm.py train. Select by 30%-masked development loss.
+    Run dfm.py sweep to measure mask rates 15% and 30%, temperatures 0.8, 1.0,
+    and 1.2, and 8, 16, and 32 steps on development blocks. Review changed-token
+    rates and relative perplexity, choose settings, and pass them to dfm.py
+    generate. Spot-check infills and share the resulting 128-token training pool
+    and its summary across the team.
 
 By November 25
 
-[x] Enable the 30%, 50%, and 70% infilled block shares in the mixed-data launcher.
+[x] Enable the 15% input-only random-replacement baseline and the 30%, 50%, and
+    70% DFM-infilled block conditions in the pretraining launcher.
 
-[ ] Run the full sweep. At each width (256, 320, 384) and seed (11, 22, 33), use
-    the same initialization and training budget for 0%, 30%, 50%, and 70% infilled
-    blocks. The fixed 30% mask rate targets approximately 0%, 9%, 15%, and 21%
-    of all token positions, respectively. Run 27 mixed and 9 real-only
-    conditions in total and fine-tune each on QQP. (Team)
+[ ] Run the full sweep. Use matched initialization and maximum training budgets
+    for all five conditions at widths 256, 320, and 384 and seeds 11, 22, and 33.
+    Fine-tune each selected export on QQP. The design calls for 9 real-only runs,
+    9 random-replacement runs, and 27 DFM-mixed runs. (Team)
 
-[ ] Summarize the results. Report held-out QQP balanced accuracy and F1, paired gains by
-    width and mix with mean and standard deviation across the three seeds.
-    Report real-text test loss and the measured fraction of edited tokens. (Team)
+[ ] Summarize the results. Report held-out QQP balanced accuracy, F1, class recalls,
+    and confusion matrices. Report paired gains over real-only, with mean and
+    standard deviation across seeds, and compare DFM with random replacement.
+    Include real-text test loss, selected epochs, update counts, masked DFM loss,
+    changed-token rates, and the relative-perplexity sweep. (Team)
 
 [x] Replicate the official BabyLM Strict-Small GPT-2 baseline. The 100M-word
     export, upstream settings, and epoch losses are in replication/pretrain/.

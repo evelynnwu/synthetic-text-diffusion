@@ -130,8 +130,8 @@ job **outside** `tmux`.
 
 ## Drive
 
-- **Hosted Colab runtime:** `drive.mount` works; the notebook's ☁️ cells link `gpt2LM/results/` and
-  `data/` to `MyDrive/synthetic-text-diffusion/`.
+- **Hosted Colab runtime:** The optional Drive setup stores new runs under
+  `MyDrive/synthetic-text-diffusion/results/` and `qqp/`, with the DFM pool under `data/dfm/`.
 - **EC2 runtime:** there is no `google.colab`, so **skip every ☁️ Colab only cell** (Drive mount,
   Secrets, clone/install; you did those on the instance). Results stay on the instance's disk;
   move files with `scp`/`rsync`.
@@ -149,8 +149,10 @@ mkdir -p ~/replication && unzip -o ~/model-*.zip -d ~/replication && ls ~/replic
 # EC2 → Mac (rsync shows progress and resumes if interrupted)
 rsync -avP -e "ssh -i ~/.ssh/synthetic-text-diffusion.pem" \
   ubuntu@<IP>:~/replication/qqp/ ./replication-qqp/
-scp -r -i ~/.ssh/synthetic-text-diffusion.pem \
-  ubuntu@<IP>:~/synthetic-text-diffusion/gpt2LM/results ./gpt2LM-results
+rsync -avP --exclude='best.pt' --exclude='best.tmp' \
+  --exclude='checkpoint_epoch_*.pt' --exclude='checkpoint_epoch_*.tmp' \
+  -e "ssh -i ~/.ssh/synthetic-text-diffusion.pem" \
+  ubuntu@<IP>:~/synthetic-text-diffusion/gpt2LM/results/ ./gpt2LM-results/
 ```
 
 Then upload what you want to keep to `MyDrive/synthetic-text-diffusion/`.
@@ -162,9 +164,10 @@ Then upload what you want to keep to `MyDrive/synthetic-text-diffusion/`.
 # different installed `tests` package)
 python -m unittest discover -s tests -v
 
-# Project pretraining (results in gpt2LM/results/width{W}_seed{S}[_mixed]/)
-python -m gpt2LM.train --width 256 --seed 11
-python -m gpt2LM.train --width 256 --seed 11 --synthetic data/dfm_train.npy   # once DFM data exists
+# Project pretraining and QQP (use the project environment)
+python -m gpt2LM.train --width 256 --seed 11 --random-replacement
+python -m gpt2LM.train --width 256 --seed 11 --synthetic data/dfm/pool/dfm_train.npy --synthetic-percent 30
+python -m gpt2LM.qqp --model gpt2LM/results/width256_seed11 --output-dir results/qqp/width256_seed11
 
 # Official replication QQP (eval environment; ~15-45 min on the A10G)
 ~/envs/eval/bin/python replicate_babylm.py qqp ~/babylm-eval \
@@ -173,13 +176,13 @@ python -m gpt2LM.train --width 256 --seed 11 --synthetic data/dfm_train.npy   # 
 
 Outputs:
 
-- `gpt2LM` run folder: `config.json`, `metrics.jsonl` (loss per epoch), `best.pt`,
-  `checkpoint_epoch_*.pt`, `best_model/` (Hugging Face model + tokenizer, used for QQP),
-  `summary.json`.
-- Replication QQP: `~/replication/qqp/model/main/finetune/qqp/results.txt` (accuracy, f1, mcc on a
-  0–1 scale; the script prints F1 × 100) and `~/replication/qqp/models/.../model.pt`. Upstream saves
-  the fine-tuned weights only, with no config or tokenizer JSONs; those are in the pretrained
-  `model/` folder.
+- `gpt2LM` run folder contains `config.json`, `metrics.jsonl` with per-epoch losses,
+  `best_model/` with the Hugging Face model, and `summary.json`. Use the repo's
+  shared `tokenizer/` with those models for QQP.
+- `~/replication/qqp/` contains the selected classifier in `best.pt`, run settings in
+  `config.json`, predictions in `predictions.json`, and scores in `summary.json` and
+  `results.txt`. Scores are on a 0–1 scale. The script prints F1 × 100. The pretrained
+  `model/` folder provides the Hugging Face config and tokenizer.
 
 ## End of session
 

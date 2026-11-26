@@ -1,5 +1,0 @@
-{
-  "eos_token": "[EOS]",
-  "mask_token": "[MASK]",
-  "pad_token": "[PAD]"
-}

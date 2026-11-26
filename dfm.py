@@ -1,3 +1,6 @@
-from datasets import load_dataset
+"""Compatibility CLI for the calibrated DFM baseline from main."""
+from dfm.baseline import main
 
-ds = load_dataset("BabyLM-community/BabyLM-2026-Strict-Small")
+
+if __name__ == "__main__":
+    main()
