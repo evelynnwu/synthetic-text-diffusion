@@ -10,7 +10,7 @@ import numpy as np
 import torch
 from transformers import AutoTokenizer, GPT2Config, GPT2LMHeadModel
 
-import dfm
+from dfm import baseline as dfm
 import replicate_babylm as replication
 from gpt2LM import qqp
 from gpt2LM import train as project_train

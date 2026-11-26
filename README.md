@@ -1,6 +1,5 @@
 # synthetic-text-diffusion
 
-
 ## Project model pretraining
 
 Install `requirements.txt`, then run from the repository root.
@@ -40,7 +39,10 @@ The exported weights use Git LFS. Run `git lfs pull` if a
 clone contains only pointers. The runner uses a system temporary directory
 for the working checkpoint and removes it after loading the selected model.
 
-## Shared DFM infills
+## Calibrated DFM baseline
+
+The `python dfm.py` launcher and Colab notebook use `dfm/baseline.py` for the
+shared DFM workflow, including the development-set sweep and pool generation.
 
 The completed seed-42 DFM run is in `results/dfm/`. SageMaker job
 `dfm-babylm-20261125-l4` selected epoch 20 with a masked development loss
@@ -55,10 +57,10 @@ To train a new DFM, run `python dfm.py train --output-dir data/dfm/model`.
 Training uses the pinned BabyLM split and tokenizer. It selects on
 30%-masked development reconstruction loss with patience three and exports
 `best_model/`, `config.json`, `metrics.jsonl`, and `summary.json`.
-Each completed epoch saves a recovery checkpoint in the run directory. To
-continue an interrupted run, repeat the training command with `--resume`,
-the original training settings, and the same device type. On a GPU host, add
-`--require-cuda` so the launcher exits if CUDA is unavailable.
+During training, the run directory keeps the last completed epoch in
+`checkpoint.pt`. To continue an interrupted run, repeat the training command
+with `--resume`, the original training settings, and the same device type.
+On a GPU host, add `--require-cuda` so the launcher exits if CUDA is unavailable.
 
 The sweep records all 18 settings in `metrics.jsonl` and the real development
 reconstruction loss in `summary.json`. Review the measured change rates and
@@ -74,6 +76,19 @@ python dfm.py generate --model results/dfm --output-dir data/dfm/pool \
 Generation writes `dfm_train.npy`, `config.json` with the supplied settings,
 and `summary.json` with the measured training change rate. Share that pool
 directory across widths, seeds, and mixtures.
+
+## Meta Flow Matching generator
+
+See [dfm/README.md](dfm/README.md) for the Meta Flow Matching implementation,
+including its training, resume, smoke-test, and pool export commands.
+
+```sh
+python -m dfm.train --device cuda --output-dir dfm/results/seed11
+python -m dfm.generate --checkpoint dfm/results/seed11/best.pt --output-dir data/dfm_pool --device cuda
+```
+
+When evaluating the Meta generator, pass `data/dfm_pool/dfm_train.npy` explicitly
+as the `--synthetic` input to mixed-data pretraining.
 
 ## Project QQP fine-tuning
 
