@@ -32,7 +32,8 @@ def main():
     parser = argparse.ArgumentParser(
         description="Pretrain a project GPT-2 model on BabyLM."
     )
-    parser.add_argument("--width", type=int, choices=(256, 320, 384), default=256)
+    widths = sorted(int(p.stem.removeprefix("model")) for p in (PACKAGE_DIR / "configs").glob("model*.json"))
+    parser.add_argument("--width", type=int, choices=widths, default=256)
     parser.add_argument(
         "--seed", type=int, help="Model and data-order seed (default: 11)."
     )
@@ -52,6 +53,11 @@ def main():
         choices=SWEEP_SYNTHETIC_PERCENTS,
         help="Percentage of training blocks drawn from the infill pool (default: 30).",
     )
+    parser.add_argument(
+        "--max-epochs",
+        type=int,
+        help="Override the config's max_epochs; adds _ep{N} to the run name.",
+    )
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()
 
@@ -64,6 +70,10 @@ def main():
         data_config["dataset_revision"] = DATASET_REVISION
     if args.seed is not None:
         training["seed"] = args.seed
+    if args.max_epochs is not None:
+        if args.max_epochs < 1:
+            parser.error("--max-epochs must be at least 1.")
+        training["max_epochs"] = args.max_epochs
     if args.synthetic is not None:
         if not args.synthetic.is_file():
             parser.error(f"Synthetic data file does not exist: {args.synthetic}")
