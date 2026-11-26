@@ -4,12 +4,13 @@ import argparse
 import itertools
 import json
 import math
-import shutil
+import os
+from contextlib import contextmanager
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 import numpy as np
 import torch
+from filelock import FileLock
 from safetensors.torch import load_file, save_file
 from torch import nn
 from torch.nn import functional as F
@@ -25,6 +26,7 @@ MASK_RATES = (0.15, 0.30)
 TEMPERATURES = (0.8, 1.0, 1.2)
 SAMPLING_STEPS = (8, 16, 32)
 EARLY_STOPPING_PATIENCE = 3
+TRAINING_CHECKPOINT = "checkpoint.pt"
 
 
 class DiscreteFlowModel(nn.Module):
@@ -97,38 +99,105 @@ def epoch_loss(model, loader, mask_id, device, generator, optimizer=None):
     return total_loss / total_masked
 
 
-def train(model, loaders, mask_id, device, config, output):
-    output.mkdir(parents=True, exist_ok=False)
-    write_json(output / "config.json", config)
-    with TemporaryDirectory() as temporary:
-        selected_weights = Path(temporary) / "model.safetensors"
-        summary = fit(model, loaders, mask_id, device, config["training"], output, selected_weights)
-        with staged_output(output / "best_model") as stage:
-            write_json(stage / "config.json", config["model"])
-            shutil.copyfile(selected_weights, stage / "model.safetensors")
-    write_json(output / "summary.json", summary)
+@contextmanager
+def replace_file(path):
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    try:
+        yield temporary
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
-def fit(model, loaders, mask_id, device, training, output, selected_weights):
+def train(model, loaders, mask_id, device, config, output, *, resume=False):
+    config_path = output / "config.json"
+    summary_path = output / "summary.json"
+    checkpoint_path = output / TRAINING_CHECKPOINT
+    if not resume:
+        with staged_output(output) as stage:
+            write_json(stage / "config.json", config)
+    elif not config_path.is_file():
+        raise FileNotFoundError(f"No DFM run configuration at {config_path}.")
+
+    with FileLock(output / ".train.lock", timeout=0):
+        if summary_path.exists():
+            raise FileExistsError(f"DFM training is already complete: {output}")
+        if json.loads(config_path.read_text(encoding="utf-8")) != config:
+            raise ValueError("To resume DFM training, use the original training settings.")
+        if not checkpoint_path.is_file() and (output / "metrics.jsonl").exists():
+            raise FileNotFoundError(f"Cannot resume without {checkpoint_path}.")
+
+        summary = fit(model, loaders, mask_id, device, config["training"], output)
+        export = output / "best_model"
+        if not export.exists():
+            with staged_output(export) as stage:
+                write_json(stage / "config.json", config["model"])
+                save_file(model.state_dict(), stage / "model.safetensors")
+        with replace_file(summary_path) as temporary:
+            write_json(temporary, summary)
+        checkpoint_path.unlink()
+
+
+def fit(model, loaders, mask_id, device, training, output):
     seed = training["seed"]
     optimizer = torch.optim.AdamW(model.parameters(), lr=training["learning_rate"], weight_decay=0.01)
     mask_rng = torch.Generator(device=device).manual_seed(seed + 1)
     eval_rng = torch.Generator(device=device)
+    loader_rngs = {name: loader.generator for name, loader in loaders.items() if loader.generator is not None}
+    checkpoint_path = output / TRAINING_CHECKPOINT
+    metrics_path = output / "metrics.jsonl"
+    metrics, best_weights = [], None
     best_dev, best_epoch = math.inf, 0
-    with (output / "metrics.jsonl").open("w", encoding="utf-8") as file:
-        for epoch in range(1, training["max_epochs"] + 1):
-            train_loss = epoch_loss(model, loaders["train"], mask_id, device, mask_rng, optimizer)
-            dev_loss = epoch_loss(model, loaders["val"], mask_id, device, eval_rng.manual_seed(seed + 2))
-            metrics = {"epoch": epoch, "train_loss": train_loss, "masked_dev_loss": dev_loss}
-            file.write(json.dumps(metrics) + "\n")
-            file.flush()
-            print(f"Epoch {epoch}: masked train loss {train_loss:.4f}, masked dev loss {dev_loss:.4f}", flush=True)
-            if dev_loss < best_dev:
-                best_dev, best_epoch = dev_loss, epoch
-                save_file(model.state_dict(), selected_weights)
-            elif epoch - best_epoch >= training["early_stopping_patience"]:
-                break
-    model.load_state_dict(load_file(selected_weights))
+    if checkpoint_path.is_file():
+        checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
+        if checkpoint["device"] != device.type:
+            raise ValueError("Resume DFM training on the original device type.")
+        model.load_state_dict(checkpoint["model"])
+        optimizer.load_state_dict(checkpoint["optimizer"])
+        metrics, best_weights = checkpoint["metrics"], checkpoint["best_model"]
+        best = min(metrics, key=lambda row: row["masked_dev_loss"])
+        best_dev, best_epoch = best["masked_dev_loss"], best["epoch"]
+        torch.set_rng_state(checkpoint["torch_rng"])
+        if device.type == "cuda":
+            torch.cuda.set_rng_state(checkpoint["cuda_rng"], device)
+        mask_rng.set_state(checkpoint["mask_rng"])
+        for name, rng in loader_rngs.items():
+            rng.set_state(checkpoint["loader_rngs"][name])
+        del checkpoint
+        # The checkpoint is authoritative if interruption preceded the metrics write.
+        with replace_file(metrics_path) as temporary:
+            write_jsonl(temporary, metrics)
+        print(f"Restored DFM training after epoch {len(metrics)}.", flush=True)
+
+    for epoch in range(len(metrics) + 1, training["max_epochs"] + 1):
+        if epoch - best_epoch > training["early_stopping_patience"]:
+            break
+        train_loss = epoch_loss(model, loaders["train"], mask_id, device, mask_rng, optimizer)
+        dev_loss = epoch_loss(model, loaders["val"], mask_id, device, eval_rng.manual_seed(seed + 2))
+        metrics.append({"epoch": epoch, "train_loss": train_loss, "masked_dev_loss": dev_loss})
+        if dev_loss < best_dev:
+            best_dev, best_epoch = dev_loss, epoch
+            best_weights = {name: weight.detach().to("cpu", copy=True) for name, weight in model.state_dict().items()}
+        with replace_file(checkpoint_path) as temporary:
+            with temporary.open("wb") as file:
+                torch.save({
+                    "device": device.type,
+                    "model": model.state_dict(),
+                    "optimizer": optimizer.state_dict(),
+                    "best_model": best_weights,
+                    "metrics": metrics,
+                    "torch_rng": torch.get_rng_state(),
+                    "cuda_rng": torch.cuda.get_rng_state(device) if device.type == "cuda" else None,
+                    "mask_rng": mask_rng.get_state(),
+                    "loader_rngs": {name: rng.get_state() for name, rng in loader_rngs.items()},
+                }, file)
+                file.flush()
+                os.fsync(file.fileno())
+        with replace_file(metrics_path) as temporary:
+            write_jsonl(temporary, metrics)
+        print(f"Epoch {epoch}: masked train loss {train_loss:.4f}, masked dev loss {dev_loss:.4f}", flush=True)
+
+    model.load_state_dict(best_weights)
     test_loss = epoch_loss(model, loaders["test"], mask_id, device, eval_rng.manual_seed(seed + 3))
     return {
         "selected_epoch": best_epoch,
@@ -246,6 +315,7 @@ def main():
     train_parser.add_argument("--seed", type=int, default=42)
     train_parser.add_argument("--max-epochs", type=int, default=20)
     train_parser.add_argument("--learning-rate", type=float, default=3e-4)
+    train_parser.add_argument("--resume", action="store_true", help="Resume with the original settings.")
     sweep_parser = commands.add_parser("sweep", help="Measure all infill settings on development blocks.")
     pool_parser = commands.add_parser("generate", help="Infill training blocks with explicitly chosen settings.")
     pool_parser.add_argument("--mask-rate", type=float, choices=MASK_RATES, required=True)
@@ -256,10 +326,15 @@ def main():
     for command in (train_parser, sweep_parser, pool_parser):
         command.add_argument("--output-dir", type=Path, required=True)
         command.add_argument("--batch-size", type=int, default=32)
+        command.add_argument("--require-cuda", action="store_true", help="Exit if PyTorch cannot see CUDA.")
     args = parser.parse_args()
     if args.batch_size < 1:
         parser.error("--batch-size must be positive.")
-    output = unused_directory(args.output_dir)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if args.require_cuda and device.type != "cuda":
+        parser.error("CUDA is required, but PyTorch cannot see a CUDA device.")
+    resume = args.command == "train" and args.resume
+    output = args.output_dir.resolve() if resume else unused_directory(args.output_dir)
     if args.command == "train":
         if not 0 <= args.seed < 2**32 or args.max_epochs < 1 or not 0 < args.learning_rate < math.inf:
             parser.error("Provide positive training settings and a seed in the range 0 to 2**32 - 1.")
@@ -301,10 +376,9 @@ def main():
     loader_config = {**config, "training": {**config["training"], "batch_size": args.batch_size}}
     requested_splits = {"train": ("train", "val", "test"), "sweep": ("val",), "generate": ("train",)}
     tokenizer, loaders = prepare_data(loader_config, split_names=requested_splits[args.command])
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = DiscreteFlowModel(**architecture).to(device)
     if args.command == "train":
-        train(model, loaders, tokenizer.mask_token_id, device, config, output)
+        train(model, loaders, tokenizer.mask_token_id, device, config, output, resume=resume)
         return
 
     model.load_state_dict(weights)

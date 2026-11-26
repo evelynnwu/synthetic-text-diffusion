@@ -42,14 +42,23 @@ for the working checkpoint and removes it after loading the selected model.
 
 ## Shared DFM infills
 
+The completed seed-42 DFM run is in `results/dfm/`. SageMaker job
+`dfm-babylm-20261125-l4` selected epoch 20 with a masked development loss
+of 2.6477 and a masked test loss of 2.7911.
+
 ```sh
-python dfm.py train --output-dir data/dfm/model
-python dfm.py sweep --model data/dfm/model --output-dir data/dfm/sweep
+git lfs pull --include="results/dfm/best_model/model.safetensors"
+python dfm.py sweep --model results/dfm --output-dir data/dfm/sweep
 ```
 
+To train a new DFM, run `python dfm.py train --output-dir data/dfm/model`.
 Training uses the pinned BabyLM split and tokenizer. It selects on
 30%-masked development reconstruction loss with patience three and exports
 `best_model/`, `config.json`, `metrics.jsonl`, and `summary.json`.
+Each completed epoch saves a recovery checkpoint in the run directory. To
+continue an interrupted run, repeat the training command with `--resume`,
+the original training settings, and the same device type. On a GPU host, add
+`--require-cuda` so the launcher exits if CUDA is unavailable.
 
 The sweep records all 18 settings in `metrics.jsonl` and the real development
 reconstruction loss in `summary.json`. Review the measured change rates and
@@ -58,7 +67,7 @@ perplexity of 0.90–1.15. Set `MASK_RATE`, `TEMPERATURE`, and `STEPS` to the
 values you choose before generating the pool.
 
 ```sh
-python dfm.py generate --model data/dfm/model --output-dir data/dfm/pool \
+python dfm.py generate --model results/dfm --output-dir data/dfm/pool \
   --mask-rate "$MASK_RATE" --temperature "$TEMPERATURE" --steps "$STEPS"
 ```
 

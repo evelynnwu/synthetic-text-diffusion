@@ -306,7 +306,7 @@ class TrainingTests(unittest.TestCase):
             model_dir = root / "model"
             dfm.train(model, loaders, 1, device, config, model_dir)
             self.assertEqual(
-                {path.name for path in model_dir.iterdir()},
+                {path.name for path in model_dir.iterdir()} - {".train.lock"},
                 {"best_model", "config.json", "metrics.jsonl", "summary.json"},
             )
             self.assertTrue(has_model_export(model_dir / "best_model"))
@@ -343,6 +343,65 @@ class TrainingTests(unittest.TestCase):
             self.assertEqual(blocks.shape, (4, 128))
             self.assertEqual(blocks.dtype, np.int32)
             self.assertTrue(np.all((blocks >= 2) & (blocks < 32)))
+
+    def test_dfm_resumes_after_failed_checkpoint_write(self):
+        device = torch.device("cpu")
+        tokens = torch.arange(6 * 16).reshape(6, 16) % 29 + 3
+        config = {
+            "model": {"vocab_size": 32, "seq_len": 16, "width": 8, "layers": 1, "heads": 2},
+            "training": {"seed": 42, "max_epochs": 3, "learning_rate": 0.001, "early_stopping_patience": 3},
+        }
+
+        def train(output, *, resume=False):
+            torch.manual_seed(42)
+            model = dfm.DiscreteFlowModel(**config["model"])
+            loaders = {
+                name: torch.utils.data.DataLoader(
+                    tokens, batch_size=2, shuffle=name == "train",
+                    generator=torch.Generator().manual_seed(42),
+                ) for name in ("train", "val", "test")
+            }
+            dfm.train(model, loaders, 1, device, config, output, resume=resume)
+
+        save = torch.save
+
+        def fail_on_epoch_two(checkpoint, file):
+            if len(checkpoint["metrics"]) == 2:
+                file.write(b"partial checkpoint")
+                raise OSError("interrupted checkpoint write")
+            save(checkpoint, file)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            uninterrupted, interrupted = root / "full", root / "interrupted"
+            train(uninterrupted)
+            with (
+                patch.object(dfm.torch, "save", side_effect=fail_on_epoch_two),
+                self.assertRaisesRegex(OSError, "interrupted checkpoint write"),
+            ):
+                train(interrupted)
+            checkpoint = torch.load(interrupted / "checkpoint.pt", map_location="cpu", weights_only=True)
+            self.assertEqual([row["epoch"] for row in checkpoint["metrics"]], [1])
+            self.assertFalse((interrupted / "checkpoint.pt.tmp").exists())
+            (interrupted / "metrics.jsonl").write_text("incomplete log", encoding="utf-8")
+            train(interrupted, resume=True)
+            for name in ("metrics.jsonl", "summary.json", "best_model/model.safetensors"):
+                self.assertEqual((interrupted / name).read_bytes(), (uninterrupted / name).read_bytes())
+            self.assertFalse((interrupted / "checkpoint.pt").exists())
+            with self.assertRaisesRegex(FileExistsError, "already complete"):
+                train(interrupted, resume=True)
+
+    def test_dfm_requires_cuda_before_preparing_data(self):
+        with (
+            patch("sys.argv", ["dfm.py", "train", "--require-cuda", "--output-dir", "unused"]),
+            patch.object(dfm.torch.cuda, "is_available", return_value=False),
+            patch.object(dfm, "prepare_data") as prepare,
+            patch("sys.stderr") as stderr,
+            self.assertRaises(SystemExit),
+        ):
+            dfm.main()
+        prepare.assert_not_called()
+        self.assertIn("CUDA is required", stderr.write.call_args.args[0])
 
 
 class ReplicationTests(unittest.TestCase):

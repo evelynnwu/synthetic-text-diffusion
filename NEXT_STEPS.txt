@@ -15,12 +15,14 @@ Before the full sweep
     grouped train/dev split, development balanced-accuracy selection, and scores
     on official validation for the selected checkpoint.
 
-[ ] Train one DFM with dfm.py train. Select by 30%-masked development loss.
-    Run dfm.py sweep to measure mask rates 15% and 30%, temperatures 0.8, 1.0,
-    and 1.2, and 8, 16, and 32 steps on development blocks. Review changed-token
-    rates and relative perplexity, choose settings, and pass them to dfm.py
-    generate. Spot-check infills and share the resulting 128-token training pool
-    and its summary across the team.
+[x] Train one DFM and select by 30%-masked development loss.
+    The selected checkpoint, settings, and loss records are in results/dfm/.
+
+[ ] Run dfm.py sweep on results/dfm/ at mask rates 15% and 30%, temperatures
+    0.8, 1.0, and 1.2, and 8, 16, and 32 steps on development blocks. Review
+    changed-token rates and relative perplexity, choose settings, and pass
+    them to dfm.py generate. Spot-check infills and share the resulting
+    128-token training pool and its summary across the team.
 
 By November 25
 
