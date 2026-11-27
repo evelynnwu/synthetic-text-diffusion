@@ -1,6 +1,8 @@
 """Meta's linear mask-to-data path with the proposal's masked-only CE loss."""
 import torch
 import torch.nn.functional as F
+
+# Meta Flow Matching path and scheduler. See the code sources in dfm/README.md.
 from flow_matching.path import MixtureDiscreteProbPath
 from flow_matching.path.scheduler import PolynomialConvexScheduler
 

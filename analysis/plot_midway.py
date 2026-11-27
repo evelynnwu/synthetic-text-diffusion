@@ -16,7 +16,6 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import torch
 from huggingface_hub import snapshot_download
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -63,11 +62,25 @@ plt.rcParams.update(
 FIGSIZE = (3.3, 2.0)
 
 
-def load_pretrain_losses(log_dir):
+def load_pretrain_losses(replication_dir):
+    exported = replication_dir / "pretrain" / "metrics.jsonl"
+    if exported.is_file():
+        losses = [
+            float(json.loads(line)["train_loss"])
+            for line in exported.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        if not losses or not all(math.isfinite(loss) for loss in losses):
+            raise ValueError(f"Missing or non-finite training losses in {exported}")
+        return losses
+
+    log_dir = replication_dir / "logging"
     paths = sorted(log_dir.glob("epoch_*_metrics.pth"), key=lambda p: int(p.stem.split("_")[1]))
     if not paths:
-        raise FileNotFoundError(f"No epoch_*_metrics.pth files in {log_dir}")
-    return [torch.load(p, map_location="cpu", weights_only=False)["loss"] for p in paths]
+        raise FileNotFoundError(f"No {exported} or epoch_*_metrics.pth files in {log_dir}")
+    import torch
+
+    return [float(torch.load(path, map_location="cpu", weights_only=True)["loss"]) for path in paths]
 
 
 def load_results(path):
@@ -297,10 +310,12 @@ def main():
     parser.add_argument("--no-labels", action="store_true", help="Skip the gold-label download.")
     args = parser.parse_args()
 
-    qqp_dir = args.replication / "replication-qqp" / "main" / "finetune" / "qqp"
+    qqp_dir = args.replication / "qqp"
+    if not (qqp_dir / "results.txt").is_file():
+        qqp_dir = args.replication / "replication-qqp" / "main" / "finetune" / "qqp"
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
-    losses = load_pretrain_losses(args.replication / "logging")
+    losses = load_pretrain_losses(args.replication)
     plot_pretrain_loss(losses, args.out_dir / "replication_pretrain_loss.pdf")
     print(f"Pretraining loss: {losses[0]:.3f} -> {losses[-1]:.3f} over {len(losses)} epochs")
 
@@ -320,7 +335,9 @@ def main():
 
     plot_skeleton_curves(args.out_dir / "skeleton_pretrain_curves.pdf")
     plot_skeleton_gains(args.out_dir / "skeleton_paired_gains.pdf")
-    write_skeleton_pretrain_table(args.out_dir / "table_pretrain_skeleton.tex")
+    pretrain_table = args.out_dir / "table_pretrain.tex"
+    if not pretrain_table.exists():
+        write_skeleton_pretrain_table(pretrain_table)
     write_skeleton_qqp_table(args.out_dir / "table_qqp_skeleton.tex")
     print(f"Wrote figures and tables to {args.out_dir}")
 

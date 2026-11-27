@@ -1,5 +1,7 @@
 """Train a text DFM, measure infill settings, and export a pool with chosen settings."""
 
+# The mask-to-data method follows Gat et al. (https://arxiv.org/abs/2407.15595).
+
 import argparse
 import itertools
 import json

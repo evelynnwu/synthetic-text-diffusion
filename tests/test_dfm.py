@@ -43,9 +43,9 @@ class DFMTests(unittest.TestCase):
 
     def test_linear_path_endpoints_rate_and_masked_loss(self):
         clean = torch.full((200, 128), 4)
-        x, _, mask = corrupt(clean, 1, torch.zeros(200))
+        _, _, mask = corrupt(clean, 1, torch.zeros(200))
         self.assertTrue(mask.all())
-        x, _, mask = corrupt(clean, 1, torch.ones(200))
+        _, _, mask = corrupt(clean, 1, torch.ones(200))
         self.assertFalse(mask.any())
         _, _, mask = corrupt(clean, 1, torch.full((200,), 0.7))
         self.assertAlmostEqual(mask.float().mean().item(), 0.3, delta=0.02)
@@ -123,7 +123,7 @@ class DFMTests(unittest.TestCase):
         self.assertGreater(model.time_mlp[0].weight.grad.abs().sum().item(), 0)
 
         calls = []
-        handle = model.register_forward_pre_hook(lambda module, args: calls.append(args[1].clone()))
+        handle = model.register_forward_pre_hook(lambda _module, args: calls.append(args[1].clone()))
         try:
             first, _ = infill(model, clean, 1, edit_mask=mask)
         finally:
@@ -158,7 +158,7 @@ class DFMTests(unittest.TestCase):
             ('test', 'Some green trees grow. ')]}
         with tempfile.TemporaryDirectory() as directory:
             config['data']['cache_dir'] = directory
-            ar_loaders = dfm_loaders = None
+            ar_loaders = dfm_loaders = export_loaders = None
             try:
                 with patch('gpt2LM.data.load_babylm_splits', return_value=texts) as split:
                     ar_tokenizer, ar_loaders = prepare_data(copy.deepcopy(config))
@@ -171,8 +171,13 @@ class DFMTests(unittest.TestCase):
                 for other in ['val', 'test']:
                     self.assertFalse(np.array_equal(dfm_loaders['train'].dataset.blocks[0],
                                                     dfm_loaders[other].dataset.blocks[0]))
+                with patch('gpt2LM.data.load_babylm_splits', return_value={'train': texts['train']}):
+                    _, export_loaders = prepare(copy.deepcopy(config), split_names=('train',))
+                self.assertEqual(set(export_loaders), {'train'})
+                self.assertTrue(np.array_equal(export_loaders['train'].dataset.blocks,
+                                               dfm_loaders['train'].dataset.blocks))
             finally:
-                del ar_loaders, dfm_loaders
+                del ar_loaders, dfm_loaders, export_loaders
 
     def test_accumulation_weights_masked_targets_and_handles_partial_group(self):
         seed_all(0)
@@ -228,7 +233,7 @@ class DFMTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             trainer = Trainer(DFMModel(**config['model']), loaders, config, directory)
             before = {key: value.clone() for key, value in trainer.model.state_dict().items()}
-            def no_masks(clean, mask_id):
+            def no_masks(clean, _mask_id):
                 return clean, torch.ones(len(clean)), torch.zeros_like(clean, dtype=torch.bool)
             with patch('dfm.trainer.corrupt', side_effect=no_masks):
                 with self.assertRaisesRegex(ValueError, 'No masked training targets'):
@@ -269,7 +274,7 @@ class DFMTests(unittest.TestCase):
             self.assertEqual(summary['epochs_completed'], 5)
             path = Path(directory) / 'best.pt'
             original = path.read_bytes()
-            def fail_save(state, temporary):
+            def fail_save(_state, temporary):
                 temporary.write_bytes(b'incomplete')
                 raise OSError('interrupted')
             with patch('dfm.trainer.torch.save', side_effect=fail_save):

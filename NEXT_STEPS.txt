@@ -46,3 +46,11 @@ Poster and submission
 
 [ ] Meet the liaison and prepare the poster by December 2. Present
     December 4. Submit the final summary and code by December 10.
+
+Repository cleanup
+
+[ ] Retire the unused Meta Flow Matching pipeline: dfm/train.py,
+    dfm/generate.py, their supporting modules and config, and the root
+    main.py alias. Review the Meta-specific tests, dependency, docs, and
+    legacy pool metadata support as part of that cleanup. Keep dfm.py,
+    dfm/baseline.py, the shared sampling settings, and calibration replay.

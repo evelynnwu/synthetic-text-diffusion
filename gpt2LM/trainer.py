@@ -10,7 +10,6 @@ class Trainer:
   def __init__(self, model, train_loader, val_loader, config, output_dir, *, tokenizer=None):
     self.train_loader = train_loader
     self.val_loader = val_loader
-    self.config = config
     self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     self.model = model.to(self.device)
 
@@ -36,27 +35,20 @@ class Trainer:
     self.best_val_loss = float("inf")
     self.epochs_without_improvement = 0
     self.global_step = 0
-    self.start_epoch = 0
 
     self.output_dir = Path(output_dir)
     self.output_dir.mkdir(parents=True, exist_ok=True)
 
     config_path = self.output_dir / "config.json"
+    run_config = {**config, "training": {**training, "optimizer": type(self.optimizer).__name__}}
     with open(config_path, "w") as file:
-      json.dump(self.config, file, indent=2)
+      json.dump(run_config, file, indent=2)
 
-  def save_checkpoint(self, filename, epoch, train_loss, val_loss):
+  def save_checkpoint(self, filename, epoch, val_loss):
     checkpoint = {
       "model": self.model.state_dict(),
-      "model_config": self.model.config.to_dict(),
-      "optimizer": self.optimizer.state_dict(),
-      "config": self.config,
-      "next_epoch": epoch + 1,
-      "global_step": self.global_step,
-      "train_loss": train_loss,
+      "epoch": epoch,
       "val_loss": val_loss,
-      "best_val_loss": self.best_val_loss,
-      "epochs_without_improvement": self.epochs_without_improvement,
     }
     path = self.output_dir / filename
     temporary_path = path.with_suffix(".tmp")
@@ -66,26 +58,6 @@ class Trainer:
       temporary_path.replace(path)
     finally:
       temporary_path.unlink(missing_ok=True)
-
-  def load_checkpoint(self, path):
-    checkpoint = torch.load(path, map_location="cpu", weights_only=True)
-
-    self.model.load_state_dict(checkpoint["model"])
-    self.optimizer.load_state_dict(checkpoint["optimizer"])
-
-    self.start_epoch = checkpoint["next_epoch"]
-    self.global_step = checkpoint["global_step"]
-    self.best_val_loss = checkpoint["best_val_loss"]
-    self.epochs_without_improvement = (checkpoint["epochs_without_improvement"])
-
-    self.optimizer.zero_grad(set_to_none=True)
-    self.model.train()
-
-    print(
-        f"Loaded {path}. "
-        f"Resuming at epoch {self.start_epoch + 1}, "
-        f"optimizer step {self.global_step}."
-    )
 
   def _next_token_loss(self, batch):
     batch = batch.to(self.device)
@@ -168,26 +140,26 @@ class Trainer:
     return total_loss / total_tokens
 
   def fit(self, best_checkpoint):
-    for epoch in range(self.start_epoch, self.max_epochs):
+    for epoch in range(1, self.max_epochs + 1):
       train_loss = self.train_one_epoch()
       val_loss = self.evaluate()
 
       if val_loss < self.best_val_loss:
         self.best_val_loss = val_loss
         self.epochs_without_improvement = 0
-        self.save_checkpoint(best_checkpoint, epoch, train_loss, val_loss)
+        self.save_checkpoint(best_checkpoint, epoch, val_loss)
       else:
         self.epochs_without_improvement += 1
 
       metrics = {
-        "epoch": epoch + 1,
+        "epoch": epoch,
         "optimizer_updates": self.global_step,
         "train_loss": train_loss,
         "real_dev_loss": val_loss,
       }
       with (self.output_dir / "metrics.jsonl").open("a", encoding="utf-8") as file:
         file.write(json.dumps(metrics) + "\n")
-      print(f"Epoch {epoch + 1}: train loss {train_loss:.4f}, dev loss {val_loss:.4f}", flush=True)
+      print(f"Epoch {epoch}: train loss {train_loss:.4f}, dev loss {val_loss:.4f}", flush=True)
 
       if self.epochs_without_improvement >= self.early_stopping_patience:
         print("Stopping: validation loss has stopped improving.")

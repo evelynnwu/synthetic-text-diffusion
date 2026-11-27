@@ -141,10 +141,10 @@ job **outside** `tmux`.
 Run these from a **Mac** terminal, not an SSH session.
 
 ```sh
-# Drive → EC2: download the folder from the Drive website (it arrives as a zip), then
-scp -i ~/.ssh/synthetic-text-diffusion.pem ~/Downloads/model-*.zip ubuntu@<IP>:~
+# Drive → EC2: download the replication/pretrain folder as a zip, then
+scp -i ~/.ssh/synthetic-text-diffusion.pem ~/Downloads/pretrain-*.zip ubuntu@<IP>:~
 # then on the instance:
-mkdir -p ~/replication && unzip -o ~/model-*.zip -d ~/replication && ls ~/replication/model
+mkdir -p ~/replication && unzip -o ~/pretrain-*.zip -d ~/replication && ls ~/replication/pretrain/best_model
 
 # EC2 → Mac (rsync shows progress and resumes if interrupted)
 rsync -avP -e "ssh -i ~/.ssh/synthetic-text-diffusion.pem" \
@@ -172,7 +172,7 @@ python -m gpt2LM.qqp --model gpt2LM/results/width256_seed11 --output-dir results
 
 # Official replication QQP (eval environment; ~15-45 min on the A10G)
 ~/envs/eval/bin/python replicate_babylm.py qqp ~/babylm-eval \
-  --model ~/replication/model --output-dir ~/replication/qqp
+  --model ~/replication/pretrain/best_model --output-dir ~/replication/qqp
 ```
 
 Outputs:
@@ -183,7 +183,7 @@ Outputs:
 - `~/replication/qqp/` contains the selected classifier in `best.pt`, run settings in
   `config.json`, predictions in `predictions.json`, and scores in `summary.json` and
   `results.txt`. Scores are on a 0–1 scale. The script prints F1 × 100. The pretrained
-  `model/` folder provides the Hugging Face config and tokenizer.
+  `pretrain/best_model/` folder provides the Hugging Face model and tokenizer.
 
 ## End of session
 

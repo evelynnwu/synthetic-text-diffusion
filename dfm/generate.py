@@ -1,7 +1,6 @@
 """Export a train-only Meta DFM infill pool for one LM training seed."""
 import argparse
 import hashlib
-import json
 import tempfile
 from pathlib import Path
 
@@ -104,7 +103,7 @@ def main(argv=None):
     state = torch.load(args.checkpoint, map_location='cpu', weights_only=True)
     config = state['config']
     expected_data = dict(config['data'])
-    tokenizer, loaders = prepare(config)
+    tokenizer, loaders = prepare(config, split_names=('train',))
     if config['data'] != expected_data:
         raise ValueError('Data/tokenizer provenance differs from the checkpoint')
     for key in ['seed', 'temperature']:

@@ -13,7 +13,7 @@ def tokenizer_hash(tokenizer):
     return hashlib.sha256(tokenizer.backend_tokenizer.to_str().encode()).hexdigest()
 
 
-def prepare(config):
+def prepare(config, *, split_names=('train', 'val', 'test')):
     data = config['data']
     tokenizer = load_tokenizer(data['tokenizer_path'])
     if len(tokenizer) != 8192 or tokenizer.mask_token_id is None:
@@ -24,6 +24,8 @@ def prepare(config):
         loaders = {}
         for split, count in [('train', 16), ('val', 8), ('test', 8)]:
             patterns = rng.integers(4, 20, (count, 4), dtype=np.int32)
+            if split not in split_names:
+                continue
             blocks = np.tile(patterns, (1, (data['seq_len'] + 3) // 4))[:, :data['seq_len']]
             loaders[split] = DataLoader(TokenBlockDataset(blocks),
                 batch_size=config['training']['batch_size'], shuffle=split == 'train',
@@ -31,7 +33,7 @@ def prepare(config):
     else:
         if data['dataset_name'] != DATASET:
             raise ValueError('Use the shared pinned BabyLM corpus')
-        _, loaders = prepare_data(config, tokenizer=tokenizer)
+        _, loaders = prepare_data(config, tokenizer=tokenizer, split_names=split_names)
     # Scan the already loaded blocks in chunks; real clean text must not contain masks.
     for loader in loaders.values():
         blocks = loader.dataset.blocks

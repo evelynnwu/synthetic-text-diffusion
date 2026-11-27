@@ -85,17 +85,18 @@ Each pool contains `dfm_train.npy`, `config.json` with its seed and sampling
 settings, and `summary.json` with its training change rate. Share the complete
 seed-specific directories with the team.
 
-## Meta Flow Matching generator
+## BabyLM generator using Meta Flow Matching
 
-See [dfm/README.md](dfm/README.md) for the Meta Flow Matching implementation,
-including its training, resume, smoke-test, and pool export commands.
+The BabyLM transformer uses Meta's library for the training path and sampling
+solver. See [the DFM guide](dfm/README.md) for training, resume, smoke-test,
+and pool export commands.
 
 ```sh
 python -m dfm.train --device cuda --output-dir dfm/results/seed11
 python -m dfm.generate --checkpoint dfm/results/seed11/best.pt --seed 11 --output-dir data/dfm/meta_pool_seed11 --device cuda
 ```
 
-When evaluating the Meta generator, pass `data/dfm/meta_pool_seed11/dfm_train.npy`
+When evaluating this generator, pass `data/dfm/meta_pool_seed11/dfm_train.npy`
 as the `--synthetic` input to mixed-data pretraining with `--seed 11`.
 
 ## Project QQP fine-tuning
@@ -168,3 +169,33 @@ model architecture.
 The saved QQP run is in `replication/qqp/`, with `config.json`, `summary.json`,
 `predictions.json`, `results.txt`, and the upstream classifier state dict
 `best.pt` at the run root. Load that checkpoint with the upstream evaluator.
+
+## Code attribution
+
+- Both DFM pipelines follow the mask-to-data method from Gat et al. (2024).
+  The library-backed pipeline imports Meta's path and solver. The calibrated
+  baseline implements masking and infilling locally with PyTorch. [Discrete Flow Matching](https://arxiv.org/abs/2407.15595) · [DFM source details](dfm/README.md#code-sources)
+- Hugging Face Transformers 4.57.3 supplies the GPT-2 implementation through an
+  installed dependency. `gpt2LM/model.py` passes our dimensions and tokenizer
+  IDs to `GPT2Config` and initializes `GPT2LMHeadModel` from scratch. The
+  library supplies the transformer blocks, language-modeling head, and
+  next-token loss. `gpt2LM/qqp.py` imports `GPT2ForSequenceClassification` and
+  loads the project's GPT-2 checkpoint into it for fine-tuning. The library
+  supplies the classification head, last-non-padding-token pooling, and
+  classification loss. [Original GPT-2 architecture](https://github.com/openai/gpt-2) · [Hugging Face config class](https://github.com/huggingface/transformers/blob/v4.57.3/src/transformers/models/gpt2/configuration_gpt2.py#L31) · [Language model](https://github.com/huggingface/transformers/blob/v4.57.3/src/transformers/models/gpt2/modeling_gpt2.py#L981) · [Sequence classifier](https://github.com/huggingface/transformers/blob/v4.57.3/src/transformers/models/gpt2/modeling_gpt2.py#L1315)
+- The project code in `gpt2LM/` handles data packing, synthetic mixing, the
+  pretraining loop, checkpoint selection, and QQP splitting, formatting,
+  fine-tuning, and scoring. The three original width configs were identical
+  copies in commit `d12c787`. The commit leaves the source of the original
+  template undocumented. [Initial project GPT-2 code and configs](https://github.com/evelynnwu/synthetic-text-diffusion/commit/d12c78716b1f4628c6615530ae18f45b170ee8a4)
+- `custom_tokenizer.py` sets the vocabulary size, special tokens, and training
+  split. Hugging Face Tokenizers implements the byte-level BPE tokenizer
+  and its trainer. [Hugging Face Tokenizers](https://github.com/huggingface/tokenizers)
+- `replicate_babylm.py` and the notebook run the official BabyLM `strict-gpt2`
+  pretraining and `strict` QQP evaluation code from separate checkouts. The
+  saved reproduction artifacts come from those runs. [Pretraining source at `127d0a5`](https://raw.githubusercontent.com/babylm-org/babylm-baselines/127d0a55def41e878afcfbd7dd85eb6732c2abdf/strict-gpt2/training.py) · [Evaluation source at `6f825c2`](https://github.com/babylm-org/babylm-eval/tree/6f825c291e2c4c78ad33b1935fd64d45f52642dc/strict)
+- The original DFM prototype adapted its training loop from CMU 10-623
+  Homework 2. Commit `c534171` records the adaptation in the former root
+  `trainer.py`. The current DFM trainers replaced that loop, and
+  `gpt2LM/data.py` carries forward the BabyLM splitting and packing logic
+  added to the prototype. [Course assignment](https://www.mlcourse.org/10423/hw2) · [Prototype commit](https://github.com/evelynnwu/synthetic-text-diffusion/commit/c5341718229ad6e00a27c431f2e643f71470fe80)

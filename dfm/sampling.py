@@ -1,5 +1,7 @@
 """Context-preserving infills using Meta's discrete Euler solver."""
 import torch
+
+# Meta Flow Matching solver and wrapper API. See the code sources in dfm/README.md.
 from flow_matching.solver import MixtureDiscreteEulerSolver
 from flow_matching.utils import ModelWrapper
 
@@ -12,7 +14,7 @@ class InfillPosterior(ModelWrapper):
         self.mask_id, self.temperature = mask_id, temperature
         self.forbidden_ids = tuple({mask_id, *(i for i in forbidden_ids if i is not None)})
 
-    def forward(self, x, t, **extras):
+    def forward(self, x, t, **_extras):
         logits = self.model(x, t).float() / self.temperature
         logits[..., list(self.forbidden_ids)] = -torch.inf
         probabilities = logits.softmax(-1)

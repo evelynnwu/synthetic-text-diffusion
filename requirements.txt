@@ -1,10 +1,7 @@
 torch
-torchvision
 numpy
 datasets
 tokenizers
 transformers==4.57.3
-
-tqdm
-wandb
+matplotlib>=3.7
 flow-matching==1.0.10

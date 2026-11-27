@@ -27,7 +27,7 @@ python -m dfm.train --device cuda --output-dir dfm/results/seed11
 # Resume an interrupted job at the last completed epoch.
 python -m dfm.train --device cuda --resume dfm/results/seed11/last.pt
 
-# Export the Meta generator's train-only pool for LM seed 11.
+# Export the library-backed generator's train-only pool for LM seed 11.
 python -m dfm.generate --checkpoint dfm/results/seed11/best.pt --seed 11 \
   --output-dir data/dfm/meta_pool_seed11 --device cuda
 
@@ -131,17 +131,28 @@ its original ID, so inspect `changed_fraction_all` and
 `changed_fraction_masked`, not just the nominal mask rate. Check decoded output
 quality before spending compute on the full experiment sweep.
 
-## Meta reference and local implementation
+## Code sources
 
-- [Meta Flow Matching](https://github.com/facebookresearch/flow_matching)
-- [Meta text example](https://github.com/facebookresearch/flow_matching/tree/main/examples/text)
-- [Discrete Flow Matching paper](https://arxiv.org/abs/2407.15595)
+The mask-to-data method comes from Gat et al. (2024). The completed baseline
+in `baseline.py` uses a local implementation with PyTorch masking and a
+sampler that reveals masked positions in a random order on a fixed schedule.
+[Discrete Flow Matching](https://arxiv.org/abs/2407.15595)
 
-We depend on `flow-matching==1.0.10` directly for `MixtureDiscreteProbPath`,
-`PolynomialConvexScheduler(n=1.0)`, and `MixtureDiscreteEulerSolver`.
-The small transformer, shared-data adapter, masked-only loss reduction, training
-loop, and conditional posterior wrapper are local implementations. No Meta
-pretrained weights or example source files are copied into this repository.
+The library-backed pipeline uses Meta Platforms' `flow-matching==1.0.10`,
+documented by Lipman et al. (2024). In `flow.py` we call
+`MixtureDiscreteProbPath` and `PolynomialConvexScheduler(n=1.0)`. In
+`sampling.py` we call `MixtureDiscreteEulerSolver` and subclass `ModelWrapper`
+to preserve context during infilling. The masked-token loss, training loop,
+data adapter, and conditional posterior are implemented here.
+[Package release](https://pypi.org/project/flow-matching/1.0.10/) · [Library source](https://github.com/facebookresearch/flow_matching/tree/main/flow_matching) · [Upstream license](https://github.com/facebookresearch/flow_matching/blob/main/LICENSE) · [Flow Matching Guide and Code](https://arxiv.org/abs/2412.06264)
+
+Both project generators train from scratch with six PyTorch
+`TransformerEncoderLayer` blocks, width 384, the shared 8,192-entry BabyLM
+tokenizer, and 128-token sequences. They use learned absolute positions and
+add time embeddings to the input. Meta's reference text model uses rotary
+positions and timestep-conditioned adaptive layer normalization. Its default
+FineWeb-EDU config uses 12 blocks, width 768, and 1,024-token sequences.
+[PyTorch encoder layer](https://docs.pytorch.org/docs/stable/generated/torch.nn.TransformerEncoderLayer.html) · [Meta text model](https://github.com/facebookresearch/flow_matching/blob/main/examples/text/model/transformer.py) · [Meta text config](https://github.com/facebookresearch/flow_matching/blob/main/examples/text/configs/config.yaml)
 
 | Module | Responsibility |
 | --- | --- |

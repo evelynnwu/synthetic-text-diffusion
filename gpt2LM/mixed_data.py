@@ -110,8 +110,9 @@ def prepare_mixed_data(config):
         len(tokenizer),
         forbidden_ids=(tokenizer.mask_token_id, tokenizer.pad_token_id),
     )
-    seed = config["training"]["seed"]
-    if sampling is not None:
+    if sampling is None:
+        seed = config["training"]["seed"]
+    else:
         data_config["synthetic_sampling"] = sampling
     _, loaders = prepare_data(config, tokenizer=tokenizer)
 

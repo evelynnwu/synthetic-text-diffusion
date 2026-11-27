@@ -156,11 +156,12 @@ class TrainingTests(unittest.TestCase):
                 patch("gpt2LM.trainer.torch.save", side_effect=interrupted_save),
                 self.assertRaisesRegex(OSError, "interrupted write"),
             ):
-                trainer.save_checkpoint(best_checkpoint, 5, 1.0, 1.4)
+                trainer.save_checkpoint(best_checkpoint, 5, 1.4)
             self.assertFalse(best_checkpoint.with_suffix(".tmp").exists())
-            trainer.load_checkpoint(best_checkpoint)
-            self.assertEqual(trainer.start_epoch, 2)
-            self.assertEqual(trainer.best_val_loss, 1.0)
+            checkpoint = torch.load(best_checkpoint, map_location="cpu", weights_only=True)
+            self.assertEqual(set(checkpoint), {"model", "epoch", "val_loss"})
+            self.assertEqual(checkpoint["epoch"], 2)
+            self.assertEqual(checkpoint["val_loss"], 1.0)
             self.assertEqual(list(root.rglob("*.pt")), [best_checkpoint])
 
     def test_random_replacement_changes_only_training_inputs(self):
@@ -231,6 +232,9 @@ class TrainingTests(unittest.TestCase):
             )
             run_config = json.loads((output / "config.json").read_text(encoding="utf-8"))
             self.assertEqual(run_config["data"]["tokenizer_path"], DEFAULT_TOKENIZER_PATH)
+            self.assertEqual(run_config["training"]["optimizer"], "AdamW")
+            summary = json.loads((output / "summary.json").read_text(encoding="utf-8"))
+            self.assertEqual(summary["selected_epoch"], 1)
             reloaded_tokenizer = qqp.load_project_tokenizer(export)
             self.assertEqual(reloaded_tokenizer.get_vocab(), tokenizer.get_vocab())
             self.assertEqual(reloaded_tokenizer.special_tokens_map, tokenizer.special_tokens_map)

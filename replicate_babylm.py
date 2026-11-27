@@ -99,7 +99,7 @@ def write_pretrain_results(run_dir, log_dir, model_config, data_revision=None):
     )
 
 
-def export_checkpoint(run_dir, data_revision=None, *, output_dir=None):
+def export_checkpoint(run_dir, *, output_dir=None):
     import torch
     from transformers import GPT2Config, GPT2LMHeadModel
 
@@ -108,7 +108,8 @@ def export_checkpoint(run_dir, data_revision=None, *, output_dir=None):
     delivery_dir = run_dir if output_dir is None else unused_directory(output_dir)
     model_dir = unused_directory(delivery_dir / "best_model")
     run_config_path = run_dir / "config.json"
-    if data_revision is None and run_config_path.is_file():
+    data_revision = None
+    if run_config_path.is_file():
         run_config = json.loads(run_config_path.read_text(encoding="utf-8"))
         data_revision = run_config.get("data", {}).get("revision")
     tokenizer_dir = run_dir / "tokenizers" / DATASET

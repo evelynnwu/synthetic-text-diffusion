@@ -143,7 +143,7 @@ def main():
         len(loaders["train"]) / training["gradient_accumulation_steps"]
     )
     summary = {
-        "selected_epoch": best["next_epoch"],
+        "selected_epoch": best["epoch"],
         "real_train_loss": trainer.evaluate(
             loaders.get("real_train", loaders["train"])
         ),
