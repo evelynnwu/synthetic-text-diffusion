@@ -17,6 +17,7 @@ from torch.nn import functional as F
 from torch.utils.data import DataLoader
 from transformers import set_seed
 
+from dfm import SELECTED_SAMPLING
 from gpt2LM.artifacts import staged_output, unused_directory, write_json, write_jsonl
 from gpt2LM.data import DATASET_REVISION, DEFAULT_TOKENIZER_SHA256, REPO_ROOT, prepare_data
 
@@ -247,7 +248,8 @@ def sweep(model, dev_loader, mask_id, pad_id, device, seed, model_dir, output):
     score_rng = torch.Generator(device=device)
     base_loss = epoch_loss(model, dev_loader, mask_id, device, score_rng.manual_seed(score_seed))
     rows = []
-    for rate, temperature, steps in itertools.product(MASK_RATES, TEMPERATURES, SAMPLING_STEPS):
+    rate = SELECTED_SAMPLING["mask_rate"]
+    for temperature, steps in itertools.product(TEMPERATURES, SAMPLING_STEPS):
         settings = {"mask_rate": rate, "temperature": temperature, "steps": steps}
         changed, tokens, masked, loss = 0, 0, 0, 0.0
         score_rng.manual_seed(score_seed)
@@ -317,10 +319,11 @@ def main():
     train_parser.add_argument("--learning-rate", type=float, default=3e-4)
     train_parser.add_argument("--resume", action="store_true", help="Resume with the original settings.")
     sweep_parser = commands.add_parser("sweep", help="Measure all infill settings on development blocks.")
-    pool_parser = commands.add_parser("generate", help="Infill training blocks with explicitly chosen settings.")
-    pool_parser.add_argument("--mask-rate", type=float, choices=MASK_RATES, required=True)
-    pool_parser.add_argument("--temperature", type=float, choices=TEMPERATURES, required=True)
-    pool_parser.add_argument("--steps", type=int, choices=SAMPLING_STEPS, required=True)
+    pool_parser = commands.add_parser("generate", help="Infill training blocks for one LM training seed.")
+    pool_parser.add_argument("--seed", type=int, required=True, help="Use the same seed as the LM training run.")
+    pool_parser.add_argument("--mask-rate", type=float, choices=MASK_RATES, default=SELECTED_SAMPLING["mask_rate"])
+    pool_parser.add_argument("--temperature", type=float, choices=TEMPERATURES, default=SELECTED_SAMPLING["temperature"])
+    pool_parser.add_argument("--steps", type=int, choices=SAMPLING_STEPS, default=SELECTED_SAMPLING["steps"])
     for command in (sweep_parser, pool_parser):
         command.add_argument("--model", type=Path, required=True, help="Completed DFM training run directory.")
     for command in (train_parser, sweep_parser, pool_parser):
@@ -330,6 +333,8 @@ def main():
     args = parser.parse_args()
     if args.batch_size < 1:
         parser.error("--batch-size must be positive.")
+    if args.command == "generate" and not 0 <= args.seed < 2**32:
+        parser.error("Generation seed must be in the range 0 to 2**32 - 1.")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     if args.require_cuda and device.type != "cuda":
         parser.error("CUDA is required, but PyTorch cannot see a CUDA device.")
@@ -372,7 +377,8 @@ def main():
         architecture = json.loads((export / "config.json").read_text(encoding="utf-8"))
         weights = load_file(export / "model.safetensors")
 
-    set_seed(config["training"]["seed"])
+    seed = args.seed if args.command == "generate" else config["training"]["seed"]
+    set_seed(seed)
     loader_config = {**config, "training": {**config["training"], "batch_size": args.batch_size}}
     requested_splits = {"train": ("train", "val", "test"), "sweep": ("val",), "generate": ("train",)}
     tokenizer, loaders = prepare_data(loader_config, split_names=requested_splits[args.command])
@@ -382,7 +388,6 @@ def main():
         return
 
     model.load_state_dict(weights)
-    seed = config["training"]["seed"]
     if args.command == "sweep":
         sweep(
             model, loaders["val"], tokenizer.mask_token_id, tokenizer.pad_token_id,
@@ -391,7 +396,7 @@ def main():
     else:
         settings = {"mask_rate": args.mask_rate, "temperature": args.temperature, "steps": args.steps}
         export_pool(
-            model, loaders["train"], tokenizer.mask_token_id, tokenizer.pad_token_id, device, seed + 20,
+            model, loaders["train"], tokenizer.mask_token_id, tokenizer.pad_token_id, device, seed,
             settings, model_dir, output,
         )
 

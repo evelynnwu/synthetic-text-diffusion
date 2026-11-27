@@ -5,7 +5,9 @@ context-conditioned infills for the existing GPT-2 mixed-data pipeline.
 It implements the mask-to-data generator training protocol in `proposal.tex`.
 The completed SageMaker run in `results/dfm/` uses `baseline.py`. Its
 `best_model/` export is used by `python dfm.py sweep` and `python dfm.py generate`
-in the [shared DFM workflow](../README.md#calibrated-dfm-baseline).
+in the [shared DFM workflow](../README.md#calibrated-dfm-baseline). The project
+selected 30% masking, temperature 1.0, and 16 steps. Generate one training pool
+per LM training seed. [Calibration data](research/sweep.csv) · [Selection plot](research/selection.png)
 
 ## Quick start
 
@@ -25,13 +27,13 @@ python -m dfm.train --device cuda --output-dir dfm/results/seed11
 # Resume an interrupted job at the last completed epoch.
 python -m dfm.train --device cuda --resume dfm/results/seed11/last.pt
 
-# Export one shared train-only pool from the selected generator.
-python -m dfm.generate --checkpoint dfm/results/seed11/best.pt \
-  --output-dir data/dfm_pool --device cuda
+# Export the Meta generator's train-only pool for LM seed 11.
+python -m dfm.generate --checkpoint dfm/results/seed11/best.pt --seed 11 \
+  --output-dir data/dfm/meta_pool_seed11 --device cuda
 
 # First matched mixed-data AR experiment.
 python -m gpt2LM.train --width 256 --seed 11 \
-  --synthetic data/dfm_pool/dfm_train.npy --synthetic-percent 30
+  --synthetic data/dfm/meta_pool_seed11/dfm_train.npy --synthetic-percent 30
 ```
 
 Each new training/export output directory must not already exist. Smoke runs
@@ -119,10 +121,11 @@ The export directory is published only after all its files are written:
 Source blocks can be reconstructed from the shared loader and recorded config.
 Only train blocks are exported. `--max-blocks` selects a prefix for a quick
 integration check; omit it for the full pool. `--batch-size` defaults to 16.
-`--seed` and `--temperature` can override checkpoint sampling settings. Batch
-size is recorded because it affects the per-batch random streams.
+`--seed` and `--temperature` can override checkpoint sampling settings. Pass
+the LM training seed when exporting a pool for mixed pretraining. Batch size
+is recorded because it affects the per-batch random streams.
 
-Reuse the same pool at 30%, 50%, and 70% synthetic **block** shares. These are
+Reuse each seed's pool at 30%, 50%, and 70% synthetic **block** shares. These are
 separate from the fixed 30% generator mask rate. A masked token can regenerate
 its original ID, so inspect `changed_fraction_all` and
 `changed_fraction_masked`, not just the nominal mask rate. Check decoded output

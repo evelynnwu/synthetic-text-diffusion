@@ -10,7 +10,7 @@ import numpy as np
 import torch
 from transformers import AutoTokenizer, GPT2Config, GPT2LMHeadModel
 
-from dfm import baseline as dfm
+from dfm import SELECTED_SAMPLING, baseline as dfm
 import replicate_babylm as replication
 from gpt2LM import qqp
 from gpt2LM import train as project_train
@@ -326,23 +326,42 @@ class TrainingTests(unittest.TestCase):
                     dfm.main()
                 with patch("sys.argv", [
                     "dfm", "generate", "--model", str(model_dir), "--output-dir", str(output),
-                    "--mask-rate", "0.15", "--temperature", "1.0", "--steps", "16",
+                    "--seed", "11",
                 ]):
                     dfm.main()
             self.assertEqual(
                 {path.name for path in sweep_dir.iterdir()}, {"config.json", "metrics.jsonl", "summary.json"}
             )
-            rows = (sweep_dir / "metrics.jsonl").read_text(encoding="utf-8").splitlines()
-            self.assertEqual(len(rows), 18)
+            rows = [
+                json.loads(line)
+                for line in (sweep_dir / "metrics.jsonl").read_text(encoding="utf-8").splitlines()
+            ]
+            self.assertEqual(len(rows), 9)
+            self.assertEqual({row["mask_rate"] for row in rows}, {0.30})
             summary = json.loads((sweep_dir / "summary.json").read_text(encoding="utf-8"))
             self.assertEqual(set(summary), {"masked_dev_loss"})
             self.assertEqual({path.name for path in output.iterdir()}, {"config.json", "dfm_train.npy", "summary.json"})
             pool_config = json.loads((output / "config.json").read_text(encoding="utf-8"))
-            self.assertEqual((pool_config["mask_rate"], pool_config["temperature"], pool_config["steps"]), (0.15, 1.0, 16))
+            self.assertEqual({key: pool_config[key] for key in SELECTED_SAMPLING}, SELECTED_SAMPLING)
+            self.assertEqual(pool_config["seed"], 11)
             blocks = np.load(output / "dfm_train.npy", allow_pickle=False)
             self.assertEqual(blocks.shape, (4, 128))
             self.assertEqual(blocks.dtype, np.int32)
             self.assertTrue(np.all((blocks >= 2) & (blocks < 32)))
+
+            mixed_config = {
+                "data": {"seq_len": 128, "synthetic_path": output / "dfm_train.npy"},
+                "training": {"seed": 22},
+            }
+            with patch("gpt2LM.mixed_data.prepare_data") as prepare:
+                with self.assertRaisesRegex(ValueError, "DFM pool seed 11 does not match LM training seed 22"):
+                    prepare_mixed_data(mixed_config)
+                prepare.assert_not_called()
+                mixed_config["training"]["seed"] = 11
+                prepare.side_effect = lambda _config, *, tokenizer: (tokenizer, {"train": loader})
+                _, mixed_loaders = prepare_mixed_data(mixed_config)
+                self.assertEqual(mixed_config["data"]["synthetic_sampling"], {**SELECTED_SAMPLING, "seed": 11})
+                del mixed_loaders
 
     def test_dfm_resumes_after_failed_checkpoint_write(self):
         device = torch.device("cpu")

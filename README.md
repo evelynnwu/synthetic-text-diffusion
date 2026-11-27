@@ -2,11 +2,12 @@
 
 ## Project model pretraining
 
-Install `requirements.txt`, then run from the repository root.
+Install `requirements.txt`, then run from the repository root. Generate the
+matching pool described below before starting a mixed run.
 
 ```sh
 python -m gpt2LM.train --width 256 --seed 11 --random-replacement
-python -m gpt2LM.train --width 256 --seed 11 --synthetic data/dfm/pool/dfm_train.npy --synthetic-percent 50
+python -m gpt2LM.train --width 256 --seed 11 --synthetic data/dfm/pool_seed11/dfm_train.npy --synthetic-percent 50
 ```
 
 At each width (256, 320, 384) and seed (11, 22, 33), train five conditions
@@ -14,13 +15,15 @@ from the same initialization and with the same maximum token and update
 budgets. Omit augmentation flags for real-only. `--random-replacement`
 replaces training input tokens at a 15% rate using the non-special vocabulary
 while keeping the original next-token targets. The other three conditions
-draw 30%, 50%, or 70% of their blocks from the same DFM pool. All
-conditions select the checkpoint with the lowest real development loss.
+draw 30%, 50%, or 70% of their blocks from the DFM pool generated with the
+matching LM training seed. Reuse each seed's pool across widths and mixtures.
+All conditions select the checkpoint with the lowest real development loss.
 
 Pass `--synthetic-percent 30`, `50`, or `70` for the sweep. An explicit
 percentage appears in the run name, for example `width256_seed11_synth50`.
 The synthetic file is a nonempty integer NumPy array of shape `(N, 128)` in
-the shared tokenizer's IDs, with every mask filled and no padding.
+the shared tokenizer's IDs, with every mask filled and no padding. Keep the
+pool metadata beside the array so the launcher can verify its seed.
 
 Runs write to `gpt2LM/results/` by default. Each run saves its per-epoch
 losses in `metrics.jsonl`, the selected model's config and weights in
@@ -50,7 +53,7 @@ of 2.6477 and a masked test loss of 2.7911.
 
 ```sh
 git lfs pull --include="results/dfm/best_model/model.safetensors"
-python dfm.py sweep --model results/dfm --output-dir data/dfm/sweep
+python dfm.py sweep --model results/dfm --output-dir data/dfm/sweep_fixed30
 ```
 
 To train a new DFM, run `python dfm.py train --output-dir data/dfm/model`.
@@ -62,20 +65,25 @@ During training, the run directory keeps the last completed epoch in
 with `--resume`, the original training settings, and the same device type.
 On a GPU host, add `--require-cuda` so the launcher exits if CUDA is unavailable.
 
-The sweep records all 18 settings in `metrics.jsonl` and the real development
-reconstruction loss in `summary.json`. Review the measured change rates and
-relative perplexity. The proposal targets 12–25% changed tokens and relative
-perplexity of 0.90–1.15. Set `MASK_RATE`, `TEMPERATURE`, and `STEPS` to the
-values you choose before generating the pool.
+The selected recipe is **30% masking, temperature 1.0, and 16 steps**. In the
+nine-setting development sweep at fixed 30% masking, it changed 17.81% of
+tokens and had a pooled DFM perplexity ratio of 1.135. Those scores meet the
+proposal targets of 12–25% changed tokens and a ratio of 0.90–1.15. [Sweep data](dfm/research/sweep.csv) · [Selection plot](dfm/research/selection.png)
+
+The optional sweep command writes temperature and step measurements to
+`metrics.jsonl` and the original-text reconstruction loss to `summary.json`.
+Generate the three training pools from the shared checkpoint using the same
+seed supplied to `gpt2LM.train --seed`.
 
 ```sh
-python dfm.py generate --model results/dfm --output-dir data/dfm/pool \
-  --mask-rate "$MASK_RATE" --temperature "$TEMPERATURE" --steps "$STEPS"
+for seed in 11 22 33; do
+  python dfm.py generate --model results/dfm --seed "$seed" --output-dir "data/dfm/pool_seed${seed}"
+done
 ```
 
-Generation writes `dfm_train.npy`, `config.json` with the supplied settings,
-and `summary.json` with the measured training change rate. Share that pool
-directory across widths, seeds, and mixtures.
+Each pool contains `dfm_train.npy`, `config.json` with its seed and sampling
+settings, and `summary.json` with its training change rate. Share the complete
+seed-specific directories with the team.
 
 ## Meta Flow Matching generator
 
@@ -84,11 +92,11 @@ including its training, resume, smoke-test, and pool export commands.
 
 ```sh
 python -m dfm.train --device cuda --output-dir dfm/results/seed11
-python -m dfm.generate --checkpoint dfm/results/seed11/best.pt --output-dir data/dfm_pool --device cuda
+python -m dfm.generate --checkpoint dfm/results/seed11/best.pt --seed 11 --output-dir data/dfm/meta_pool_seed11 --device cuda
 ```
 
-When evaluating the Meta generator, pass `data/dfm_pool/dfm_train.npy` explicitly
-as the `--synthetic` input to mixed-data pretraining.
+When evaluating the Meta generator, pass `data/dfm/meta_pool_seed11/dfm_train.npy`
+as the `--synthetic` input to mixed-data pretraining with `--seed 11`.
 
 ## Project QQP fine-tuning
 

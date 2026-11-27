@@ -1,4 +1,4 @@
-"""Export one train-only infill pool for all AR mixture conditions."""
+"""Export a train-only Meta DFM infill pool for one LM training seed."""
 import argparse
 import hashlib
 import json
@@ -95,7 +95,7 @@ def main(argv=None):
     parser.add_argument('--output-dir', type=Path, required=True)
     parser.add_argument('--batch-size', type=int, default=16)
     parser.add_argument('--max-blocks', type=int, help='Export a prefix for integration checks')
-    parser.add_argument('--seed', type=int)
+    parser.add_argument('--seed', type=int, help='Match the LM training seed for a mixed-data run.')
     parser.add_argument('--temperature', type=float)
     parser.add_argument('--device', choices=['cpu', 'cuda'], default='cuda' if torch.cuda.is_available() else 'cpu')
     args = parser.parse_args(argv)

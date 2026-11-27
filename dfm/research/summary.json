@@ -1,0 +1,51 @@
+{
+  "development_baseline": {
+    "blocks": 256,
+    "dfm_masked_nll": 2.568802833557129,
+    "dfm_masked_ppl": 13.050191879272461
+  },
+  "mask_rate": 0.3,
+  "proposal_thresholds": {
+    "dfm_ppl_ratio": [
+      0.9,
+      1.15
+    ],
+    "changed_token_rate": [
+      0.12,
+      0.25
+    ]
+  },
+  "conditions": 9,
+  "passing_conditions": [
+    {
+      "temperature": 0.8,
+      "steps": 8,
+      "both_intervals_inside_targets": true
+    },
+    {
+      "temperature": 0.8,
+      "steps": 16,
+      "both_intervals_inside_targets": true
+    },
+    {
+      "temperature": 0.8,
+      "steps": 32,
+      "both_intervals_inside_targets": true
+    },
+    {
+      "temperature": 1.0,
+      "steps": 16,
+      "both_intervals_inside_targets": false
+    },
+    {
+      "temperature": 1.0,
+      "steps": 32,
+      "both_intervals_inside_targets": false
+    }
+  ],
+  "selected_setting": {
+    "mask_rate": 0.3,
+    "temperature": 1.0,
+    "steps": 16
+  }
+}

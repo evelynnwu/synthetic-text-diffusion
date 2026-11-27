@@ -1,3 +1,5 @@
+import json
+
 import numpy as np
 import torch
 from torch.utils.data import ConcatDataset, DataLoader, Sampler
@@ -74,23 +76,48 @@ def load_synthetic_blocks(path, seq_len, vocab_size, *, forbidden_ids=()):
     return blocks
 
 
+def dfm_pool_sampling(path):
+    """Read sampling provenance from a calibrated or Meta DFM pool."""
+    if path.name != "dfm_train.npy":
+        return None
+    config_path = path.with_name("config.json")
+    if config_path.is_file():
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        if config.get("split") == "train" and "base_model" in config:
+            return {key: config[key] for key in ("seed", "mask_rate", "temperature", "steps")}
+    metadata = path.with_name("metadata.json")
+    if metadata.is_file():
+        config = json.loads(metadata.read_text(encoding="utf-8"))
+        if config.get("source_split") == "train":
+            return config.get("config", {}).get("sampling")
+    return None
+
+
 def prepare_mixed_data(config):
     data_config = config["data"]
     tokenizer = load_tokenizer(
         data_config.get("tokenizer_path", DEFAULT_TOKENIZER_PATH)
     )
+    synthetic_path = _repo_path(data_config["synthetic_path"])
+    sampling = dfm_pool_sampling(synthetic_path)
+    if sampling is not None:
+        seed = config["training"]["seed"]
+        if sampling["seed"] != seed:
+            raise ValueError(f"DFM pool seed {sampling['seed']} does not match LM training seed {seed}.")
     blocks = load_synthetic_blocks(
-        data_config["synthetic_path"],
+        synthetic_path,
         data_config["seq_len"],
         len(tokenizer),
         forbidden_ids=(tokenizer.mask_token_id, tokenizer.pad_token_id),
     )
+    seed = config["training"]["seed"]
+    if sampling is not None:
+        data_config["synthetic_sampling"] = sampling
     _, loaders = prepare_data(config, tokenizer=tokenizer)
 
     real_loader = loaders["train"]
     real = real_loader.dataset
     synthetic = TokenBlockDataset(blocks)
-    seed = config["training"]["seed"]
     loaders["real_train"] = real_loader
     loaders["train"] = DataLoader(
         ConcatDataset([real, synthetic]),

@@ -41,7 +41,7 @@ def main():
     augmentation.add_argument(
         "--synthetic",
         type=Path,
-        help="Tokenized synthetic blocks (.npy) for a mixed run.",
+        help="Tokenized synthetic blocks (.npy). A DFM pool's recorded seed must match --seed.",
     )
     augmentation.add_argument(
         "--random-replacement", action="store_true",
