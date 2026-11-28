@@ -60,7 +60,7 @@ Repository cleanup
 [ ] Consolidate replication artifacts. Compare replication/model/ with
     replication/pretrain/best_model/ and the nested replication/replication-qqp/
     outputs with replication/qqp/ (results and predictions are identical).
-    Remove analysis/plot_midway.py's legacy fallback when removing those
+    Remove plot_midway.py's legacy fallback when removing those
     redundant copies.
 
 [ ] Standardize where run artifacts live: currently gpt2LM/results/,

@@ -3,13 +3,12 @@
 Real results come from the official BabyLM replication in ``replication/``.
 Skeleton figures and tables for the main experiment are drawn empty.
 
-    python analysis/plot_midway.py
+    python plot_midway.py
 """
 
 import argparse
 import json
 import math
-import sys
 from pathlib import Path
 
 import matplotlib
@@ -18,9 +17,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from huggingface_hub import snapshot_download
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-from replicate_babylm import EVAL_DATASET, EVAL_REVISION, QQP_DIR  # noqa: E402
+from replicate_babylm import EVAL_DATASET, EVAL_REVISION, QQP_DIR
+
+ROOT = Path(__file__).resolve().parent
 
 PUBLISHED_F1 = 0.6167
 WIDTHS = (256, 320, 384)
