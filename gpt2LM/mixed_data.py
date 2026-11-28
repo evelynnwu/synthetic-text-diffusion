@@ -84,7 +84,11 @@ def dfm_pool_sampling(path):
     if config_path.is_file():
         config = json.loads(config_path.read_text(encoding="utf-8"))
         if config.get("split") == "train" and "base_model" in config:
-            return {key: config[key] for key in ("seed", "mask_rate", "temperature", "steps")}
+            sampling = {key: config[key] for key in ("seed", "mask_rate", "temperature", "steps")}
+            for option in ("whole_words", "word_boundaries"):
+                if config.get(option):
+                    sampling[option] = True
+            return sampling
     return None
 
 

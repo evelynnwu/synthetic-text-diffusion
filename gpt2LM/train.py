@@ -18,6 +18,7 @@ from .data import (
 from .mixed_data import (
     DEFAULT_SYNTHETIC_PERCENT,
     SWEEP_SYNTHETIC_PERCENTS,
+    dfm_pool_sampling,
     prepare_mixed_data,
 )
 from .model import build_model, prune_redundant_export_metadata
@@ -95,6 +96,10 @@ def main():
         synthetic_percent = args.synthetic_percent or DEFAULT_SYNTHETIC_PERCENT
         data_config["synthetic_percent"] = synthetic_percent
         run_name += "_mixed" if args.synthetic_percent is None else f"_synth{synthetic_percent}"
+        sampling = dfm_pool_sampling(Path(data_config["synthetic_path"])) or {}
+        for option, suffix in (("whole_words", "_wholeword"), ("word_boundaries", "_wordbound")):
+            if sampling.get(option):
+                run_name += suffix
     elif replacement:
         run_name += "_random15"
     output_dir = args.output_dir or PACKAGE_DIR / "results" / run_name

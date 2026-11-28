@@ -1,5 +1,6 @@
 import hashlib
 import json
+import math
 import tempfile
 import unittest
 from pathlib import Path
@@ -23,7 +24,7 @@ from gpt2LM.data import (
     load_babylm_splits,
     load_tokenizer,
 )
-from gpt2LM.mixed_data import MixedSampler, prepare_mixed_data
+from gpt2LM.mixed_data import MixedSampler, dfm_pool_sampling, prepare_mixed_data
 from gpt2LM.model import has_model_export
 from gpt2LM.trainer import Trainer
 
@@ -366,6 +367,69 @@ class TrainingTests(unittest.TestCase):
                 _, mixed_loaders = prepare_mixed_data(mixed_config)
                 self.assertEqual(mixed_config["data"]["synthetic_sampling"], {**SELECTED_SAMPLING, "seed": 11})
                 del mixed_loaders
+
+    def test_dfm_word_boundaries_keep_token_classes(self):
+        tokenizer = load_tokenizer()
+        classes = dfm.token_classes(tokenizer)
+        self.assertEqual(len(classes), len(tokenizer))
+        ids = tokenizer(" golf course.", add_special_tokens=False)["input_ids"]
+        pieces = tokenizer.convert_ids_to_tokens(ids)
+        expected = [0 if piece.startswith("Ġ") else 1 if piece[:1].isalnum() else 2 for piece in pieces]
+        self.assertEqual(classes[ids].tolist(), expected)
+        self.assertEqual(classes[tokenizer.eos_token_id].item(), 2)
+
+        model = dfm.DiscreteFlowModel(32, 128, width=8, layers=1, heads=2).eval()
+        tokens = torch.arange(4 * 128).reshape(4, 128) % 29 + 3
+        rng = torch.Generator().manual_seed(42)
+        mask = dfm.exact_mask(tokens, 0.30, rng)
+        toy_classes = torch.arange(32) % 3
+        generated = dfm.infill(model, tokens, mask, 1.0, 16, 1, 0, rng, toy_classes)
+        self.assertTrue(torch.equal(generated[~mask], tokens[~mask]))
+        self.assertTrue(torch.equal(toy_classes[generated], toy_classes[tokens]))
+        self.assertFalse(torch.any(generated < 2))
+
+        with tempfile.TemporaryDirectory() as directory:
+            pool = Path(directory) / "dfm_train.npy"
+            pool.touch()
+            pool_config = {"split": "train", "base_model": "dfm", "seed": 11, **SELECTED_SAMPLING}
+            (pool.parent / "config.json").write_text(json.dumps(pool_config), encoding="utf-8")
+            self.assertNotIn("word_boundaries", dfm_pool_sampling(pool))
+            pool_config.update(whole_words=True, word_boundaries=True)
+            (pool.parent / "config.json").write_text(json.dumps(pool_config), encoding="utf-8")
+            self.assertEqual(
+                {key: dfm_pool_sampling(pool)[key] for key in ("whole_words", "word_boundaries")},
+                {"whole_words": True, "word_boundaries": True},
+            )
+
+    def test_dfm_whole_word_masks_cover_complete_words(self):
+        tokenizer = load_tokenizer()
+        classes = dfm.token_classes(tokenizer)
+        text = " the golf course was unbelievably crowded today.[EOS]And everybody complained loudly"
+        tokens = torch.tensor([tokenizer(text, add_special_tokens=False)["input_ids"]] * 8)
+        words = dfm.word_ids(tokens, classes)
+        mask = dfm.word_mask(tokens, 0.30, torch.Generator().manual_seed(42), classes)
+        target = round(tokens.shape[1] * 0.30)
+        longest = torch.bincount(words[0]).max().item()
+        for row_words, row_mask in zip(words, mask):
+            for word in row_words.unique():
+                self.assertEqual(len(row_mask[row_words == word].unique()), 1)
+            self.assertTrue(target <= row_mask.sum().item() < target + longest)
+        self.assertFalse(torch.equal(mask[0], mask[1]))
+
+        model = dfm.DiscreteFlowModel(len(tokenizer), tokens.shape[1], width=8, layers=1, heads=2).eval()
+        rng = torch.Generator().manual_seed(42)
+        uneven = mask.clone()
+        uneven[0] = False
+        uneven[0, :2] = True
+        generated = dfm.infill(model, tokens, uneven, 1.0, 16, tokenizer.mask_token_id, tokenizer.pad_token_id, rng)
+        self.assertTrue(torch.equal(generated[~uneven], tokens[~uneven]))
+        self.assertFalse(torch.any(generated == tokenizer.mask_token_id))
+
+        loader = torch.utils.data.DataLoader(tokens, batch_size=4)
+        optimizer = torch.optim.AdamW(model.parameters())
+        loss = dfm.epoch_loss(model, loader, tokenizer.mask_token_id, torch.device("cpu"),
+                              torch.Generator().manual_seed(1), optimizer, classes)
+        self.assertTrue(math.isfinite(loss))
 
     def test_dfm_resumes_after_failed_checkpoint_write(self):
         device = torch.device("cpu")
