@@ -41,7 +41,8 @@ def replay(manifest, archive):
     from safetensors.torch import load_file
     from torch.nn.functional import cross_entropy
 
-    from dfm.baseline import DiscreteFlowModel, infill
+    from dfm.baseline import DiscreteFlowModel
+    from dfm.sampling import infill
     from gpt2LM.data import load_tokenizer
 
     device = torch.device(manifest["device_type"])

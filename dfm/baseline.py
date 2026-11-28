@@ -20,6 +20,7 @@ from torch.utils.data import DataLoader
 from transformers import set_seed
 
 from dfm import SELECTED_SAMPLING
+from dfm.sampling import exact_mask, infill
 from gpt2LM.artifacts import staged_output, unused_directory, write_json, write_jsonl
 from gpt2LM.data import DATASET_REVISION, DEFAULT_TOKENIZER_SHA256, REPO_ROOT, prepare_data
 
@@ -56,13 +57,6 @@ class DiscreteFlowModel(nn.Module):
         # Bidirectional attention with vocabulary scores computed only where needed.
         hidden = self.norm(self.blocks(hidden))
         return F.linear(hidden[score_mask], self.token_embedding.weight)
-
-
-def exact_mask(tokens, rate, generator):
-    count = max(1, round(tokens.shape[1] * rate))
-    draws = torch.rand(tokens.shape, device=tokens.device, generator=generator)
-    positions = draws.topk(count, dim=1).indices
-    return torch.zeros_like(tokens, dtype=torch.bool).scatter_(1, positions, True)
 
 
 def reconstruction(model, tokens, mask, time, mask_id):
@@ -207,29 +201,6 @@ def fit(model, loaders, mask_id, device, training, output):
         "masked_dev_loss": best_dev,
         "masked_test_loss": test_loss,
     }
-
-
-@torch.inference_mode()
-def infill(model, tokens, mask, temperature, steps, mask_id, pad_id, generator):
-    """Reveal a uniformly ordered subset of masked positions on each linear step."""
-    draws = torch.rand(tokens.shape, device=tokens.device, generator=generator)
-    order = draws.masked_fill(~mask, torch.inf).argsort(dim=1)
-    count = mask[0].sum().item()  # exact_mask selects the same count in every row.
-    result = tokens.masked_fill(mask, mask_id)
-    revealed = 0
-    for step in range(1, steps + 1):
-        next_count = step * count // steps
-        if next_count == revealed:
-            continue
-        visible_fraction = 1 - (count - revealed) / tokens.shape[1]
-        time = torch.full((len(tokens), 1), visible_fraction, device=tokens.device)
-        update = torch.zeros_like(mask).scatter_(1, order[:, revealed:next_count], True)
-        logits = model(result, time, update).float()
-        logits[:, [mask_id, pad_id]] = -torch.inf
-        probabilities = (logits / temperature).softmax(dim=-1)
-        result[update] = torch.multinomial(probabilities, 1, generator=generator).squeeze(1)
-        revealed = next_count
-    return result
 
 
 def generate_batches(model, loader, settings, mask_id, pad_id, device, seed):

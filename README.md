@@ -42,6 +42,10 @@ The exported weights use Git LFS. Run `git lfs pull` if a
 clone contains only pointers. The runner uses a system temporary directory
 for the working checkpoint and removes it after loading the selected model.
 
+The saved width-320 runs cover all five conditions for seeds 11, 22, and 33.
+The nine mixed runs record the calibrated token-level DFM recipe and their
+matching pool seeds.
+
 ## Calibrated DFM baseline
 
 The `python -m dfm` launcher and Colab notebook use `dfm/baseline.py` for the
@@ -67,8 +71,9 @@ On a GPU host, add `--require-cuda` so the launcher exits if CUDA is unavailable
 
 The selected recipe is **30% masking, temperature 1.0, and 16 steps**. In the
 nine-setting development sweep at fixed 30% masking, it changed 17.81% of
-tokens and had a pooled DFM perplexity ratio of 1.135. Those scores meet the
-proposal targets of 12–25% changed tokens and a ratio of 0.90–1.15. [Sweep data](dfm/research/sweep.csv) · [Selection plot](dfm/research/selection.png)
+tokens and had a pooled DFM perplexity ratio of 1.135. Both point estimates
+meet the proposal targets of 12–25% changed tokens and a ratio of 0.90–1.15.
+The ratio's paired 95% interval was 1.113–1.157. [Sweep data](dfm/research/sweep.csv) · [Selection plot](dfm/research/selection.png)
 
 The optional sweep command writes temperature and step measurements to
 `metrics.jsonl` and the original-text reconstruction loss to `summary.json`.
@@ -84,6 +89,9 @@ done
 Each pool contains `dfm_train.npy`, `config.json` with its seed and sampling
 settings, and `summary.json` with its training change rate. Share the complete
 seed-specific directories with the team.
+
+The [DFM guide](dfm/README.md) documents the archived calibration replay and
+the development-set word infill comparison.
 
 ## Project QQP fine-tuning
 

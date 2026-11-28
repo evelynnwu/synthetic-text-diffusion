@@ -27,12 +27,12 @@ Train and evaluate
 
 Fetch the Git LFS weights on each runner before loading checkpoints.
 
-[ ] Retrieve and share the width-320 real-only weights for seeds 11, 22,
-    and 33. The configs, metrics, and summaries are already in the repo.
-    Retrain a run only if its original weights cannot be recovered.
+[x] Share the width-320 real-only, random-replacement, and 30%, 50%, and
+    70% DFM-mixed runs for seeds 11, 22, and 33. Their run records and
+    checkpoint weights are in gpt2LM/results/.
 
-[ ] Train the nine random-replacement runs and 27 DFM-mixed runs across
-    widths 256, 320, and 384 and seeds 11, 22, and 33. Use 30%, 50%, and
+[ ] Train the six remaining random-replacement runs and 18 DFM-mixed runs
+    for widths 256 and 384 and seeds 11, 22, and 33. Use 30%, 50%, and
     70% synthetic block shares. Match initialization, token and update
     budgets, and early-stopping rules across conditions for each width
     and seed. Share the resulting checkpoints and run records.
