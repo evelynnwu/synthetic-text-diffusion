@@ -4,7 +4,7 @@ From the repository root, run `python -m dfm.research.sweep`
 to rebuild the CSV and plot. Add `--replay` to reproduce the measurements
 from the DFM checkpoint and the saved source blocks and masks. The run
 manifest records the development sweep seeds. Training-pool generation
-uses the corresponding LM training seed through `dfm.py generate`.
+uses the corresponding LM training seed through `python -m dfm generate`.
 """
 
 import argparse

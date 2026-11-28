@@ -7,7 +7,7 @@ matching pool described below before starting a mixed run.
 
 ```sh
 python -m gpt2LM.train --width 256 --seed 11 --random-replacement
-python -m gpt2LM.train --width 256 --seed 11 --synthetic data/dfm/pool_seed11/dfm_train.npy --synthetic-percent 50
+python -m gpt2LM.train --width 256 --seed 11 --synthetic dfm/data/pool_seed11/dfm_train.npy --synthetic-percent 50
 ```
 
 At each width (256, 320, 384) and seed (11, 22, 33), train five conditions
@@ -44,19 +44,19 @@ for the working checkpoint and removes it after loading the selected model.
 
 ## Calibrated DFM baseline
 
-The `python dfm.py` launcher and Colab notebook use `dfm/baseline.py` for the
+The `python -m dfm` launcher and Colab notebook use `dfm/baseline.py` for the
 shared DFM workflow, including the development-set sweep and pool generation.
 
-The completed seed-42 DFM run is in `results/dfm/`. SageMaker job
+The completed seed-42 DFM run is in `dfm/results/`. SageMaker job
 `dfm-babylm-20261125-l4` selected epoch 20 with a masked development loss
 of 2.6477 and a masked test loss of 2.7911.
 
 ```sh
-git lfs pull --include="results/dfm/best_model/model.safetensors"
-python dfm.py sweep --model results/dfm --output-dir data/dfm/sweep_fixed30
+git lfs pull --include="dfm/results/best_model/model.safetensors"
+python -m dfm sweep --model dfm/results --output-dir dfm/data/sweep_fixed30
 ```
 
-To train a new DFM, run `python dfm.py train --output-dir data/dfm/model`.
+To train a new DFM, run `python -m dfm train --output-dir dfm/data/model`.
 Training uses the pinned BabyLM split and tokenizer. It selects on
 30%-masked development reconstruction loss with patience three and exports
 `best_model/`, `config.json`, `metrics.jsonl`, and `summary.json`.
@@ -77,7 +77,7 @@ seed supplied to `gpt2LM.train --seed`.
 
 ```sh
 for seed in 11 22 33; do
-  python dfm.py generate --model results/dfm --seed "$seed" --output-dir "data/dfm/pool_seed${seed}"
+  python -m dfm generate --model dfm/results --seed "$seed" --output-dir "dfm/data/pool_seed${seed}"
 done
 ```
 

@@ -131,7 +131,7 @@ job **outside** `tmux`.
 ## Drive
 
 - **Hosted Colab runtime:** The optional Drive setup stores new runs under
-  `MyDrive/synthetic-text-diffusion/results/` and `qqp/`, with one DFM pool per training seed under `data/dfm/`.
+  `MyDrive/synthetic-text-diffusion/results/` and `qqp/`, with one DFM pool per training seed under `dfm/data/`.
 - **EC2 runtime:** there is no `google.colab`, so **skip every ☁️ Colab only cell** (Drive mount,
   Secrets, clone/install; you did those on the instance). Results stay on the instance's disk;
   move files with `scp`/`rsync`.
@@ -166,8 +166,8 @@ python -m unittest discover -s tests -v
 
 # Project pretraining and QQP (use the project environment)
 python -m gpt2LM.train --width 256 --seed 11 --random-replacement
-python dfm.py generate --model results/dfm --seed 11 --output-dir data/dfm/pool_seed11 --require-cuda
-python -m gpt2LM.train --width 256 --seed 11 --synthetic data/dfm/pool_seed11/dfm_train.npy --synthetic-percent 30
+python -m dfm generate --model dfm/results --seed 11 --output-dir dfm/data/pool_seed11 --require-cuda
+python -m gpt2LM.train --width 256 --seed 11 --synthetic dfm/data/pool_seed11/dfm_train.npy --synthetic-percent 30
 python -m gpt2LM.qqp --model gpt2LM/results/width256_seed11 --output-dir results/qqp/width256_seed11
 
 # Official replication QQP (eval environment; ~15-45 min on the A10G)

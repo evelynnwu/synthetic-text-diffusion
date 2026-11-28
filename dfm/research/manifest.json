@@ -15,7 +15,7 @@
   },
   "checkpoints": {
     "dfm": {
-      "path": "results/dfm/best_model",
+      "path": "dfm/results/best_model",
       "sha256": "6ae5ff7f68bf76337f2f76490412de14c0f9f006f5ef5d48ecb75ffcb0db2c52"
     }
   },

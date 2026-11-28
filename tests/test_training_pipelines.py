@@ -416,7 +416,7 @@ class TrainingTests(unittest.TestCase):
 
     def test_dfm_requires_cuda_before_preparing_data(self):
         with (
-            patch("sys.argv", ["dfm.py", "train", "--require-cuda", "--output-dir", "unused"]),
+            patch("sys.argv", ["dfm", "train", "--require-cuda", "--output-dir", "unused"]),
             patch.object(dfm.torch.cuda, "is_available", return_value=False),
             patch.object(dfm, "prepare_data") as prepare,
             patch("sys.stderr") as stderr,

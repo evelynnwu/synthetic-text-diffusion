@@ -12,8 +12,8 @@ Before launching full training
     reserve official validation for final testing.
 
 [ ] Generate one train-only DFM pool for each LM seed (11, 22, and 33)
-    from the shared checkpoint in results/dfm/ at 30% masking, temperature
-    1.0, and 16 steps. Pass the same seed to dfm.py generate and
+    from the shared checkpoint in dfm/results/ at 30% masking, temperature
+    1.0, and 16 steps. Pass the same seed to python -m dfm generate and
     gpt2LM.train. Check each pool's seed, settings, and decoded infills.
     Reuse each pool across widths and mixture ratios for its seed.
 
@@ -64,5 +64,5 @@ Repository cleanup
     redundant copies.
 
 [ ] Standardize where run artifacts live: currently gpt2LM/results/,
-    results/dfm/, and replication/. Update scripts, notebook paths, docs,
+    dfm/results/, and replication/. Update scripts, notebook paths, docs,
     calibration manifests, and Git LFS rules together if directories move.

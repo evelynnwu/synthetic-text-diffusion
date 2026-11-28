@@ -1,10 +1,18 @@
 # Calibrated BabyLM DFM
 
 `baseline.py` trains the project's bidirectional text generator and exports
-context-conditioned infills for GPT-2 mixed-data pretraining. The root
-`dfm.py` launcher provides `train`, `sweep`, and `generate` commands.
+context-conditioned infills for GPT-2 mixed-data pretraining. The package
+`python -m dfm` launcher provides `train`, `sweep`, and `generate` commands.
 See the [shared workflow](../README.md#calibrated-dfm-baseline) for the
 completed run and calibration results.
+
+## Layout
+
+- `__main__.py`: entry point for `python -m dfm` from the repository root.
+- `baseline.py`: model, training, sampling, and pool export.
+- `results/`: completed shared DFM checkpoint and run records.
+- `research/`: saved calibration inputs, measurements, plots, and replay.
+- `data/`: local generated pools, sweeps, and new training runs (Git-ignored).
 
 ## Quick start
 
@@ -12,18 +20,18 @@ Run from the repository root after installing `requirements.txt`:
 
 ```sh
 # Train a new model; use a fresh output directory.
-python dfm.py train --output-dir data/dfm/model --require-cuda
+python -m dfm train --output-dir dfm/data/model --require-cuda
 
 # Resume an interrupted run with its original settings and device type.
-python dfm.py train --output-dir data/dfm/model --resume --require-cuda
+python -m dfm train --output-dir dfm/data/model --resume --require-cuda
 
 # Calibrate or generate from the completed shared checkpoint.
-git lfs pull --include="results/dfm/best_model/model.safetensors"
-python dfm.py sweep --model results/dfm --output-dir data/dfm/sweep_fixed30
-python dfm.py generate --model results/dfm --seed 11 --output-dir data/dfm/pool_seed11
+git lfs pull --include="dfm/results/best_model/model.safetensors"
+python -m dfm sweep --model dfm/results --output-dir dfm/data/sweep_fixed30
+python -m dfm generate --model dfm/results --seed 11 --output-dir dfm/data/pool_seed11
 
 python -m gpt2LM.train --width 256 --seed 11 \
-  --synthetic data/dfm/pool_seed11/dfm_train.npy --synthetic-percent 30
+  --synthetic dfm/data/pool_seed11/dfm_train.npy --synthetic-percent 30
 ```
 
 CPU and CUDA are supported; `--require-cuda` fails early if CUDA is unavailable.
@@ -57,7 +65,7 @@ files together so mixed training can check the pool seed.
 and plot. Rebuild the CSV and plot in a separate directory with:
 
 ```sh
-python -m dfm.research.sweep --output-dir data/dfm/calibration
+python -m dfm.research.sweep --output-dir dfm/data/calibration
 ```
 
 Add `--replay` to regenerate and verify measurements from the saved checkpoint,
