@@ -77,7 +77,7 @@ def load_synthetic_blocks(path, seq_len, vocab_size, *, forbidden_ids=()):
 
 
 def dfm_pool_sampling(path):
-    """Read sampling provenance from a calibrated or Meta DFM pool."""
+    """Read sampling provenance from a calibrated DFM pool."""
     if path.name != "dfm_train.npy":
         return None
     config_path = path.with_name("config.json")
@@ -85,11 +85,6 @@ def dfm_pool_sampling(path):
         config = json.loads(config_path.read_text(encoding="utf-8"))
         if config.get("split") == "train" and "base_model" in config:
             return {key: config[key] for key in ("seed", "mask_rate", "temperature", "steps")}
-    metadata = path.with_name("metadata.json")
-    if metadata.is_file():
-        config = json.loads(metadata.read_text(encoding="utf-8"))
-        if config.get("source_split") == "train":
-            return config.get("config", {}).get("sampling")
     return None
 
 

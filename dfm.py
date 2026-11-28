@@ -1,4 +1,4 @@
-"""Compatibility CLI for the calibrated DFM baseline from main."""
+"""CLI for the calibrated DFM baseline."""
 from dfm.baseline import main
 
 

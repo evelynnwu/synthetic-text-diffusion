@@ -49,8 +49,20 @@ Poster and submission
 
 Repository cleanup
 
-[ ] Retire the unused Meta Flow Matching pipeline: dfm/train.py,
-    dfm/generate.py, their supporting modules and config, and the root
-    main.py alias. Review the Meta-specific tests, dependency, docs, and
-    legacy pool metadata support as part of that cleanup. Keep dfm.py,
-    dfm/baseline.py, the shared sampling settings, and calibration replay.
+[x] Retire the unused Meta Flow Matching pipeline, dependency, tests,
+    docs, and legacy pool metadata support. Keep the calibrated DFM
+    baseline, shared sampling settings, and calibration replay.
+
+[ ] Review the old width-512 and width-768 configs in gpt2LM/configs/.
+    The current experiment uses widths 256, 320, and 384; remove the old
+    configs if no planned experiments need them.
+
+[ ] Consolidate replication artifacts. Compare replication/model/ with
+    replication/pretrain/best_model/ and the nested replication/replication-qqp/
+    outputs with replication/qqp/ (results and predictions are identical).
+    Remove analysis/plot_midway.py's legacy fallback when removing those
+    redundant copies.
+
+[ ] Standardize where run artifacts live: currently gpt2LM/results/,
+    results/dfm/, and replication/. Update scripts, notebook paths, docs,
+    calibration manifests, and Git LFS rules together if directories move.
