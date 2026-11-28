@@ -62,7 +62,9 @@ files together so mixed training can check the pool seed.
 ## Calibration replay
 
 `research/` preserves the development sweep inputs, measurements, manifest,
-and plot. Rebuild the CSV and plot in a separate directory with:
+and plot. `sources.jsonl` and `samples.jsonl.gz` retain decoded source text
+and generated examples for qualitative review. Rebuild the CSV and plot in
+a separate directory with:
 
 ```sh
 python -m dfm.research.sweep --output-dir dfm/data/calibration

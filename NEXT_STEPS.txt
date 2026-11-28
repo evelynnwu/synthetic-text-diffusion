@@ -53,15 +53,12 @@ Repository cleanup
     docs, and legacy pool metadata support. Keep the calibrated DFM
     baseline, shared sampling settings, and calibration replay.
 
-[ ] Review the old width-512 and width-768 configs in gpt2LM/configs/.
-    The current experiment uses widths 256, 320, and 384; remove the old
-    configs if no planned experiments need them.
+[x] Remove the old width-512 and width-768 configs. The training CLI now
+    exposes only the current experiment's widths: 256, 320, and 384.
 
-[ ] Consolidate replication artifacts. Compare replication/model/ with
-    replication/pretrain/best_model/ and the nested replication/replication-qqp/
-    outputs with replication/qqp/ (results and predictions are identical).
-    Remove plot_midway.py's legacy fallback when removing those
-    redundant copies.
+[x] Consolidate replication artifacts under replication/pretrain/ and
+    replication/qqp/. Remove duplicate model/tokenizer metadata, redundant
+    upstream settings, copied QQP outputs, and obsolete plotting fallbacks.
 
 [ ] Standardize where run artifacts live: currently gpt2LM/results/,
     dfm/results/, and replication/. Update scripts, notebook paths, docs,
