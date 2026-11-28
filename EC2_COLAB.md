@@ -177,6 +177,14 @@ python -m gpt2LM.qqp --model gpt2LM/results/width256_seed11 --output-dir results
 
 Outputs:
 
+Project QQP automatically groups similar-length training inputs to reduce padding,
+reshuffling each epoch and keeping every pair. No extra CLI flag is needed.
+Development and test predictions retain input order. Check
+`training.group_by_length: true` in each project's QQP `config.json` when comparing
+conditions. For a rerun of an older recipe, use a fresh `--output-dir` (or a fresh
+`qqp_dir` in the notebook). The notebook rejects older or incomplete cached runs.
+Pretraining and the official replication recipe are unaffected.
+
 - `gpt2LM` run folder contains `config.json`, `metrics.jsonl` with per-epoch losses,
   `best_model/` with the Hugging Face model, and `summary.json`. Use the repo's
   shared `tokenizer/` with those models for QQP.

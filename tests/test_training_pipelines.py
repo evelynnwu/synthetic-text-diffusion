@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import numpy as np
 import torch
@@ -241,6 +241,53 @@ class TrainingTests(unittest.TestCase):
             (export / "model.safetensors").write_text("version https://git-lfs.github.com/spec/v1\n")
             self.assertFalse(has_model_export(export))
 
+    def test_qqp_length_grouping_preserves_examples_and_reproducible_epochs(self):
+        tokenizer = load_tokenizer()
+        tokenizer.add_special_tokens({"sep_token": "[SEP]"})
+        rows = [
+            {"question1": f"Question {index}?", "question2": "word " * (1 + index * 37 % 80),
+             "label": index % 2}
+            for index in range(257)
+        ]
+
+        def contents(loader):
+            examples, positions = [], 0
+            for batch in loader:
+                positions += batch["input_ids"].numel()
+                for ids, mask, label in zip(batch["input_ids"], batch["attention_mask"], batch["labels"]):
+                    tokens = tuple(ids[mask].tolist())
+                    self.assertEqual(tokens[-1], tokenizer.eos_token_id)
+                    self.assertEqual(tokens.count(tokenizer.sep_token_id), 1)
+                    examples.append((tokens, label.item()))
+            return examples, positions
+
+        loader = qqp.pair_loader(rows, tokenizer, 128, 8, seed=0)
+        repeat = qqp.pair_loader(rows, tokenizer, 128, 8, seed=0)
+        expected = [(tuple(ids.tolist()), label) for ids, label in loader.dataset]
+        first, grouped_positions = contents(loader)
+        second, _ = contents(loader)
+        self.assertCountEqual(first, expected)
+        self.assertCountEqual(second, expected)
+        self.assertEqual(first, contents(repeat)[0])
+        self.assertEqual(second, contents(repeat)[0])
+        self.assertNotEqual(first, second)
+        self.assertEqual(len(loader), 33)
+
+        random_loader = torch.utils.data.DataLoader(
+            loader.dataset, batch_size=8, collate_fn=loader.collate_fn, shuffle=True,
+            generator=torch.Generator().manual_seed(0),
+        )
+        self.assertLess(grouped_positions, contents(random_loader)[1])
+        evaluation = qqp.pair_loader(rows, tokenizer, 128, 8)
+        self.assertEqual(contents(evaluation)[0], expected)
+
+        # A dataset smaller than a batch must still keep every example.
+        for count in (1, 3):
+            with self.subTest(count=count):
+                tiny = qqp.pair_loader(rows[:count], tokenizer, 128, 8, seed=0)
+                self.assertCountEqual(contents(tiny)[0], expected[:count])
+                self.assertEqual(len(tiny), 1)
+
     def test_project_qqp_selects_and_exports_a_classifier(self):
         tokenizer = load_tokenizer()
         rows = [
@@ -276,6 +323,8 @@ class TrainingTests(unittest.TestCase):
             summary = json.loads((output / "summary.json").read_text(encoding="utf-8"))
             self.assertEqual(summary["selected_epoch"], 1)
             self.assertEqual(sum(map(sum, summary["test"]["confusion_matrix"])), 4)
+            config = json.loads((output / "config.json").read_text(encoding="utf-8"))
+            self.assertTrue(config["training"]["group_by_length"])
             predictions = json.loads((output / "predictions.json").read_text(encoding="utf-8"))
             self.assertEqual([row["id"] for row in predictions["qqp"]["predictions"]],
                              [row["id"] for row in rows[:4]])
@@ -284,6 +333,42 @@ class TrainingTests(unittest.TestCase):
             self.assertEqual(batch["input_ids"].shape, (2, 16))
             self.assertTrue((batch["input_ids"][:, -1] == tuned_tokenizer.eos_token_id).all())
             self.assertTrue(batch["input_ids"].eq(tuned_tokenizer.sep_token_id).sum(dim=1).eq(1).all())
+
+    def test_notebook_qqp_reuses_only_complete_length_grouped_runs(self):
+        notebook = json.loads((REPO_ROOT / "train_colab.ipynb").read_text(encoding="utf-8"))
+        source = next(cell["source"] for cell in notebook["cells"] if cell.get("id") == "qqp-runs")
+        for case in ("new", "current", "legacy", "disabled", "incomplete"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                output = root / "example"
+
+                def write_results(*args):
+                    output.mkdir(exist_ok=True)
+                    (output / "summary.json").write_text(json.dumps({
+                        "test": {"balanced_accuracy": 0.6, "f1": 0.5},
+                    }), encoding="utf-8")
+
+                if case != "new":
+                    write_results()
+                    training = {} if case == "legacy" else {"group_by_length": case != "disabled"}
+                    (output / "config.json").write_text(json.dumps({"training": training}), encoding="utf-8")
+                    (output / "predictions.json").write_text("{}", encoding="utf-8")
+                namespace = {
+                    "json": json, "qqp_dir": root,
+                    "completed_runs": lambda: [("example", Path("pretrained"))],
+                    "complete_run": lambda path: case != "incomplete",
+                }
+                with patch("builtins.print"):
+                    # The notebook dispatches a subprocess; replace it to avoid real training.
+                    dispatch = Mock(side_effect=write_results)
+                    namespace["run_python"] = dispatch
+                    if case in ("legacy", "disabled", "incomplete"):
+                        with self.assertRaisesRegex(ValueError, "fresh directory"):
+                            exec(source, namespace)
+                        dispatch.assert_not_called()
+                    else:
+                        exec(source, namespace)
+                        self.assertEqual(dispatch.call_count, int(case == "new"))
 
     def test_dfm_keeps_context_and_exports_compatible_training_blocks(self):
         model = dfm.DiscreteFlowModel(32, 128, width=8, layers=1, heads=2).eval()

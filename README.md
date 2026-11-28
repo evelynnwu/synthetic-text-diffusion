@@ -97,6 +97,16 @@ standard project exports. It adds `[SEP]`, resizes the embeddings, and
 keeps `[SEP]` and final `[EOS]` within the checkpoint's context limit. The
 classifier trains all weights and pools at `[EOS]`.
 
+Training batches group examples of similar tokenized lengths to reduce padding,
+with a fresh seeded shuffle each epoch. Every pair is used once per epoch,
+including the final partial batch. Development and test examples retain their
+original order. Run configs record `training.group_by_length` as `true`.
+This is automatic for both CLI and notebook runs. Use the same batching policy
+across all project conditions. The notebook checks this setting before reusing
+completed QQP results; choose a fresh `qqp_dir` for older or incomplete outputs.
+Pretraining already uses full 128-token blocks, and official replication keeps
+its upstream fine-tuning recipe.
+
 The launcher splits official QQP training pairs into roughly 90/10 train
 and development partitions, keeping linked questions together. It selects
 by development balanced accuracy with patience two and scores the selected

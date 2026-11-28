@@ -10,6 +10,7 @@ import torch
 from torch.nn.utils.rnn import pad_sequence
 from torch.utils.data import DataLoader
 from transformers import GPT2ForSequenceClassification, set_seed
+from transformers.trainer_pt_utils import LengthGroupedSampler
 
 from replicate_babylm import EVAL_DATASET, EVAL_REVISION, download_qqp
 
@@ -98,8 +99,15 @@ def pair_loader(rows, tokenizer, limit, batch_size, *, seed=None):
         ids = pad_sequence(sequences, batch_first=True, padding_value=pad)
         return {"input_ids": ids, "attention_mask": ids.ne(pad), "labels": torch.tensor(labels)}
 
+    # Group shuffled training examples by their final input lengths to reduce padding.
+    # Evaluation stays in input order so exported predictions match the original rows.
+    sampler = None if seed is None else LengthGroupedSampler(
+        batch_size=batch_size,
+        lengths=[len(ids) for ids, _ in pairs],
+        generator=torch.Generator().manual_seed(seed),
+    )
     return DataLoader(
-        pairs, batch_size=batch_size, collate_fn=collate, shuffle=seed is not None,
+        pairs, batch_size=batch_size, collate_fn=collate, sampler=sampler,
         generator=None if seed is None else torch.Generator().manual_seed(seed),
     )
 
@@ -221,6 +229,7 @@ def fine_tune(args):
             "training": {
                 "seed": args.seed,
                 "batch_size": args.batch_size,
+                "group_by_length": True,
                 "learning_rate": args.learning_rate,
                 "max_epochs": args.max_epochs,
                 "early_stopping_patience": EARLY_STOPPING_PATIENCE,

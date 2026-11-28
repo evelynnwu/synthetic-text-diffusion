@@ -41,6 +41,10 @@ Fetch the Git LFS weights on each runner before loading checkpoints.
     accuracy, F1, class recall, and confusion matrices. Summarize paired
     gains over real-only and compare DFM with random replacement.
     Include real-text losses, update counts, and DFM calibration metrics.
+    Use the default length-grouped QQP training batches for every condition;
+    verify training.group_by_length is true in each run config. Use fresh
+    QQP output directories for older runs. Measure GPU epoch time and
+    development accuracy in a pilot before the full sweep.
 
 Poster and submission
 
