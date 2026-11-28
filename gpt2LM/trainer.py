@@ -1,9 +1,27 @@
 import json
 import math
+import time
 from pathlib import Path
 
 import torch
 from torch.optim import AdamW
+from torch.optim.lr_scheduler import LambdaLR
+
+
+def learning_rate_factor(warmup_updates, total_updates, schedule, min_ratio):
+  """Scale the peak learning rate: linear warmup, then constant or cosine decay to min_ratio."""
+  if schedule not in ("constant", "cosine"):
+    raise ValueError("lr_schedule must be 'constant' or 'cosine'.")
+
+  def factor(update):
+    if update < warmup_updates:
+      return (update + 1) / warmup_updates
+    if schedule == "constant":
+      return 1.0
+    progress = min(1.0, (update - warmup_updates) / max(1, total_updates - warmup_updates))
+    return min_ratio + (1 - min_ratio) * 0.5 * (1 + math.cos(math.pi * progress))
+
+  return factor
 
 
 class Trainer:
@@ -22,6 +40,16 @@ class Trainer:
     )
     self.gradient_accumulation_steps = training["gradient_accumulation_steps"]
     self.max_epochs = training["max_epochs"]
+    # Optional schedule and clipping; omitting them keeps the original constant-rate recipe.
+    self.max_grad_norm = training.get("max_grad_norm")
+    self.bf16 = training.get("bf16", False)
+    total_updates = self.max_epochs * math.ceil(len(train_loader) / self.gradient_accumulation_steps)
+    self.scheduler = LambdaLR(self.optimizer, learning_rate_factor(
+        training.get("warmup_updates", 0),
+        total_updates,
+        training.get("lr_schedule", "constant"),
+        training.get("min_learning_rate", training["learning_rate"]) / training["learning_rate"],
+    ))
     self.early_stopping_patience = training["early_stopping_patience"]
     self.replacement_rate = config.get("data", {}).get("random_replacement_rate", 0)
     if self.replacement_rate:
@@ -68,7 +96,8 @@ class Trainer:
           len(self.replacement_ids), batch.shape, device=self.device, generator=self.replacement_rng,
       )
       inputs = torch.where(draws < self.replacement_rate, self.replacement_ids[choices], batch)
-    loss = self.model(input_ids=inputs, labels=batch).loss
+    with torch.autocast(device_type=self.device.type, dtype=torch.bfloat16, enabled=self.bf16):
+      loss = self.model(input_ids=inputs, labels=batch).loss
     # Each length-L sequence provides L-1 next-token targets.
     num_tokens = batch.shape[0] * (batch.shape[1] - 1)
     return loss, num_tokens
@@ -110,7 +139,10 @@ class Trainer:
           if parameter.grad is not None:
             parameter.grad.div_(accumulated_tokens)
 
+        if self.max_grad_norm:
+          torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.max_grad_norm)
         self.optimizer.step()
+        self.scheduler.step()
         self.optimizer.zero_grad(set_to_none=True)
 
         self.global_step += 1
@@ -141,8 +173,10 @@ class Trainer:
 
   def fit(self, best_checkpoint):
     for epoch in range(1, self.max_epochs + 1):
+      started = time.perf_counter()
       train_loss = self.train_one_epoch()
       val_loss = self.evaluate()
+      seconds = time.perf_counter() - started
 
       if val_loss < self.best_val_loss:
         self.best_val_loss = val_loss
@@ -156,10 +190,11 @@ class Trainer:
         "optimizer_updates": self.global_step,
         "train_loss": train_loss,
         "real_dev_loss": val_loss,
+        "epoch_seconds": round(seconds, 1),
       }
       with (self.output_dir / "metrics.jsonl").open("a", encoding="utf-8") as file:
         file.write(json.dumps(metrics) + "\n")
-      print(f"Epoch {epoch}: train loss {train_loss:.4f}, dev loss {val_loss:.4f}", flush=True)
+      print(f"Epoch {epoch}: train loss {train_loss:.4f}, dev loss {val_loss:.4f} ({seconds:.0f}s)", flush=True)
 
       if self.epochs_without_improvement >= self.early_stopping_patience:
         print("Stopping: validation loss has stopped improving.")

@@ -13,7 +13,7 @@ from transformers import AutoTokenizer, GPT2Config, GPT2LMHeadModel
 
 from dfm import SELECTED_SAMPLING, baseline as dfm
 import replicate_babylm as replication
-from gpt2LM import qqp
+from gpt2LM import lr_sweep, qqp
 from gpt2LM import train as project_train
 from gpt2LM.data import (
     DATASET,
@@ -26,7 +26,7 @@ from gpt2LM.data import (
 )
 from gpt2LM.mixed_data import MixedSampler, dfm_pool_sampling, prepare_mixed_data
 from gpt2LM.model import has_model_export
-from gpt2LM.trainer import Trainer
+from gpt2LM.trainer import Trainer, learning_rate_factor
 
 
 class TrainingTests(unittest.TestCase):
@@ -186,6 +186,58 @@ class TrainingTests(unittest.TestCase):
         self.assertGreater(changed.numel(), 0)
         self.assertTrue(set(changed.tolist()).isdisjoint(tokenizer.all_special_ids))
         self.assertTrue(torch.equal(evaluation_call["input_ids"], batch))
+
+    def test_learning_rate_schedule_defaults_to_constant_and_decays_when_requested(self):
+        constant = learning_rate_factor(0, 100, "constant", 1.0)
+        self.assertEqual({constant(update) for update in range(100)}, {1.0})
+        cosine = learning_rate_factor(10, 110, "cosine", 0.1)
+        self.assertAlmostEqual(cosine(0), 0.1)
+        self.assertAlmostEqual(cosine(9), 1.0)
+        self.assertAlmostEqual(cosine(10), 1.0)
+        self.assertAlmostEqual(cosine(60), 0.55)
+        self.assertAlmostEqual(cosine(110), 0.1)
+        self.assertAlmostEqual(cosine(500), 0.1)
+        with self.assertRaises(ValueError):
+            learning_rate_factor(0, 10, "linear", 1.0)
+
+        model = GPT2LMHeadModel(GPT2Config(vocab_size=32, n_embd=8, n_layer=1, n_head=1, n_positions=16))
+        batches = [torch.randint(3, 32, (2, 16)) for _ in range(4)]
+        training = {"seed": 11, "learning_rate": 0.001, "weight_decay": 0.0, "gradient_accumulation_steps": 1,
+                    "max_epochs": 1, "early_stopping_patience": 3}
+        for extra, expected in (
+            ({}, [0.001] * 4),
+            ({"warmup_updates": 2, "lr_schedule": "cosine", "min_learning_rate": 0.0001, "max_grad_norm": 1.0},
+             [0.0005, 0.001, 0.001, 0.00055]),
+        ):
+            with self.subTest(extra=extra), tempfile.TemporaryDirectory() as directory, \
+                    patch("torch.cuda.is_available", return_value=False):
+                trainer = Trainer(model, batches, [], {"training": {**training, **extra}}, directory)
+                rates, scheduler_step = [], trainer.scheduler.step
+
+                def record_rate():
+                    rates.append(trainer.optimizer.param_groups[0]["lr"])
+                    scheduler_step()
+
+                trainer.scheduler.step = record_rate
+                trainer.train_one_epoch()
+                self.assertEqual(len(rates), len(expected))
+                for rate, want in zip(rates, expected):
+                    self.assertAlmostEqual(rate, want)
+
+    def test_bf16_training_and_sweep_early_stopping(self):
+        model = GPT2LMHeadModel(GPT2Config(vocab_size=32, n_embd=8, n_layer=1, n_head=1, n_positions=16))
+        training = {"seed": 11, "learning_rate": 0.001, "weight_decay": 0.0, "gradient_accumulation_steps": 1,
+                    "max_epochs": 1, "early_stopping_patience": 3, "bf16": True}
+        with tempfile.TemporaryDirectory() as directory, patch("torch.cuda.is_available", return_value=False):
+            trainer = Trainer(model, [torch.randint(3, 32, (2, 16))], [], {"training": training}, directory)
+            self.assertTrue(math.isfinite(trainer.train_one_epoch()))
+
+        reference = {1: 4.0, 3: 3.4}
+        self.assertIsNone(lr_sweep.stop_limit({"epoch": 1, "real_dev_loss": 9.0}, reference, 0.15, 3))
+        self.assertIsNone(lr_sweep.stop_limit({"epoch": 3, "real_dev_loss": 3.5}, reference, 0.15, 3))
+        self.assertAlmostEqual(lr_sweep.stop_limit({"epoch": 3, "real_dev_loss": 3.6}, reference, 0.15, 3), 3.55)
+        self.assertIsNone(lr_sweep.stop_limit({"epoch": 3, "real_dev_loss": 3.6}, reference, 0, 3))
+        self.assertIsNone(lr_sweep.stop_limit({"epoch": 25, "real_dev_loss": 9.0}, reference, 0.15, 3))
 
     def test_project_run_delivers_only_export_and_run_records(self):
         config = {

@@ -59,6 +59,12 @@ def main():
         type=int,
         help="Override the config's max_epochs; adds _ep{N} to the run name.",
     )
+    parser.add_argument("--learning-rate", type=float, help="Peak learning rate (default: the config's).")
+    parser.add_argument("--warmup-updates", type=int, help="Linear warmup length in optimizer updates.")
+    parser.add_argument("--lr-schedule", choices=("constant", "cosine"), help="Rate after warmup (default: constant).")
+    parser.add_argument("--min-learning-rate", type=float, help="Final rate of the cosine schedule.")
+    parser.add_argument("--max-grad-norm", type=float, help="Clip the gradient norm before each update.")
+    parser.add_argument("--bf16", action="store_true", help="Train and evaluate with bfloat16 autocast.")
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()
 
@@ -75,6 +81,22 @@ def main():
         if args.max_epochs < 1:
             parser.error("--max-epochs must be at least 1.")
         training["max_epochs"] = args.max_epochs
+    optimization = {
+        "learning_rate": args.learning_rate,
+        "warmup_updates": args.warmup_updates,
+        "lr_schedule": args.lr_schedule,
+        "min_learning_rate": args.min_learning_rate,
+        "max_grad_norm": args.max_grad_norm,
+    }
+    if any(value is not None and value < 0 for key, value in optimization.items() if key != "lr_schedule"):
+        parser.error("Learning-rate, warmup, and clipping settings must be nonnegative.")
+    if args.learning_rate is not None and args.learning_rate == 0:
+        parser.error("--learning-rate must be positive.")
+    training.update({key: value for key, value in optimization.items() if value is not None})
+    if args.bf16:
+        if torch.cuda.is_available() and not torch.cuda.is_bf16_supported():
+            parser.error("This GPU does not support bfloat16.")
+        training["bf16"] = True
     if args.synthetic is not None:
         if not args.synthetic.is_file():
             parser.error(f"Synthetic data file does not exist: {args.synthetic}")
