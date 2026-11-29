@@ -57,7 +57,8 @@ Pool generation uses the retained seed-42 cosine DFM checkpoint from epoch 19
 at peak learning rate `4.5e-4`. It masks **32% of BPE tokens** as a whole-word
 budget and infills one randomly ordered word at a time at **temperature 1.0**.
 Each replacement keeps the original BPE span length and each piece's
-leading-space class.
+leading-space class. Generation draws each piece directly from its legal
+conditional, so it advances with every draw.
 
 ```sh
 git lfs pull --include="dfm/results/best_model/model.safetensors"
@@ -65,9 +66,7 @@ python -m dfm sweep --output-dir dfm/data/cosine32_dev --require-cuda
 ```
 
 The development sweep compares the changed-token rate and masked perplexity
-ratio, using paired 30% probe masks on original and infilled blocks. The
-standard setting changed 27.89% of tokens at 1.183× perplexity on 64
-development blocks and two sampling seeds.
+ratio, using paired 30% probe masks on original and infilled blocks.
 Generate one train-only pool for each LM seed and reuse it across widths and
 mixture shares.
 
@@ -79,8 +78,7 @@ done
 
 Each pool contains `dfm_train.npy`, `config.json` with its checkpoint hash,
 sampling settings, and seed, and `summary.json` with its training change rate.
-Mixed runs require the current recipe and their matching seed. Regenerate pools
-in the `pool_cosine32_seed*` directories before starting new mixed runs.
+Mixed runs validate the pool recipe and their matching seed.
 
 The [DFM guide](dfm/README.md) documents generation, training, and historical
 calibration replay. The [learning-rate study](dfm/research/learning_rates/)

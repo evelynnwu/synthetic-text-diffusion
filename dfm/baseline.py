@@ -10,18 +10,17 @@ import os
 from contextlib import contextmanager
 from pathlib import Path
 
-import numpy as np
 import torch
 from filelock import FileLock
-from safetensors.torch import load, save_file
+from safetensors.torch import load_file, save_file
 from torch import nn
 from torch.nn import functional as F
 from torch.optim.lr_scheduler import LambdaLR
-from torch.utils.data import DataLoader
 from transformers import set_seed
 
 import dfm
-from dfm.sampling import exact_mask, generate_batches
+from dfm.pool_export import export_pool
+from dfm.sampling import exact_mask
 from gpt2LM.artifacts import staged_output, unused_directory, write_json, write_jsonl
 from gpt2LM.data import DATASET_REVISION, DEFAULT_TOKENIZER_SHA256, REPO_ROOT, prepare_data
 from gpt2LM.optim import GradientClipper, learning_rate_factor
@@ -52,13 +51,21 @@ class DiscreteFlowModel(nn.Module):
         nn.init.normal_(self.time_embedding.weight, std=0.02)
         nn.init.zeros_(self.time_embedding.bias)
 
-    def forward(self, tokens, time, score_mask):
+    def _encode(self, tokens, time):
         positions = self.position_embedding.weight[:tokens.shape[1]]
         time_features = self.time_embedding(time.to(self.time_embedding.weight.dtype))
         hidden = self.token_embedding(tokens) + positions + time_features.unsqueeze(1)
+        return self.norm(self.blocks(hidden))
+
+    def forward(self, tokens, time, score_mask):
         # Bidirectional attention with vocabulary scores computed only where needed.
-        hidden = self.norm(self.blocks(hidden))
-        return F.linear(hidden[score_mask], self.token_embedding.weight)
+        return F.linear(self._encode(tokens, time)[score_mask], self.token_embedding.weight)
+
+    def score_positions(self, tokens, time, positions):
+        """Score one known position per row without a dynamic mask lookup."""
+        hidden = self._encode(tokens, time)
+        rows = torch.arange(len(tokens), device=tokens.device)
+        return F.linear(hidden[rows, positions], self.token_embedding.weight)
 
 
 def reconstruction(model, tokens, mask, time, mask_id):
@@ -300,14 +307,18 @@ def learning_rate_sweep(config, device, output, rates):
     print(f"Best DFM learning rate {best['learning_rate']:g}: dev loss {best['masked_dev_loss']:.4f}", flush=True)
 
 
-def load_standard_model(device):
+def load_standard_model(device, *, dtype=None):
     model_dir = REPO_ROOT / dfm.STANDARD_DFM_MODEL
     export = model_dir / "best_model"
     weights_path = export / "model.safetensors"
     if not weights_path.is_file():
         raise FileNotFoundError(f"Fetch the standard DFM weights with git lfs pull: {weights_path}")
-    weights = weights_path.read_bytes()
-    if hashlib.sha256(weights).hexdigest() != dfm.STANDARD_DFM_SHA256:
+    digest = hashlib.sha256()
+    with weights_path.open("rb") as weights:
+        checked = os.fstat(weights.fileno())
+        while chunk := weights.read(1024 * 1024):
+            digest.update(chunk)
+    if digest.hexdigest() != dfm.STANDARD_DFM_SHA256:
         raise ValueError(f"Standard DFM weights do not match the retained cosine checkpoint: {weights_path}")
     config = json.loads((model_dir / "config.json").read_text(encoding="utf-8"))
     if (config["data"]["dataset_revision"], config["data"]["tokenizer_sha256"]) != (
@@ -315,39 +326,13 @@ def load_standard_model(device):
     ):
         raise ValueError("DFM export uses a different corpus revision or tokenizer.")
     architecture = json.loads((export / "config.json").read_text(encoding="utf-8"))
-    model = DiscreteFlowModel(**architecture)
-    model.load_state_dict(load(weights))
-    return model.to(device).eval(), config
-
-
-def export_pool(model, training, tokenizer, device, seed, output):
-    model.eval()
-    train_loader = DataLoader(training.dataset, batch_size=training.batch_size)
-    shape = (len(training.dataset), model.position_embedding.num_embeddings)
-    with staged_output(output) as stage:
-        pool = np.lib.format.open_memmap(stage / "dfm_train.npy", mode="w+", dtype=np.int32, shape=shape)
-        offset, changed = 0, 0
-        try:
-            for real, generated in generate_batches(model, train_loader, tokenizer, device, seed,
-                                                    batch_size=train_loader.batch_size):
-                end = offset + len(real)
-                pool[offset:end] = generated.cpu().numpy()
-                changed += real.ne(generated).sum().item()
-                offset = end
-            pool.flush()
-        finally:
-            del pool
-        write_json(stage / "config.json", {
-            "base_model": dfm.STANDARD_DFM_MODEL,
-            "split": "train",
-            "batch_size": train_loader.batch_size,
-            "sampling_precision": str(model.token_embedding.weight.dtype).removeprefix("torch."),
-            **dfm.standard_pool_sampling(seed),
-        })
-        write_json(stage / "summary.json", {
-            "blocks": shape[0],
-            "train_changed_token_rate": changed / math.prod(shape),
-        })
+    with torch.device("meta"):
+        model = DiscreteFlowModel(**architecture)
+    model.load_state_dict(load_file(str(weights_path)), assign=True)
+    current = weights_path.stat()
+    if not os.path.samestat(checked, current) or (checked.st_size, checked.st_mtime_ns) != (current.st_size, current.st_mtime_ns):
+        raise ValueError(f"Standard DFM weights changed while loading: {weights_path}")
+    return model.to(device=device, dtype=dtype).eval(), config
 
 
 def main(argv=None):
@@ -371,8 +356,13 @@ def main(argv=None):
     sweep_parser.add_argument("--blocks", type=int, default=64)
     sweep_parser.add_argument("--offset", type=int, default=40)
     sweep_parser.add_argument("--replicates", type=int, choices=(1, 2, 3), default=2)
-    pool_parser = commands.add_parser("generate", help="Infill training blocks with the standard cosine DFM.")
+    pool_parser = commands.add_parser("generate", help="Infill training blocks with the standard cosine DFM.",
+                                      allow_abbrev=False)
     pool_parser.add_argument("--seed", type=int, required=True, help="Use the same seed as the LM training run.")
+    pool_parser.add_argument("--wall-seconds", type=float, help="Stop the worker after this many seconds.")
+    pool_parser.add_argument("--checkpoint-every", type=int, default=50, help="Batches between pool checkpoints.")
+    pool_parser.add_argument("--log-every", type=int, default=20, help="Batches between progress lines.")
+    pool_parser.add_argument("--max-batches", type=int, help="Checkpoint and pause after this many batches.")
     for command in (train_parser, lr_parser, sweep_parser, pool_parser):
         command.add_argument("--output-dir", type=Path, required=True)
         command.add_argument("--batch-size", type=int, default=64 if command is sweep_parser else 32)
@@ -380,8 +370,13 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.batch_size < 1:
         parser.error("--batch-size must be positive.")
-    if args.command == "generate" and not 0 <= args.seed < 2**32:
-        parser.error("Generation seed must be in the range 0 to 2**32 - 1.")
+    if args.command == "generate":
+        if not 0 <= args.seed < 2**32:
+            parser.error("Generation seed must be in the range 0 to 2**32 - 1.")
+        if args.wall_seconds is not None:
+            parser.error("Use python -m dfm generate to supervise a wall-clock deadline.")
+        if min(args.checkpoint_every, args.log_every) < 1 or (args.max_batches is not None and args.max_batches < 1):
+            parser.error("Pool checkpoints, progress intervals, and batch limits must be positive.")
     if args.command == "sweep" and (
         args.blocks < 1 or args.offset < 0 or any(not 0 < rate <= 1 for rate in args.mask_rates)
     ):
@@ -445,12 +440,12 @@ def main(argv=None):
         run_sweep(args, device, output)
         return
 
-    model, config = load_standard_model(device)
-    if device.type == "cuda":
-        model.half()
+    model, config = load_standard_model(device, dtype=torch.float16 if device.type == "cuda" else torch.float32)
     loader_config = {**config, "training": {**config["training"], "batch_size": args.batch_size}}
     tokenizer, loaders = prepare_data(loader_config, split_names=("train",))
-    export_pool(model, loaders["train"], tokenizer, device, args.seed, output)
+    export_pool(model, loaders["train"], tokenizer, device, args.seed, output,
+                checkpoint_every=args.checkpoint_every, log_every=args.log_every,
+                max_batches=args.max_batches)
 
 
 if __name__ == "__main__":

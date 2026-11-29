@@ -9,9 +9,10 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 import torch
+from datasets import Dataset
 from transformers import AutoTokenizer, GPT2Config, GPT2LMHeadModel
 
-from dfm import baseline as dfm, standard_pool_sampling
+from dfm import LEGACY_POOL_SAMPLER, baseline as dfm, standard_pool_sampling
 import replicate_babylm as replication
 from gpt2LM import lr_sweep, qqp
 from gpt2LM import train as project_train
@@ -21,6 +22,7 @@ from gpt2LM.data import (
     DEFAULT_TOKENIZER_PATH,
     DEFAULT_TOKENIZER_SHA256,
     REPO_ROOT,
+    load_babylm_blocks,
     load_babylm_splits,
     load_tokenizer,
 )
@@ -72,17 +74,48 @@ class TrainingTests(unittest.TestCase):
             digest.update(line.encode("utf-8"))
         with (
             patch("gpt2LM.data.DATASET_TEXT_SHA256", digest.hexdigest()),
-            patch("gpt2LM.data.load_dataset", return_value={"train": {"text": lines}}) as download,
+            patch("gpt2LM.data.load_dataset", return_value={"train": Dataset.from_dict({"text": lines})}) as download,
         ):
             splits = load_babylm_splits(chunk_lines=1)
-            download.assert_called_once_with(DATASET, revision=DATASET_REVISION)
-            download.return_value = {"train": {"text": list(reversed(lines))}}
+            download.assert_called_once_with(DATASET, revision=DATASET_REVISION, keep_in_memory=False)
+            download.return_value = {"train": Dataset.from_dict({"text": list(reversed(lines))})}
             with self.assertRaisesRegex(ValueError, "row order differs from pinned revision"):
                 load_babylm_splits()
         self.assertEqual(
             sorted(line for lines in splits.values() for line in lines),
             lines,
         )
+
+    def test_disk_backed_text_splits_and_packing_keep_token_order(self):
+        raw_lines = [line for index in range(2200) for line in (" ", f"line {index}")]
+        tokenizer = load_tokenizer()
+
+        class ChunkedColumn:
+            def __len__(self):
+                return len(raw_lines)
+
+            def __getitem__(self, key):
+                self.assert_slice(key)
+                return {"text": raw_lines[key]}
+
+            @staticmethod
+            def assert_slice(key):
+                if key.start is None or key.stop is None or key.stop - key.start > 1024:
+                    raise ValueError("The whole text column was read at once.")
+
+        with patch("gpt2LM.data.load_dataset", return_value={"train": ChunkedColumn()}):
+            train = load_babylm_splits(chunk_lines=400, dataset_name="fixture")["train"]
+        kept = sorted(np.random.default_rng(0).permutation(6)[2:])
+        expected_lines = [f"line {i}" for chunk in kept for i in range(chunk * 400, min((chunk + 1) * 400, 2200))]
+        self.assertEqual(list(train), expected_lines)
+        ids = tokenizer(expected_lines, add_special_tokens=False)["input_ids"]
+        expected_tokens = [token for row in ids for token in (*row, tokenizer.eos_token_id)]
+        with tempfile.TemporaryDirectory() as directory:
+            blocks = load_babylm_blocks(tokenizer, train, 128, directory, "train")
+            self.assertIsInstance(blocks, np.memmap)
+            np.testing.assert_array_equal(blocks.reshape(-1), expected_tokens[:blocks.size])
+            self.assertEqual(blocks.size, len(expected_tokens) // 128 * 128)
+            del blocks
 
     def test_bundled_tokenizer_rejects_changed_content(self):
         for name in DEFAULT_TOKENIZER_SHA256:
@@ -493,13 +526,22 @@ class TrainingTests(unittest.TestCase):
                 patch("dfm.STANDARD_DFM_SHA256", digest),
             ):
                 dfm.main(["generate", "--output-dir", str(output), "--seed", "11"])
+                resumed = root / "resumed"
+                args = ["generate", "--output-dir", str(resumed), "--seed", "11"]
+                dfm.main([*args, "--max-batches", "1"])
+                self.assertTrue((root / "resumed.partial" / "checkpoint.pt").is_file())
+                with self.assertRaisesRegex(ValueError, "different generation settings"):
+                    dfm.main([*args, "--seed", "22"])
+                dfm.main(args)
+                self.assertFalse((root / "resumed.partial").exists())
             self.assertEqual({path.name for path in output.iterdir()}, {"config.json", "dfm_train.npy", "summary.json"})
             pool_config_path = output / "config.json"
             pool_config = json.loads(pool_config_path.read_text(encoding="utf-8"))
-            expected = {"mask_rate": 0.32, "temperature": 1.0, "sampler": "sequential_word_joint",
+            expected = {"mask_rate": 0.32, "temperature": 1.0, "sampler": "sequential_boundary_conditioned",
                         "checkpoint_sha256": digest, "seed": 11}
             self.assertEqual({key: pool_config[key] for key in expected}, expected)
             blocks = np.load(output / "dfm_train.npy", allow_pickle=False)
+            np.testing.assert_array_equal(blocks, np.load(resumed / "dfm_train.npy", allow_pickle=False))
             self.assertEqual(blocks.shape, (4, 128))
             self.assertEqual(blocks.dtype, np.int32)
             special = tokens.eq(tokenizer.eos_token_id)
@@ -528,6 +570,10 @@ class TrainingTests(unittest.TestCase):
                 self.assertEqual(expected, standard_pool_sampling(11))
                 self.assertEqual(mixed_config["data"]["synthetic_sampling"], expected)
                 del mixed_loaders
+                legacy = {**pool_config, "sampler": LEGACY_POOL_SAMPLER}
+                pool_config_path.write_text(json.dumps(legacy), encoding="utf-8")
+                prepare_mixed_data(mixed_config)
+                self.assertEqual(mixed_config["data"]["synthetic_sampling"]["sampler"], LEGACY_POOL_SAMPLER)
 
     def test_dfm_lr_sweep_pairs_variable_validation_across_trials(self):
         tokens = torch.arange(4 * 16).reshape(4, 16) % 29 + 3

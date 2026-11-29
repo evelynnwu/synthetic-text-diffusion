@@ -1,165 +1,164 @@
-"""Sample the boundary-conditioned joint of a whole word with cached rejection."""
+"""Draw boundary-legal pieces in a fixed number of scoring passes."""
 
 import numpy as np
 import torch
 
 
-class PrefixDistribution:
-    def __init__(self, token_ids, probabilities):
-        self.token_ids = token_ids
-        self.probabilities = probabilities.astype(np.float64)
-        self.weights = self.probabilities.copy()
-        self.cumulative = None
+class CUDAScoreBatches:
+    """Lower the scoring batch permanently on a recoverable CUDA allocation failure."""
 
-    def sample(self, rng, *, unconditional=False):
-        if self.cumulative is None:
-            self.cumulative = self.weights.cumsum()
-        mass = self.cumulative[-1]
-        draw = rng.random()
-        if unconditional:
-            if draw >= mass:
-                return None
-        else:
-            if mass <= 0:
-                raise ValueError("A masked word has no probability mass satisfying its boundary classes.")
-            draw *= mass
-        return int(self.token_ids[self.cumulative.searchsorted(draw, side="right")])
+    def __init__(self, score, batch_size, device, stats=None):
+        self.score = score
+        self.device = device
+        self.stats = stats
+        self.capacity = batch_size if stats is None else stats.get("cuda_scoring_rows", batch_size)
+        if not isinstance(self.capacity, int) or not 1 <= self.capacity <= batch_size:
+            raise ValueError("CUDA scoring capacity must be between one and the requested batch size.")
 
-    def restrict(self, token, mass):
-        index = self.token_ids.searchsorted(token)
-        self.weights[index] = self.probabilities[index] * mass
-        self.cumulative = None
-        return self.weights.sum()
-
-
-def conditioned_completions(roots, lengths, evaluate, rng, batch_size):
-    """Reject invalid suffixes, caching and removing their mass from future proposals."""
-    cache = {(lane,): root for lane, root in enumerate(roots)}
-    completed = {}
-    while len(completed) < len(roots):
-        remaining = [lane for lane in range(len(roots)) if lane not in completed]
-        copies = min(16, max(1, batch_size // len(remaining)))
-        queue = []
-        for lane in remaining:
-            for copy in range(copies if lengths[lane] > 1 else 1):
-                key = (lane,)
-                while key in cache:
-                    key += (cache[key].sample(rng),)
-                queue.append((copy, key))
-
-        # Each proposal starts from the same cached frontier. At every newly encountered
-        # prefix it either draws a valid next token or rejects, using the original mass.
-        # Thus each valid completion has its original joint weight divided by the same
-        # frontier mass. Removing newly discovered invalid mass keeps that invariant.
-        learned = {}
-        successes = {}
-        while queue:
-            unfinished = []
-            for copy, key in queue:
-                lane = key[0]
-                if lane in successes and copy >= successes[lane][0]:
-                    continue
-                if len(key) == lengths[lane] + 1:
-                    successes[lane] = (copy, key[1:])
-                else:
-                    unfinished.append((copy, key))
-            prefixes = list(dict.fromkeys(key for _, key in unfinished if key not in learned))
-            if prefixes:
-                learned.update(zip(prefixes, evaluate(prefixes), strict=True))
-            queue = []
-            for copy, key in unfinished:
-                if key[0] not in successes or copy < successes[key[0]][0]:
-                    token = learned[key].sample(rng, unconditional=True)
-                    if token is not None:
-                        queue.append((copy, (*key, token)))
-
-        completed.update({lane: tokens for lane, (_, tokens) in successes.items()})
-        for key in sorted(learned, key=len):
-            if key[0] in completed:
+    def __call__(self, *inputs):
+        rows = len(inputs[0])
+        outputs = []
+        first = 0
+        while first < rows:
+            stop = min(first + self.capacity, rows)
+            chunk = inputs if first == 0 and stop == rows else tuple(value[first:stop] for value in inputs)
+            try:
+                outputs.append(self.score(*chunk))
+            except torch.OutOfMemoryError:
+                if stop - first == 1:
+                    raise
+                self.capacity = (stop - first) // 2
+                if self.stats is not None:
+                    self.stats["cuda_scoring_rows"] = self.capacity
+            else:
+                first = stop
                 continue
-            distribution = learned[key]
-            cache[key] = distribution
-            mass = distribution.weights.sum()
-            prefix = key
-            while len(prefix) > 1:
-                mass = cache[prefix[:-1]].restrict(prefix[-1], mass)
-                prefix = prefix[:-1]
-            if mass <= 0:
-                raise ValueError("A masked word has no probability mass satisfying its boundary classes.")
-    return [completed[lane] for lane in range(len(roots))]
+            # A failed forward may leave the asynchronous input upload in flight.
+            torch.cuda.synchronize(self.device)
+            torch.cuda.empty_cache()
+        return outputs[0] if len(outputs) == 1 else np.concatenate(outputs)
+
+
+def span_samples(model, device, *, temperature, mask_id, pad_id, batch_size, token_classes, stats=None):
+    if not np.isfinite(temperature) or temperature <= 0:
+        raise ValueError("Sampling temperature must be finite and positive.")
+    score_positions = getattr(model, "score_positions", None)
+    classes = token_classes.cpu().numpy().copy()
+    classes[[mask_id, pad_id]] = -1
+    allowed = [np.flatnonzero(classes == lexical_class) for lexical_class in (0, 1)]
+    scratch = np.empty(max(map(len, allowed)), dtype=np.float64)
+    staging = None
+
+    def score(context, counts, positions, boundary, uniforms):
+        nonlocal staging
+        if device.type == "cuda":
+            rows, width = context.shape
+            end_context = rows * width
+            end_counts = end_context + rows
+            end = end_counts + rows
+            if staging is None or staging.numel() < end:
+                staging = torch.empty(end, dtype=torch.long, pin_memory=True)
+            host = staging.numpy()
+            host[:end_context] = context.reshape(-1)
+            host[end_context:end_counts] = counts
+            host[end_counts:end] = positions
+            packed = staging[:end].to(device, non_blocking=True)
+            token_dtype = torch.long if context.dtype == np.int64 else torch.from_numpy(context).dtype
+            context = packed[:end_context].view(rows, width).to(token_dtype)
+            counts = packed[end_context:end_counts]
+            positions = packed[end_counts:]
+        else:
+            context = torch.from_numpy(context).to(device)
+            counts = torch.from_numpy(counts).to(device)
+            positions = torch.as_tensor(positions, device=device)
+
+        time = (1 - counts[:, None] / context.shape[1]).float()
+        if score_positions is None:
+            update = torch.zeros_like(context, dtype=torch.bool).scatter_(1, positions[:, None], True)
+            logits = model(context, time, update)
+        else:
+            logits = score_positions(context, time, positions)
+        logits = logits.cpu()
+        if logits.dtype == torch.bfloat16:
+            logits = logits.float()
+        chosen = np.empty(len(context), dtype=np.int64)
+        for row, (weights, lexical_class, uniform) in enumerate(zip(logits.numpy(), boundary, uniforms, strict=True)):
+            legal = allowed[lexical_class]
+            cumulative = scratch[:len(legal)]
+            cumulative[:] = weights[legal]
+            maximum = cumulative.max(initial=-np.inf)
+            if not np.isfinite(maximum):
+                raise ValueError("A masked piece has no finite probability mass in its boundary class.")
+            # Subtract the legal maximum so even a very unlikely boundary class retains mass.
+            cumulative -= maximum
+            if temperature != 1:
+                cumulative /= temperature
+            np.exp(cumulative, out=cumulative)
+            cumulative.cumsum(out=cumulative)
+            mass = cumulative[-1]
+            threshold = min(uniform * mass, np.nextafter(mass, 0))
+            chosen[row] = legal[cumulative.searchsorted(threshold, side="right")]
+        return chosen
+
+    if device.type == "cuda":
+        return CUDAScoreBatches(score, batch_size, device, stats)
+    return score
 
 
 @torch.inference_mode()
 def draw_joint_spans(model, tokens, mask, schedule, *, temperature, mask_id, pad_id, classes, generator,
-                     batch_size):
-    """Draw from the conditioned word joint, committing one word at a time per block."""
-    device = tokens.device
-    allowed = [(classes == lexical_class).nonzero(as_tuple=True)[0] for lexical_class in (0, 1)]
-    allowed_cpu = [ids.cpu().numpy() for ids in allowed]
-    order_seed = int(torch.randint(2**32, (), generator=generator, device=device))
+                     batch_size, device=None, scorer=None, stats=None):
+    """Condition each piece on its boundary class and all previously revealed pieces."""
+    device = tokens.device if device is None else torch.device(device)
+    if scorer is None:
+        scorer = span_samples(model, device, temperature=temperature, mask_id=mask_id, pad_id=pad_id,
+                              batch_size=batch_size, token_classes=classes, stats=stats)
+    class_ids = classes.cpu().numpy()
+    source = tokens.cpu().numpy()
+    masked = mask.cpu().numpy()
+    source_classes = class_ids[source]
+    width = tokens.shape[1]
+    if batch_size < 1 or len(schedule) != len(tokens):
+        raise ValueError("Generation requires a positive batch size and one schedule per block.")
+    if not np.isin(source_classes[masked], (0, 1)).all():
+        raise ValueError("Generation requires a legal boundary class for every masked piece.")
+
+    order_seed, seed = torch.stack([
+        torch.randint(2**32, (), generator=generator, device=device) for _ in range(2)
+    ]).tolist()
     order_rng = np.random.default_rng(order_seed)
-    rounds = [[] for _ in range(max(map(len, schedule), default=0))]
-    for row, words in enumerate(schedule):
-        # Permuting all positions keeps the relative order of shared words across mask budgets.
-        priority = order_rng.permutation(tokens.shape[1])
-        ordered = sorted(words, key=lambda span: priority[span[0]])
-        for jobs, (start, size) in zip(rounds, ordered):
-            jobs.append((row, start, size))
-    seed = int(torch.randint(2**32, (), generator=generator, device=device))
     rng = np.random.default_rng(seed)
-    result = tokens.masked_fill(mask, mask_id)
-    remaining = mask.sum(dim=1)
+    row_orders = []
+    for row, words in enumerate(schedule):
+        if (len(words) > width or sum(size for _, size in words) > width
+                or any(not (0 <= start < start + size <= width) for start, size in words)):
+            raise ValueError("Generation requires word spans within the block.")
+        # Permute all positions to keep the relative order of shared words across mask budgets.
+        priority = order_rng.permutation(width)
+        ordered = sorted(words, key=lambda span: priority[span[0]])
+        positions = [position for start, size in ordered for position in range(start, start + size)]
+        if len(set(positions)) != len(positions) or len(positions) != masked[row].sum() or not masked[row, positions].all():
+            raise ValueError("The schedule must cover each masked position once.")
+        row_orders.append(positions)
 
-    def distributions(context, counts, positions):
-        update = positions >= 0
-        time = (1 - counts[:, None] / tokens.shape[1]).float()
-        logits = model(context, time, update).float()
-        logits[:, [mask_id, pad_id]] = -torch.inf
-        probabilities = (logits / temperature).softmax(dim=1)
-        labels = positions[update].cpu().numpy()
-        return zip(labels, probabilities.cpu().numpy(), strict=True)
+    result = source.copy()
+    result[masked] = mask_id
+    remaining = masked.sum(axis=1)
+    def sample(context, counts, positions, boundary):
+        rows = len(context)
+        if stats is not None:
+            stats["scoring_calls"] = stats.get("scoring_calls", 0) + 1
+            stats["scored_rows"] = stats.get("scored_rows", 0) + rows
+        return scorer(context, counts, positions, boundary, rng.random(rows))
 
-    for round_spans in rounds:
-        rows, starts, lengths = zip(*round_spans, strict=True)
-        lane_at = torch.full_like(tokens, -1)
-        lane_at[rows, starts] = torch.arange(len(rows), device=device)
-        source_classes = classes[tokens[list(rows)]].cpu().numpy()
-        roots = [None] * len(rows)
-        for row_batch in torch.tensor(rows, device=device).split(batch_size):
-            for lane, probabilities in distributions(result[row_batch], remaining[row_batch], lane_at[row_batch]):
-                legal = allowed_cpu[source_classes[lane, starts[lane]]]
-                roots[lane] = PrefixDistribution(legal, probabilities[legal])
-
-        def evaluate(prefixes):
-            scored = [None] * len(prefixes)
-            for start in range(0, len(prefixes), batch_size):
-                batch = prefixes[start:start + batch_size]
-                lanes = [key[0] for key in batch]
-                offsets = [len(key) - 1 for key in batch]
-                positions = [starts[lane] + offset for lane, offset in zip(lanes, offsets, strict=True)]
-                context_rows = [rows[lane] for lane in lanes]
-                context = result[context_rows]
-                prefix_cols, prefix_rows, prefix_tokens = [], [], []
-                for index, (key, position) in enumerate(zip(batch, positions, strict=True)):
-                    prefix_cols.extend(range(starts[key[0]], position))
-                    prefix_rows.extend([index] * (len(key) - 1))
-                    prefix_tokens.extend(key[1:])
-                context[prefix_rows, prefix_cols] = torch.tensor(prefix_tokens, device=device)
-                scored_at = torch.full_like(context, -1)
-                scored_at[range(len(batch)), positions] = torch.arange(len(batch), device=device)
-                counts = remaining[context_rows] - torch.tensor(offsets, device=device)
-                for index, probabilities in distributions(context, counts, scored_at):
-                    legal = allowed_cpu[source_classes[lanes[index], positions[index]]]
-                    scored[start + index] = PrefixDistribution(legal, probabilities[legal])
-            return scored
-
-        completions = conditioned_completions(roots, lengths, evaluate, rng, batch_size)
-        commit_rows, commit_positions, commit_tokens = [], [], []
-        for (row, start, size), chosen in zip(round_spans, completions, strict=True):
-            commit_rows.extend([row] * size)
-            commit_positions.extend(range(start, start + size))
-            commit_tokens.extend(chosen)
-        row_tensor = torch.tensor(commit_rows, device=device)
-        result[row_tensor, commit_positions] = torch.tensor(commit_tokens, device=device)
-        remaining.index_add_(0, row_tensor, torch.full_like(row_tensor, -1))
-    return result
+    active = [(row, iter(positions)) for row, positions in enumerate(row_orders)]
+    while active:
+        jobs = [(row, pos, order) for row, order in active if (pos := next(order, None)) is not None]
+        active = [(row, order) for row, _, order in jobs]
+        for start in range(0, len(jobs), batch_size):
+            rows, positions, _ = zip(*jobs[start:start + batch_size], strict=True)
+            rows = list(rows)
+            boundary = source_classes[rows, positions]
+            result[rows, positions] = sample(result[rows], remaining[rows], positions, boundary)
+            remaining[rows] -= 1
+    return torch.from_numpy(result).to(tokens.device)
