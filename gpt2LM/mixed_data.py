@@ -4,6 +4,8 @@ import numpy as np
 import torch
 from torch.utils.data import ConcatDataset, DataLoader, Sampler
 
+from dfm import standard_pool_sampling
+
 from .data import (
     DEFAULT_TOKENIZER_PATH,
     TokenBlockDataset,
@@ -77,15 +79,16 @@ def load_synthetic_blocks(path, seq_len, vocab_size, *, forbidden_ids=()):
 
 
 def dfm_pool_sampling(path):
-    """Read sampling provenance from a calibrated DFM pool."""
+    """Read provenance for the reserved DFM pool filename."""
     if path.name != "dfm_train.npy":
         return None
     config_path = path.with_name("config.json")
-    if config_path.is_file():
-        config = json.loads(config_path.read_text(encoding="utf-8"))
-        if config.get("split") == "train" and "base_model" in config:
-            return {key: config[key] for key in ("seed", "mask_rate", "temperature", "steps")}
-    return None
+    if not config_path.is_file():
+        raise ValueError(f"DFM pool requires its adjacent config.json: {path}")
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    if config.get("split") != "train" or "base_model" not in config:
+        raise ValueError(f"DFM pool needs train-split provenance: {path}")
+    return {key: config.get(key) for key in standard_pool_sampling(config.get("seed"))}
 
 
 def prepare_mixed_data(config):
@@ -95,20 +98,21 @@ def prepare_mixed_data(config):
     )
     synthetic_path = _repo_path(data_config["synthetic_path"])
     sampling = dfm_pool_sampling(synthetic_path)
+    training = config["training"]
     if sampling is not None:
-        seed = config["training"]["seed"]
-        if sampling["seed"] != seed:
-            raise ValueError(f"DFM pool seed {sampling['seed']} does not match LM training seed {seed}.")
+        if sampling["seed"] != training["seed"]:
+            raise ValueError(f"DFM pool seed {sampling['seed']} does not match LM training seed {training['seed']}.")
+        if sampling != standard_pool_sampling(training["seed"]):
+            raise ValueError("Regenerate this DFM pool with python -m dfm generate to use the standard cosine sampler.")
     blocks = load_synthetic_blocks(
         synthetic_path,
         data_config["seq_len"],
         len(tokenizer),
         forbidden_ids=(tokenizer.mask_token_id, tokenizer.pad_token_id),
     )
-    if sampling is None:
-        seed = config["training"]["seed"]
-    else:
+    if sampling is not None:
         data_config["synthetic_sampling"] = sampling
+    seed = training["seed"]
     _, loaders = prepare_data(config, tokenizer=tokenizer)
 
     real_loader = loaders["train"]

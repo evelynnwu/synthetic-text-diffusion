@@ -7,7 +7,7 @@ matching pool described below before starting a mixed run.
 
 ```sh
 python -m gpt2LM.train --width 256 --seed 11 --random-replacement
-python -m gpt2LM.train --width 256 --seed 11 --synthetic dfm/data/pool_seed11/dfm_train.npy --synthetic-percent 50
+python -m gpt2LM.train --width 256 --seed 11 --synthetic dfm/data/pool_cosine32_seed11/dfm_train.npy --synthetic-percent 50
 ```
 
 At each width (256, 320, 384) and seed (11, 22, 33), train five conditions
@@ -23,7 +23,8 @@ Pass `--synthetic-percent 30`, `50`, or `70` for the sweep. An explicit
 percentage appears in the run name, for example `width256_seed11_synth50`.
 The synthetic file is a nonempty integer NumPy array of shape `(N, 128)` in
 the shared tokenizer's IDs, with every mask filled and no padding. Keep the
-pool metadata beside the array so the launcher can verify its seed.
+DFM pool metadata beside the array so the launcher can verify the recipe,
+checkpoint, and seed.
 
 Runs write to `gpt2LM/results/` by default. Each run saves its per-epoch
 losses in `metrics.jsonl`, the selected model's config and weights in
@@ -31,7 +32,7 @@ losses in `metrics.jsonl`, the selected model's config and weights in
 development, and test losses in `summary.json`. Use a fresh `--output-dir`
 for reruns. Use development loss for model selection.
 
-Use completed exports from `gpt2LM/results/` for fine-tuning. The project loader requests the
+Use a completed export with model weights for fine-tuning. The project loader requests the
 pinned BabyLM corpus revision and verifies the ordered text as soon as it
 loads, including when running offline. It also checks the bundled tokenizer
 when opening it.
@@ -42,60 +43,53 @@ The exported weights use Git LFS. Run `git lfs pull` if a
 clone contains only pointers. The runner uses a system temporary directory
 for the working checkpoint and removes it after loading the selected model.
 
-The saved width-320 runs cover all five conditions for seeds 11, 22, and 33.
-The nine mixed runs record the calibrated token-level DFM recipe and their
-matching pool seeds.
+The default GPT-2 peaks are `2.8e-3` at width 256, `2.5e-3` at width 320,
+and `1.5e-3` at width 384. These recipes use 500 warmup updates, cosine decay
+to 10% of the peak, global gradient norm clipping at 1.0, and bfloat16
+autocast. Use the same recipe across all conditions and seeds at each width.
+The [learning-rate study](gpt2LM/research/learning_rates/) records the
+real-only results. The retained seed-11 exports are under
+[`gpt2LM/results/`](gpt2LM/results/).
 
-## Calibrated DFM baseline
+## Standard DFM generation
 
-The `python -m dfm` launcher and Colab notebook use `dfm/baseline.py` for the
-shared DFM workflow, including the development-set sweep and pool generation.
-
-The completed seed-42 DFM run is in `dfm/results/`. SageMaker job
-`dfm-babylm-20261125-l4` selected epoch 20 with a masked development loss
-of 2.6477 and a masked test loss of 2.7911.
+Pool generation uses the retained seed-42 cosine DFM checkpoint from epoch 19
+at peak learning rate `4.5e-4`. It masks **32% of BPE tokens** as a whole-word
+budget and infills one randomly ordered word at a time at **temperature 1.0**.
+Each replacement keeps the original BPE span length and each piece's
+leading-space class.
 
 ```sh
 git lfs pull --include="dfm/results/best_model/model.safetensors"
-python -m dfm sweep --model dfm/results --output-dir dfm/data/sweep_fixed30
+python -m dfm sweep --output-dir dfm/data/cosine32_dev --require-cuda
 ```
 
-To train a new DFM, run `python -m dfm train --output-dir dfm/data/model`.
-Training uses the pinned BabyLM split and tokenizer. It selects on
-30%-masked development reconstruction loss with patience three and exports
-`best_model/`, `config.json`, `metrics.jsonl`, and `summary.json`.
-During training, the run directory keeps the last completed epoch in
-`checkpoint.pt`. To continue an interrupted run, repeat the training command
-with `--resume`, the original training settings, and the same device type.
-On a GPU host, add `--require-cuda` so the launcher exits if CUDA is unavailable.
-
-The selected recipe is **30% masking, temperature 1.0, and 16 steps**. In the
-nine-setting development sweep at fixed 30% masking, it changed 17.81% of
-tokens and had a pooled DFM perplexity ratio of 1.135. Both point estimates
-meet the proposal targets of 12–25% changed tokens and a ratio of 0.90–1.15.
-The ratio's paired 95% interval was 1.113–1.157. [Sweep data](dfm/research/sweep.csv) · [Selection plot](dfm/research/selection.png)
-
-The optional sweep command writes temperature and step measurements to
-`metrics.jsonl` and the original-text reconstruction loss to `summary.json`.
-Generate the three training pools from the shared checkpoint using the same
-seed supplied to `gpt2LM.train --seed`.
+The development sweep compares the changed-token rate and masked perplexity
+ratio, using paired 30% probe masks on original and infilled blocks. The
+standard setting changed 27.89% of tokens at 1.183× perplexity on 64
+development blocks and two sampling seeds.
+Generate one train-only pool for each LM seed and reuse it across widths and
+mixture shares.
 
 ```sh
 for seed in 11 22 33; do
-  python -m dfm generate --model dfm/results --seed "$seed" --output-dir "dfm/data/pool_seed${seed}"
+  python -m dfm generate --seed "$seed" --output-dir "dfm/data/pool_cosine32_seed${seed}" --require-cuda
 done
 ```
 
-Each pool contains `dfm_train.npy`, `config.json` with its seed and sampling
-settings, and `summary.json` with its training change rate. Share the complete
-seed-specific directories with the team.
+Each pool contains `dfm_train.npy`, `config.json` with its checkpoint hash,
+sampling settings, and seed, and `summary.json` with its training change rate.
+Mixed runs require the current recipe and their matching seed. Regenerate pools
+in the `pool_cosine32_seed*` directories before starting new mixed runs.
 
-The [DFM guide](dfm/README.md) documents the archived calibration replay and
-the development-set word infill comparison.
+The [DFM guide](dfm/README.md) documents generation, training, and historical
+calibration replay. The [learning-rate study](dfm/research/learning_rates/)
+records the selection of the cosine checkpoint.
 
 ## Project QQP fine-tuning
 
 ```sh
+git lfs pull --include="gpt2LM/results/width256_seed11/best_model/model.safetensors"
 python -m gpt2LM.qqp --model gpt2LM/results/width256_seed11 --output-dir results/qqp/width256_seed11
 ```
 
@@ -176,7 +170,7 @@ The saved QQP run is in `replication/qqp/`, with `config.json`, `summary.json`,
 
 ## Code attribution
 
-- The calibrated DFM baseline follows the mask-to-data method from Gat et al.
+- The DFM follows the mask-to-data method from Gat et al.
   (2024), implementing masking and infilling locally with PyTorch.
   [Discrete Flow Matching](https://arxiv.org/abs/2407.15595) · [DFM source details](dfm/README.md#code-sources)
 - Hugging Face Transformers 4.57.3 supplies the GPT-2 implementation through an

@@ -1,5 +1,6 @@
 import hashlib
 import json
+import math
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,7 +11,7 @@ import numpy as np
 import torch
 from transformers import AutoTokenizer, GPT2Config, GPT2LMHeadModel
 
-from dfm import SELECTED_SAMPLING, baseline as dfm
+from dfm import baseline as dfm, standard_pool_sampling
 import replicate_babylm as replication
 from gpt2LM import lr_sweep, qqp
 from gpt2LM import train as project_train
@@ -25,10 +26,26 @@ from gpt2LM.data import (
 )
 from gpt2LM.mixed_data import MixedSampler, prepare_mixed_data
 from gpt2LM.model import has_model_export
-from gpt2LM.trainer import Trainer, learning_rate_factor
+from gpt2LM.optim import GradientClipper, learning_rate_factor
+from gpt2LM.trainer import Trainer
 
 
 class TrainingTests(unittest.TestCase):
+    def test_sweep_distinguishes_completed_and_partial_trials(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for rate, complete in (("2e-3", True), ("3e-3", False)):
+                run = root / f"width320_seed11_lr{rate}_cosine"
+                run.mkdir()
+                (run / "metrics.jsonl").write_text('{"epoch":1,"real_dev_loss":3.5}\n', encoding="utf-8")
+                if complete:
+                    (run / "summary.json").write_text("{}", encoding="utf-8")
+            with patch("builtins.print") as print_line:
+                lr_sweep.summarize(SimpleNamespace(output_root=root, width=320, seed=11))
+        lines = [entry.args[0] for entry in print_line.call_args_list]
+        self.assertEqual(lines[-2].split()[:2], ["0.002", "complete"])
+        self.assertEqual(lines[-1].split()[:2], ["0.003", "incomplete"])
+
     def test_mixed_sampler_matches_real_epoch_size_and_is_reproducible(self):
         for percent, synthetic_count in ((30, 6), (50, 10), (70, 14)):
             with self.subTest(percent=percent):
@@ -219,24 +236,36 @@ class TrainingTests(unittest.TestCase):
 
                 trainer.scheduler.step = record_rate
                 trainer.train_one_epoch()
+                if extra:
+                    self.assertEqual(trainer.clipping_metrics["clip_total_updates"], 4)
+                    self.assertEqual(trainer.clipping_metrics["post_warmup_updates"], 2)
                 self.assertEqual(len(rates), len(expected))
                 for rate, want in zip(rates, expected):
                     self.assertAlmostEqual(rate, want)
 
-    def test_bf16_training_and_sweep_early_stopping(self):
+    def test_clipping_counts_warmup_and_post_warmup_updates(self):
+        parameter = torch.nn.Parameter(torch.zeros(1))
+        clipper = GradientClipper(3.0, parameter.device, warmup_remaining=1)
+        for norm in (5.0, 4.0, 2.0):
+            parameter.grad = torch.tensor([norm])
+            self.assertAlmostEqual(clipper.step([parameter]).item(), norm)
+            self.assertAlmostEqual(parameter.grad.item(), min(norm, 3.0), places=5)
+        self.assertEqual(clipper.metrics(), {
+            "clip_total_updates": 3,
+            "clipped_updates": 2,
+            "clip_fraction": 2 / 3,
+            "post_warmup_updates": 2,
+            "post_warmup_clipped_updates": 1,
+            "post_warmup_clip_fraction": 0.5,
+        })
+
+    def test_bf16_training(self):
         model = GPT2LMHeadModel(GPT2Config(vocab_size=32, n_embd=8, n_layer=1, n_head=1, n_positions=16))
         training = {"seed": 11, "learning_rate": 0.001, "weight_decay": 0.0, "gradient_accumulation_steps": 1,
                     "max_epochs": 1, "early_stopping_patience": 3, "bf16": True}
         with tempfile.TemporaryDirectory() as directory, patch("torch.cuda.is_available", return_value=False):
             trainer = Trainer(model, [torch.randint(3, 32, (2, 16))], [], {"training": training}, directory)
             self.assertTrue(math.isfinite(trainer.train_one_epoch()))
-
-        reference = {1: 4.0, 3: 3.4}
-        self.assertIsNone(lr_sweep.stop_limit({"epoch": 1, "real_dev_loss": 9.0}, reference, 0.15, 3))
-        self.assertIsNone(lr_sweep.stop_limit({"epoch": 3, "real_dev_loss": 3.5}, reference, 0.15, 3))
-        self.assertAlmostEqual(lr_sweep.stop_limit({"epoch": 3, "real_dev_loss": 3.6}, reference, 0.15, 3), 3.55)
-        self.assertIsNone(lr_sweep.stop_limit({"epoch": 3, "real_dev_loss": 3.6}, reference, 0, 3))
-        self.assertIsNone(lr_sweep.stop_limit({"epoch": 25, "real_dev_loss": 9.0}, reference, 0.15, 3))
 
     def test_project_run_delivers_only_export_and_run_records(self):
         config = {
@@ -423,20 +452,17 @@ class TrainingTests(unittest.TestCase):
                         self.assertEqual(dispatch.call_count, int(case == "new"))
 
     def test_dfm_keeps_context_and_exports_compatible_training_blocks(self):
-        model = dfm.DiscreteFlowModel(32, 128, width=8, layers=1, heads=2).eval()
-        tokens = torch.arange(4 * 128).reshape(4, 128) % 29 + 3
+        tokenizer = load_tokenizer()
+        model = dfm.DiscreteFlowModel(len(tokenizer), 128, width=8, layers=1, heads=2).eval()
+        ids = tokenizer("A cat sits beside the window. [EOS] The rain soon passes.", add_special_tokens=False)["input_ids"]
+        tokens = torch.tensor((ids * math.ceil(4 * 128 / len(ids)))[:4 * 128]).reshape(4, 128)
         device = torch.device("cpu")
-        rng = torch.Generator().manual_seed(42)
-        mask = dfm.exact_mask(tokens, 0.30, rng)
-        generated = dfm.infill(model, tokens, mask, 1.0, 16, 1, 0, rng)
-        self.assertTrue(torch.equal(generated[~mask], tokens[~mask]))
-        self.assertFalse(torch.any(generated < 2))
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             loader = torch.utils.data.DataLoader(tokens, batch_size=2)
             loaders = {name: loader for name in ("train", "val", "test")}
             config = {
-                "model": {"vocab_size": 32, "seq_len": 128, "width": 8, "layers": 1, "heads": 2},
+                "model": {"vocab_size": len(tokenizer), "seq_len": 128, "width": 8, "layers": 1, "heads": 2},
                 "data": {
                     "seq_len": 128,
                     "dataset_revision": DATASET_REVISION,
@@ -445,71 +471,110 @@ class TrainingTests(unittest.TestCase):
                 "training": {"seed": 42, "max_epochs": 1, "learning_rate": 0.001, "early_stopping_patience": 3},
             }
             model_dir = root / "model"
-            dfm.train(model, loaders, 1, device, config, model_dir)
+            dfm.train(model, loaders, tokenizer.mask_token_id, device, config, model_dir)
             self.assertEqual(
                 {path.name for path in model_dir.iterdir()} - {".train.lock"},
                 {"best_model", "config.json", "metrics.jsonl", "summary.json"},
             )
             self.assertTrue(has_model_export(model_dir / "best_model"))
 
-            sweep_dir = root / "sweep"
             output = root / "pool"
-            tokenizer = SimpleNamespace(mask_token_id=1, pad_token_id=0)
+            weights = model_dir / "best_model" / "model.safetensors"
+            digest = hashlib.sha256(weights.read_bytes()).hexdigest()
 
             def prepare_fixture(_config, *, split_names):
-                return tokenizer, {name: loaders[name] for name in split_names}
+                self.assertEqual(split_names, ("train",))
+                return tokenizer, {"train": loader}
 
             with (
                 patch.object(dfm, "prepare_data", new=prepare_fixture),
                 patch("torch.cuda.is_available", return_value=False),
+                patch("dfm.STANDARD_DFM_MODEL", model_dir.as_posix()),
+                patch("dfm.STANDARD_DFM_SHA256", digest),
             ):
-                with patch("sys.argv", ["dfm", "sweep", "--model", str(model_dir), "--output-dir", str(sweep_dir)]):
-                    dfm.main()
-                with patch("sys.argv", [
-                    "dfm", "generate", "--model", str(model_dir), "--output-dir", str(output),
-                    "--seed", "11",
-                ]):
-                    dfm.main()
-            self.assertEqual(
-                {path.name for path in sweep_dir.iterdir()}, {"config.json", "metrics.jsonl", "summary.json"}
-            )
-            rows = [
-                json.loads(line)
-                for line in (sweep_dir / "metrics.jsonl").read_text(encoding="utf-8").splitlines()
-            ]
-            self.assertEqual(len(rows), 9)
-            self.assertEqual({row["mask_rate"] for row in rows}, {0.30})
-            summary = json.loads((sweep_dir / "summary.json").read_text(encoding="utf-8"))
-            self.assertEqual(set(summary), {"masked_dev_loss"})
+                dfm.main(["generate", "--output-dir", str(output), "--seed", "11"])
             self.assertEqual({path.name for path in output.iterdir()}, {"config.json", "dfm_train.npy", "summary.json"})
-            pool_config = json.loads((output / "config.json").read_text(encoding="utf-8"))
-            self.assertEqual({key: pool_config[key] for key in SELECTED_SAMPLING}, SELECTED_SAMPLING)
-            self.assertEqual(pool_config["seed"], 11)
+            pool_config_path = output / "config.json"
+            pool_config = json.loads(pool_config_path.read_text(encoding="utf-8"))
+            expected = {"mask_rate": 0.32, "temperature": 1.0, "sampler": "sequential_word_joint",
+                        "checkpoint_sha256": digest, "seed": 11}
+            self.assertEqual({key: pool_config[key] for key in expected}, expected)
             blocks = np.load(output / "dfm_train.npy", allow_pickle=False)
             self.assertEqual(blocks.shape, (4, 128))
             self.assertEqual(blocks.dtype, np.int32)
-            self.assertTrue(np.all((blocks >= 2) & (blocks < 32)))
+            special = tokens.eq(tokenizer.eos_token_id)
+            np.testing.assert_array_equal(blocks[special.numpy()], tokens[special].numpy())
+            self.assertTrue(np.any(blocks != tokens.numpy()))
 
             mixed_config = {
                 "data": {"seq_len": 128, "synthetic_path": output / "dfm_train.npy"},
                 "training": {"seed": 22},
             }
-            with patch("gpt2LM.mixed_data.prepare_data") as prepare:
+            with patch("gpt2LM.mixed_data.prepare_data") as prepare, patch("dfm.STANDARD_DFM_SHA256", digest):
                 with self.assertRaisesRegex(ValueError, "DFM pool seed 11 does not match LM training seed 22"):
                     prepare_mixed_data(mixed_config)
                 prepare.assert_not_called()
                 mixed_config["training"]["seed"] = 11
+                old_config = {**pool_config, "mask_rate": 0.30, "steps": 16}
+                old_config.pop("sampler")
+                old_config.pop("checkpoint_sha256")
+                pool_config_path.write_text(json.dumps(old_config), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "Regenerate this DFM pool"):
+                    prepare_mixed_data(mixed_config)
+                prepare.assert_not_called()
+                pool_config_path.write_text(json.dumps(pool_config), encoding="utf-8")
                 prepare.side_effect = lambda _config, *, tokenizer: (tokenizer, {"train": loader})
                 _, mixed_loaders = prepare_mixed_data(mixed_config)
-                self.assertEqual(mixed_config["data"]["synthetic_sampling"], {**SELECTED_SAMPLING, "seed": 11})
+                self.assertEqual(expected, standard_pool_sampling(11))
+                self.assertEqual(mixed_config["data"]["synthetic_sampling"], expected)
                 del mixed_loaders
+
+    def test_dfm_lr_sweep_pairs_variable_validation_across_trials(self):
+        tokens = torch.arange(4 * 16).reshape(4, 16) % 29 + 3
+        loader = torch.utils.data.DataLoader(tokens, batch_size=4)
+        config = {
+            "model": {"vocab_size": 32, "seq_len": 16, "width": 8, "layers": 1, "heads": 2},
+            "training": {"seed": 42, "max_epochs": 2, "learning_rate": 0.001, "early_stopping_patience": 3},
+        }
+        passes = []
+        reconstruction = dfm.reconstruction
+
+        def record_mask(model, tokens, mask, time, mask_id):
+            if not model.training:
+                passes.append((time.clone(), mask.clone()))
+            return reconstruction(model, tokens, mask, time, mask_id)
+
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(dfm, "prepare_data", return_value=(
+                SimpleNamespace(mask_token_id=1), {name: loader for name in ("train", "val", "test")},
+            )),
+            patch.object(dfm, "reconstruction", side_effect=record_mask),
+        ):
+            output = Path(directory) / "sweep"
+            dfm.learning_rate_sweep(config, torch.device("cpu"), output, (0.0003, 0.0006))
+            summary = json.loads((output / "summary.json").read_text(encoding="utf-8"))
+
+        self.assertEqual(summary["validation_masking"], "uniform_time_per_epoch")
+        self.assertEqual(summary["best"]["masked_dev_loss"], min(row["masked_dev_loss"] for row in summary["runs"]))
+        self.assertEqual(len(passes), 6)
+        self.assertGreater(len(passes[0][0].unique()), 1)
+        self.assertFalse(torch.equal(passes[0][1], passes[1][1]))
+        self.assertEqual(len(passes[2][0].unique()), 1)
+        for first, second in zip(passes[:3], passes[3:]):
+            self.assertTrue(torch.equal(first[0], second[0]))
+            self.assertTrue(torch.equal(first[1], second[1]))
 
     def test_dfm_resumes_after_failed_checkpoint_write(self):
         device = torch.device("cpu")
         tokens = torch.arange(6 * 16).reshape(6, 16) % 29 + 3
         config = {
             "model": {"vocab_size": 32, "seq_len": 16, "width": 8, "layers": 1, "heads": 2},
-            "training": {"seed": 42, "max_epochs": 3, "learning_rate": 0.001, "early_stopping_patience": 3},
+            "training": {
+                "seed": 42, "max_epochs": 3, "learning_rate": 0.001, "early_stopping_patience": 3,
+                "lr_schedule": "cosine", "warmup_updates": 2, "min_lr_ratio": 0.1, "log_every_batches": 2,
+                "max_grad_norm": 1.0,
+            },
         }
 
         def train(output, *, resume=False):
@@ -542,6 +607,9 @@ class TrainingTests(unittest.TestCase):
                 train(interrupted)
             checkpoint = torch.load(interrupted / "checkpoint.pt", map_location="cpu", weights_only=True)
             self.assertEqual([row["epoch"] for row in checkpoint["metrics"]], [1])
+            self.assertEqual(checkpoint["scheduler"]["last_epoch"], 3)
+            self.assertEqual(checkpoint["metrics"][0]["clip_total_updates"], 3)
+            self.assertEqual(checkpoint["metrics"][0]["post_warmup_updates"], 1)
             self.assertFalse((interrupted / "checkpoint.pt.tmp").exists())
             (interrupted / "metrics.jsonl").write_text("incomplete log", encoding="utf-8")
             train(interrupted, resume=True)

@@ -1,27 +1,22 @@
-"""Calibrate DFM infilling at a fixed 30% mask rate.
+"""Replot or replay the archived token-infill calibration at 30% masking.
 
 From the repository root, run `python -m dfm.research.sweep`
 to rebuild the CSV and plot. Add `--replay` to reproduce the measurements
 from the DFM checkpoint and the saved source blocks and masks. The run
-manifest records the development sweep seeds. Training-pool generation
-uses the corresponding LM training seed through `python -m dfm generate`.
+manifest records the development sweep seeds.
 """
 
 import argparse
 import csv
 import json
-import re
 from pathlib import Path
 
 import numpy as np
-
-from dfm import SELECTED_SAMPLING
 
 HERE = Path(__file__).resolve().parent
 BPE = "changed_token_rate"
 WORDS = "word_edits_per_block"
 PPL = "dfm_ppl_ratio"
-WORD = re.compile(r"[^\W_]+(?:['’][^\W_]+)*")
 
 
 def word_distance(source, generated):
@@ -42,7 +37,7 @@ def replay(manifest, archive):
     from torch.nn.functional import cross_entropy
 
     from dfm.baseline import DiscreteFlowModel
-    from dfm.sampling import infill
+    from dfm.sampling import WORD
     from gpt2LM.data import load_tokenizer
 
     device = torch.device(manifest["device_type"])
@@ -60,6 +55,24 @@ def replay(manifest, archive):
     batch_size = manifest["batch_size"]
     batches = [slice(i, i + batch_size) for i in range(0, len(source), batch_size)]
     observations = np.empty((len(manifest["settings"]), *edit_masks.shape[:2], 3), dtype=np.float64)
+
+    def infill(tokens, mask, temperature, steps, generator):
+        order = torch.rand(tokens.shape, device=device, generator=generator).masked_fill(~mask, torch.inf).argsort(dim=1)
+        count = mask[0].sum().item()
+        result = tokens.masked_fill(mask, mask_id)
+        revealed = 0
+        for step in range(1, steps + 1):
+            next_count = step * count // steps
+            if next_count == revealed:
+                continue
+            time = torch.full((len(tokens), 1), 1 - (count - revealed) / tokens.shape[1], device=device)
+            update = torch.zeros_like(mask).scatter_(1, order[:, revealed:next_count], True)
+            logits = model(result, time, update).float()
+            logits[:, [mask_id, pad_id]] = -torch.inf
+            probabilities = (logits / temperature).softmax(dim=-1)
+            result[update] = torch.multinomial(probabilities, 1, generator=generator).squeeze(1)
+            revealed = next_count
+        return result
 
     def decode_words(tokens):
         texts = tokenizer.batch_decode(tokens.tolist(), clean_up_tokenization_spaces=False)
@@ -82,8 +95,7 @@ def replay(manifest, archive):
                 rng = torch.Generator(device=device).manual_seed(seed)
                 for batch in batches:
                     original = source[batch]
-                    generated = infill(model, original, edit_masks[replicate, batch], setting["temperature"],
-                                       setting["steps"], mask_id, pad_id, rng)
+                    generated = infill(original, edit_masks[replicate, batch], setting["temperature"], setting["steps"], rng)
                     changed = generated.ne(original).sum(dim=1).cpu().numpy() / original.shape[1]
                     edits = [word_distance(before, after) for before, after
                              in zip(source_words[batch], decode_words(generated.cpu()))]
@@ -169,7 +181,8 @@ def main():
     parser.add_argument("--output-dir", type=Path, default=HERE)
     args = parser.parse_args()
     manifest = json.loads((HERE / "manifest.json").read_text(encoding="utf-8"))
-    targets = json.loads((HERE / "summary.json").read_text(encoding="utf-8"))["proposal_thresholds"]
+    summary = json.loads((HERE / "summary.json").read_text(encoding="utf-8"))
+    targets = summary["proposal_thresholds"]
     with np.load(HERE / "observations.npz") as archive:
         observations = archive["observations"]
         if args.replay:
@@ -177,7 +190,7 @@ def main():
             np.testing.assert_array_equal(regenerated, observations)
             observations = regenerated
     rows = summarize(observations, manifest, targets)
-    selected = next(row for row in rows if all(row[key] == value for key, value in SELECTED_SAMPLING.items()))
+    selected = next(row for row in rows if all(row[key] == value for key, value in summary["selected_setting"].items()))
     if not selected["meets_both_targets"]:
         raise ValueError("The selected setting must meet both targets on pooled point estimates.")
     args.output_dir.mkdir(parents=True, exist_ok=True)

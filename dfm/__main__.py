@@ -1,4 +1,4 @@
-"""CLI for the calibrated DFM baseline."""
+"""CLI for the BabyLM DFM workflow."""
 from dfm.baseline import main
 
 

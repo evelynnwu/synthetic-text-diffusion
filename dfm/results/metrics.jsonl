@@ -1,20 +1,20 @@
-{"epoch": 1, "train_loss": 6.137546060024853, "masked_dev_loss": 6.078672045858918}
-{"epoch": 2, "train_loss": 5.26112356521248, "masked_dev_loss": 3.9587634440040147}
-{"epoch": 3, "train_loss": 4.7683168449875275, "masked_dev_loss": 3.624783644263076}
-{"epoch": 4, "train_loss": 4.594615395116726, "masked_dev_loss": 3.4345746149055696}
-{"epoch": 5, "train_loss": 4.49726754624308, "masked_dev_loss": 3.286951812496218}
-{"epoch": 6, "train_loss": 4.4225277010916795, "masked_dev_loss": 3.1869183617661383}
-{"epoch": 7, "train_loss": 4.361150489882944, "masked_dev_loss": 3.097496633938972}
-{"epoch": 8, "train_loss": 4.319061480487396, "masked_dev_loss": 3.031793182512013}
-{"epoch": 9, "train_loss": 4.281021545937172, "masked_dev_loss": 2.958007359129223}
-{"epoch": 10, "train_loss": 4.249985537007537, "masked_dev_loss": 2.9111090705527514}
-{"epoch": 11, "train_loss": 4.224352189519673, "masked_dev_loss": 2.863006603338901}
-{"epoch": 12, "train_loss": 4.200582093270503, "masked_dev_loss": 2.8248971875115236}
-{"epoch": 13, "train_loss": 4.180393492907015, "masked_dev_loss": 2.7913095976292435}
-{"epoch": 14, "train_loss": 4.169660212150098, "masked_dev_loss": 2.7645719184851827}
-{"epoch": 15, "train_loss": 4.150666060540306, "masked_dev_loss": 2.734488073534162}
-{"epoch": 16, "train_loss": 4.1275818244318945, "masked_dev_loss": 2.7172698367498813}
-{"epoch": 17, "train_loss": 4.125453303058527, "masked_dev_loss": 2.6970748962539925}
-{"epoch": 18, "train_loss": 4.1109815356492385, "masked_dev_loss": 2.6786443787918417}
-{"epoch": 19, "train_loss": 4.093338814431983, "masked_dev_loss": 2.660598024272574}
-{"epoch": 20, "train_loss": 4.08194284134277, "masked_dev_loss": 2.64771480251265}
+{"epoch": 1, "train_loss": 6.090120949040295, "masked_dev_loss": 5.224932481799874, "clip_total_updates": 3790, "clipped_updates": 108, "clip_fraction": 0.02849604221635884, "post_warmup_updates": 1790, "post_warmup_clipped_updates": 18, "post_warmup_clip_fraction": 0.01005586592178771}
+{"epoch": 2, "train_loss": 4.899077807849405, "masked_dev_loss": 4.781422789665759, "clip_total_updates": 3790, "clipped_updates": 2, "clip_fraction": 0.0005277044854881266, "post_warmup_updates": 3790, "post_warmup_clipped_updates": 2, "post_warmup_clip_fraction": 0.0005277044854881266}
+{"epoch": 3, "train_loss": 4.639351313628673, "masked_dev_loss": 4.610683254148299, "clip_total_updates": 3790, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 3790, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+{"epoch": 4, "train_loss": 4.5030607552592965, "masked_dev_loss": 4.571236271725296, "clip_total_updates": 3790, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 3790, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+{"epoch": 5, "train_loss": 4.426688891416337, "masked_dev_loss": 4.467756717392673, "clip_total_updates": 3790, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 3790, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+{"epoch": 6, "train_loss": 4.364443594135542, "masked_dev_loss": 4.414273373959427, "clip_total_updates": 3790, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 3790, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+{"epoch": 7, "train_loss": 4.308895592997949, "masked_dev_loss": 4.370909148378642, "clip_total_updates": 3790, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 3790, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+{"epoch": 8, "train_loss": 4.268863258506037, "masked_dev_loss": 4.313119323421295, "clip_total_updates": 3790, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 3790, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+{"epoch": 9, "train_loss": 4.232232283266077, "masked_dev_loss": 4.307299289124608, "clip_total_updates": 3790, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 3790, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+{"epoch": 10, "train_loss": 4.201536852014172, "masked_dev_loss": 4.275520634142372, "clip_total_updates": 3790, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 3790, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+{"epoch": 11, "train_loss": 4.1747399509481005, "masked_dev_loss": 4.273935781534324, "clip_total_updates": 3790, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 3790, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+{"epoch": 12, "train_loss": 4.149905500818788, "masked_dev_loss": 4.254995349596711, "clip_total_updates": 3790, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 3790, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+{"epoch": 13, "train_loss": 4.128712272539914, "masked_dev_loss": 4.1979876927016395, "clip_total_updates": 3790, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 3790, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+{"epoch": 14, "train_loss": 4.115634070108425, "masked_dev_loss": 4.1801521302783815, "clip_total_updates": 3790, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 3790, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+{"epoch": 15, "train_loss": 4.096770915558532, "masked_dev_loss": 4.1964938263107125, "clip_total_updates": 3790, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 3790, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+{"epoch": 16, "train_loss": 4.072913042771643, "masked_dev_loss": 4.170523891181846, "clip_total_updates": 3790, "clipped_updates": 1, "clip_fraction": 0.0002638522427440633, "post_warmup_updates": 3790, "post_warmup_clipped_updates": 1, "post_warmup_clip_fraction": 0.0002638522427440633}
+{"epoch": 17, "train_loss": 4.071942893132947, "masked_dev_loss": 4.20385266000322, "clip_total_updates": 3790, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 3790, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+{"epoch": 18, "train_loss": 4.0596737695084535, "masked_dev_loss": 4.185113299819981, "clip_total_updates": 3790, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 3790, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+{"epoch": 19, "train_loss": 4.0453238440831045, "masked_dev_loss": 4.153485202623642, "clip_total_updates": 3790, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 3790, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+{"epoch": 20, "train_loss": 4.038799798844186, "masked_dev_loss": 4.1610338726823555, "clip_total_updates": 3790, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 3790, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}

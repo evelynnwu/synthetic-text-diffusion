@@ -1,0 +1,73 @@
+{
+  "source_region": "us-east-2",
+  "skipped": {
+    "width384_seed11_lr2.1e-3_cosine": "validation loss did not keep improving near the end"
+  },
+  "runs": {
+    "width256_seed11_lr5e-4_cosine": {
+      "source_job": "babylm-lr-sweeps-20261128-l4",
+      "source_run": "gpt2-width256-seed11-lr5e-4",
+      "status": "completed"
+    },
+    "width256_seed11_lr8e-4_cosine": {
+      "source_job": "babylm-lr-sweeps-20261128-l4",
+      "source_run": "gpt2-width256-seed11-lr8e-4",
+      "status": "completed"
+    },
+    "width256_seed11_lr1.4e-3_cosine": {
+      "source_job": "babylm-lr-sweeps-20261128-l4",
+      "source_run": "gpt2-width256-seed11-lr1.4e-3",
+      "status": "completed"
+    },
+    "width256_seed11_lr2e-3_cosine": {
+      "source_job": "babylm-lr-refine-20261129-l4",
+      "source_run": "gpt2-width256-seed11-lr2e-3",
+      "status": "completed"
+    },
+    "width256_seed11_lr2.8e-3_cosine": {
+      "source_job": "babylm-lr-refine-20261129-l4",
+      "source_run": "gpt2-width256-seed11-lr2.8e-3",
+      "status": "completed"
+    },
+    "width320_seed11_lr5e-4_cosine": {
+      "source_job": "babylm-lr-sweeps-20261128-l4",
+      "source_run": "gpt2-width320-seed11-lr5e-4",
+      "status": "completed"
+    },
+    "width320_seed11_lr8e-4_cosine": {
+      "source_job": "babylm-lr-sweeps-20261128-l4",
+      "source_run": "gpt2-width320-seed11-lr8e-4",
+      "status": "completed"
+    },
+    "width320_seed11_lr1.2e-3_cosine": {
+      "source_job": "babylm-lr-sweeps-20261128-l4",
+      "source_run": "gpt2-width320-seed11-lr1.2e-3",
+      "status": "completed"
+    },
+    "width320_seed11_lr1.8e-3_cosine": {
+      "source_job": "babylm-lr-refine-20261129-l4",
+      "source_run": "gpt2-width320-seed11-lr1.8e-3",
+      "status": "completed"
+    },
+    "width320_seed11_lr2.5e-3_cosine": {
+      "source_job": "babylm-lr-refine-20261129-l4",
+      "source_run": "gpt2-width320-seed11-lr2.5e-3",
+      "status": "completed"
+    },
+    "width384_seed11_lr5e-4_cosine": {
+      "source_job": "babylm-lr-sweeps-20261128-l4",
+      "source_run": "gpt2-width384-seed11-lr5e-4",
+      "status": "interrupted"
+    },
+    "width384_seed11_lr1e-3_cosine": {
+      "source_job": "babylm-lr-followup-20261128-l4",
+      "source_run": "gpt2-width384-seed11-lr1e-3",
+      "status": "completed"
+    },
+    "width384_seed11_lr1.5e-3_cosine": {
+      "source_job": "babylm-lr-refine-20261129-l4",
+      "source_run": "gpt2-width384-seed11-lr1.5e-3",
+      "status": "completed"
+    }
+  }
+}

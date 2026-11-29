@@ -1,5 +1,5 @@
 {
-  "selected_epoch": 20,
-  "masked_dev_loss": 2.64771480251265,
-  "masked_test_loss": 2.791092461067502
+  "selected_epoch": 19,
+  "masked_dev_loss": 4.153485202623642,
+  "masked_test_loss": 2.8031383551285645
 }

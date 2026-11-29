@@ -7,6 +7,7 @@ venv/
 .ipynb_checkpoints/
 .DS_Store
 Thumbs.db
+.pytest_cache
 
 # Local data, upstream work files, and W&B logs
 /data/

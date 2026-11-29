@@ -41,7 +41,7 @@ def main():
     augmentation.add_argument(
         "--synthetic",
         type=Path,
-        help="Tokenized synthetic blocks (.npy). A DFM pool's recorded seed must match --seed.",
+        help="Tokenized synthetic blocks (.npy). DFM pools must use the standard recipe and match --seed.",
     )
     augmentation.add_argument(
         "--random-replacement", action="store_true",
@@ -56,14 +56,14 @@ def main():
     parser.add_argument(
         "--max-epochs",
         type=int,
-        help="Override the config's max_epochs; adds _ep{N} to the run name.",
+        help="Override the config's training epoch limit. Use a fresh --output-dir for reruns.",
     )
     parser.add_argument("--learning-rate", type=float, help="Peak learning rate (default: the config's).")
     parser.add_argument("--warmup-updates", type=int, help="Linear warmup length in optimizer updates.")
-    parser.add_argument("--lr-schedule", choices=("constant", "cosine"), help="Rate after warmup (default: constant).")
+    parser.add_argument("--lr-schedule", choices=("constant", "cosine"), help="Schedule after warmup.")
     parser.add_argument("--min-learning-rate", type=float, help="Final rate of the cosine schedule.")
     parser.add_argument("--max-grad-norm", type=float, help="Clip the gradient norm before each update.")
-    parser.add_argument("--bf16", action="store_true", help="Train and evaluate with bfloat16 autocast.")
+    parser.add_argument("--bf16", action=argparse.BooleanOptionalAction, help="Use bfloat16 autocast.")
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()
 
@@ -87,15 +87,24 @@ def main():
         "min_learning_rate": args.min_learning_rate,
         "max_grad_norm": args.max_grad_norm,
     }
-    if any(value is not None and value < 0 for key, value in optimization.items() if key != "lr_schedule"):
-        parser.error("Learning-rate, warmup, and clipping settings must be nonnegative.")
+    if any(
+        value is not None and not 0 <= value < math.inf
+        for key, value in optimization.items()
+        if key != "lr_schedule"
+    ):
+        parser.error("Learning-rate, warmup, and clipping settings must be finite and nonnegative.")
     if args.learning_rate is not None and args.learning_rate == 0:
         parser.error("--learning-rate must be positive.")
+    if args.learning_rate is not None and args.min_learning_rate is None and "min_learning_rate" in training:
+        floor_ratio = training["min_learning_rate"] / training["learning_rate"]
+        training["min_learning_rate"] = args.learning_rate * floor_ratio
     training.update({key: value for key, value in optimization.items() if value is not None})
-    if args.bf16:
-        if torch.cuda.is_available() and not torch.cuda.is_bf16_supported():
-            parser.error("This GPU does not support bfloat16.")
-        training["bf16"] = True
+    if training.get("lr_schedule") == "cosine" and training.get("min_learning_rate", 0) > training["learning_rate"]:
+        parser.error("The cosine floor must be at most the peak learning rate.")
+    if args.bf16 is not None:
+        training["bf16"] = args.bf16
+    if training.get("bf16") and torch.cuda.is_available() and not torch.cuda.is_bf16_supported():
+        parser.error("This GPU does not support bfloat16. Pass --no-bf16 to use float32.")
     if args.synthetic is not None:
         if not args.synthetic.is_file():
             parser.error(f"Synthetic data file does not exist: {args.synthetic}")

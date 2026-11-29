@@ -1,0 +1,7 @@
+{
+  "vocab_size": 8192,
+  "seq_len": 128,
+  "width": 384,
+  "layers": 6,
+  "heads": 8
+}

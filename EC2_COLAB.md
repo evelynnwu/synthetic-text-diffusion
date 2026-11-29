@@ -152,12 +152,15 @@ rsync -avP -e "ssh -i ~/.ssh/synthetic-text-diffusion.pem" \
 rsync -avP --exclude='best.pt' --exclude='best.tmp' \
   --exclude='checkpoint_epoch_*.pt' --exclude='checkpoint_epoch_*.tmp' \
   -e "ssh -i ~/.ssh/synthetic-text-diffusion.pem" \
-  ubuntu@<IP>:~/synthetic-text-diffusion/gpt2LM/results/ ./gpt2LM-results/
+  ubuntu@<IP>:~/synthetic-text-diffusion/gpt2LM/results/ ./gpt2-runs/
 ```
 
 Then upload what you want to keep to `MyDrive/synthetic-text-diffusion/`.
 
 ## Commands
+
+The project recipes for widths 256, 320, and 384 use bfloat16 autocast by
+default. Use `--no-bf16` with `gpt2LM.train` on CUDA GPUs that lack support.
 
 ```sh
 # Self-test (by folder; `-m unittest tests.test_training_pipelines` can pick up a
@@ -166,8 +169,10 @@ python -m unittest discover -s tests -v
 
 # Project pretraining and QQP (use the project environment)
 python -m gpt2LM.train --width 256 --seed 11 --random-replacement
-python -m dfm generate --model dfm/results --seed 11 --output-dir dfm/data/pool_seed11 --require-cuda
-python -m gpt2LM.train --width 256 --seed 11 --synthetic dfm/data/pool_seed11/dfm_train.npy --synthetic-percent 30
+git lfs pull --include="dfm/results/best_model/model.safetensors"
+python -m dfm generate --seed 11 --output-dir dfm/data/pool_cosine32_seed11 --require-cuda
+python -m gpt2LM.train --width 256 --seed 11 --synthetic dfm/data/pool_cosine32_seed11/dfm_train.npy --synthetic-percent 30
+git lfs pull --include="gpt2LM/results/width256_seed11/best_model/model.safetensors"
 python -m gpt2LM.qqp --model gpt2LM/results/width256_seed11 --output-dir results/qqp/width256_seed11
 
 # Official replication QQP (eval environment; ~15-45 min on the A10G)

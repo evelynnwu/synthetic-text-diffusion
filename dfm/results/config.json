@@ -18,8 +18,14 @@
   "training": {
     "seed": 42,
     "batch_size": 32,
-    "learning_rate": 0.0003,
+    "learning_rate": 0.00045,
     "max_epochs": 20,
-    "early_stopping_patience": 3
+    "early_stopping_patience": 3,
+    "lr_schedule": "cosine",
+    "warmup_updates": 2000,
+    "min_lr_ratio": 0.1,
+    "log_every_batches": 1000,
+    "max_grad_norm": 3.0,
+    "validation_masking": "uniform_time_per_epoch"
   }
 }

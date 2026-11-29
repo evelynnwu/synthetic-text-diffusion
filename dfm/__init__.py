@@ -1,3 +1,9 @@
 """BabyLM discrete flow matching training and infilling."""
 
-SELECTED_SAMPLING = {"mask_rate": 0.30, "temperature": 1.0, "steps": 16}
+STANDARD_DFM_MODEL = "dfm/results"
+STANDARD_DFM_SHA256 = "45cec32be47c40250ff4853a63e24b5079ea94637c538c4800302d6e7072b5d7"
+SELECTED_SAMPLING = {"mask_rate": 0.32, "temperature": 1.0, "sampler": "sequential_word_joint"}
+
+
+def standard_pool_sampling(seed):
+    return {**SELECTED_SAMPLING, "checkpoint_sha256": STANDARD_DFM_SHA256, "seed": seed}

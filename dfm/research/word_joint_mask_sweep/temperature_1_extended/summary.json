@@ -1,0 +1,62 @@
+{
+  "settings_per_checkpoint": 6,
+  "overall": {
+    "highest_change_under_cap": {
+      "checkpoint": "cosine_4.5e-4",
+      "mask_rate": 0.42,
+      "masked_token_rate": 0.423583984375,
+      "temperature": 1.0,
+      "steps": 64,
+      "dfm_ppl": 19.96206213588208,
+      "changed_token_rate": 0.3812255859375,
+      "changed_token_rate_lo": 0.37591400146484377,
+      "changed_token_rate_hi": 0.38604888916015623,
+      "dfm_ppl_ratio": 1.2941014399606587,
+      "dfm_ppl_ratio_lo": 1.213757903600904,
+      "dfm_ppl_ratio_hi": 1.3842829060420638,
+      "under_cap": true,
+      "in_change_band": true
+    },
+    "highest_change_with_interval_under_cap": null
+  },
+  "by_checkpoint": {
+    "constant_3e-4": {
+      "highest_change_under_cap": {
+        "checkpoint": "constant_3e-4",
+        "mask_rate": 0.37,
+        "masked_token_rate": 0.37030029296875,
+        "temperature": 1.0,
+        "steps": 32,
+        "dfm_ppl": 19.820200245879168,
+        "changed_token_rate": 0.32672119140625,
+        "changed_token_rate_lo": 0.32012939453125,
+        "changed_token_rate_hi": 0.3323974609375,
+        "dfm_ppl_ratio": 1.2768865557750864,
+        "dfm_ppl_ratio_lo": 1.211863998330223,
+        "dfm_ppl_ratio_hi": 1.3471223642977985,
+        "under_cap": true,
+        "in_change_band": true
+      },
+      "highest_change_with_interval_under_cap": null
+    },
+    "cosine_4.5e-4": {
+      "highest_change_under_cap": {
+        "checkpoint": "cosine_4.5e-4",
+        "mask_rate": 0.42,
+        "masked_token_rate": 0.423583984375,
+        "temperature": 1.0,
+        "steps": 64,
+        "dfm_ppl": 19.96206213588208,
+        "changed_token_rate": 0.3812255859375,
+        "changed_token_rate_lo": 0.37591400146484377,
+        "changed_token_rate_hi": 0.38604888916015623,
+        "dfm_ppl_ratio": 1.2941014399606587,
+        "dfm_ppl_ratio_lo": 1.213757903600904,
+        "dfm_ppl_ratio_hi": 1.3842829060420638,
+        "under_cap": true,
+        "in_change_band": true
+      },
+      "highest_change_with_interval_under_cap": null
+    }
+  }
+}

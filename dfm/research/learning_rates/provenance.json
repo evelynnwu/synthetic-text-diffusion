@@ -1,0 +1,34 @@
+{
+  "source_region": "us-east-2",
+  "historical_variable_mask_dev": {
+    "run_directory": "runs/constant3e-4",
+    "checkpoint_epoch": 20,
+    "mask_seed": 64,
+    "batch_size": 32,
+    "masking": "uniform_time_per_epoch",
+    "masked_dev_loss": 4.1684775963
+  },
+  "runs": {
+    "lr4.5e-4": {
+      "source_job": "babylm-lr-refine-20261129-l4",
+      "source_run": "dfm-width384-seed42-cosine4.5e-4",
+      "run_directory": "../../results",
+      "status": "completed"
+    },
+    "lr6e-4": {
+      "source_job": "babylm-lr-refine-20261129-l4",
+      "source_run": "dfm-width384-seed42-cosine6e-4",
+      "status": "completed"
+    },
+    "lr9e-4": {
+      "source_job": "babylm-lr-followup-20261128-l4",
+      "source_run": "dfm-width384-seed42-cosine9e-4",
+      "status": "completed"
+    },
+    "lr1.3e-3": {
+      "source_job": "babylm-lr-followup-20261128-l4",
+      "source_run": "dfm-width384-seed42-cosine1.3e-3",
+      "status": "interrupted"
+    }
+  }
+}

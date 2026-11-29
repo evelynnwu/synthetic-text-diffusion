@@ -7,21 +7,7 @@ import torch
 from torch.optim import AdamW
 from torch.optim.lr_scheduler import LambdaLR
 
-
-def learning_rate_factor(warmup_updates, total_updates, schedule, min_ratio):
-  """Scale the peak learning rate: linear warmup, then constant or cosine decay to min_ratio."""
-  if schedule not in ("constant", "cosine"):
-    raise ValueError("lr_schedule must be 'constant' or 'cosine'.")
-
-  def factor(update):
-    if update < warmup_updates:
-      return (update + 1) / warmup_updates
-    if schedule == "constant":
-      return 1.0
-    progress = min(1.0, (update - warmup_updates) / max(1, total_updates - warmup_updates))
-    return min_ratio + (1 - min_ratio) * 0.5 * (1 + math.cos(math.pi * progress))
-
-  return factor
+from .optim import GradientClipper, learning_rate_factor
 
 
 class Trainer:
@@ -42,10 +28,12 @@ class Trainer:
     self.max_epochs = training["max_epochs"]
     # Optional schedule and clipping; omitting them keeps the original constant-rate recipe.
     self.max_grad_norm = training.get("max_grad_norm")
+    self.warmup_updates = training.get("warmup_updates", 0)
+    self.clipping_metrics = {}
     self.bf16 = training.get("bf16", False)
     total_updates = self.max_epochs * math.ceil(len(train_loader) / self.gradient_accumulation_steps)
     self.scheduler = LambdaLR(self.optimizer, learning_rate_factor(
-        training.get("warmup_updates", 0),
+        self.warmup_updates,
         total_updates,
         training.get("lr_schedule", "constant"),
         training.get("min_learning_rate", training["learning_rate"]) / training["learning_rate"],
@@ -114,6 +102,9 @@ class Trainer:
     total_tokens = 0
     accumulated_tokens = 0
     num_batches = len(self.train_loader)
+    clipper = None
+    if self.max_grad_norm:
+      clipper = GradientClipper(self.max_grad_norm, self.device, max(0, self.warmup_updates - self.global_step))
 
     for batch_index, batch in enumerate(self.train_loader, start=1):
       loss, num_tokens = self._next_token_loss(batch)
@@ -139,8 +130,8 @@ class Trainer:
           if parameter.grad is not None:
             parameter.grad.div_(accumulated_tokens)
 
-        if self.max_grad_norm:
-          torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.max_grad_norm)
+        if clipper is not None:
+          clipper.step(self.model.parameters())
         self.optimizer.step()
         self.scheduler.step()
         self.optimizer.zero_grad(set_to_none=True)
@@ -150,6 +141,7 @@ class Trainer:
 
     if total_tokens == 0:
       raise ValueError("Training loader contained no prediction targets.")
+    self.clipping_metrics = clipper.metrics() if clipper is not None else {}
 
     return total_loss / total_tokens
 
@@ -191,10 +183,13 @@ class Trainer:
         "train_loss": train_loss,
         "real_dev_loss": val_loss,
         "epoch_seconds": round(seconds, 1),
+        **self.clipping_metrics,
       }
       with (self.output_dir / "metrics.jsonl").open("a", encoding="utf-8") as file:
         file.write(json.dumps(metrics) + "\n")
       print(f"Epoch {epoch}: train loss {train_loss:.4f}, dev loss {val_loss:.4f} ({seconds:.0f}s)", flush=True)
+      if self.clipping_metrics:
+        print(f"Gradient clipping epoch {epoch} {json.dumps(self.clipping_metrics)}", flush=True)
 
       if self.epochs_without_improvement >= self.early_stopping_patience:
         print("Stopping: validation loss has stopped improving.")

@@ -12,9 +12,10 @@ Before launching full training
     reserve official validation for final testing.
 
 [ ] Generate one train-only DFM pool for each LM seed (11, 22, and 33)
-    from the shared checkpoint in dfm/results/ at 30% masking, temperature
-    1.0, and 16 steps. Pass the same seed to python -m dfm generate and
-    gpt2LM.train. Check each pool's seed, settings, and decoded infills.
+    from the retained 4.5e-4 cosine checkpoint in dfm/results/ at 32% whole-word masking
+    and temperature 1.0, filling one word at a time. Use directories
+    dfm/data/pool_cosine32_seed<seed>. Pass the same seed to python -m dfm
+    generate and gpt2LM.train. Check pool provenance and decoded infills.
     Reuse each pool across widths and mixture ratios for its seed.
 
 [ ] Smoke-test the random baseline and mixed training. Use
@@ -27,15 +28,15 @@ Train and evaluate
 
 Fetch the Git LFS weights on each runner before loading checkpoints.
 
-[x] Share the width-320 real-only, random-replacement, and 30%, 50%, and
-    70% DFM-mixed runs for seeds 11, 22, and 33. Their run records and
-    checkpoint weights are in gpt2LM/results/.
+[x] Share the real-only seed-11 checkpoints selected in the GPT-2
+    learning-rate study for widths 256, 320, and 384.
 
-[ ] Train the six remaining random-replacement runs and 18 DFM-mixed runs
-    for widths 256 and 384 and seeds 11, 22, and 33. Use 30%, 50%, and
-    70% synthetic block shares. Match initialization, token and update
-    budgets, and early-stopping rules across conditions for each width
-    and seed. Share the resulting checkpoints and run records.
+[ ] Complete the tuned experiment for widths 256, 320, and 384 and seeds
+    11, 22, and 33. Train the remaining real-only runs, random replacement,
+    and DFM mixtures at 30%, 50%, and 70%. Use the default training recipe
+    for each width across all conditions and seeds. Match initialization,
+    token and update budgets, and early-stopping rules across conditions for
+    each width and seed.
 
 [ ] Fine-tune the selected checkpoints on QQP and report final balanced
     accuracy, F1, class recall, and confusion matrices. Summarize paired
@@ -54,16 +55,16 @@ Poster and submission
 Repository cleanup
 
 [x] Retire the unused Meta Flow Matching pipeline, dependency, tests,
-    docs, and legacy pool metadata support. Keep the calibrated DFM
-    baseline, shared sampling settings, and calibration replay.
+    docs, and legacy pool metadata support. Keep the standard cosine
+    generator and the historical calibration replay.
 
-[x] Remove the old width-512 and width-768 configs. The training CLI now
-    exposes only the current experiment's widths: 256, 320, and 384.
+The project compares widths 256, 320, and 384. The training CLI also
+accepts the historical 512 and 768 configs.
 
 [x] Consolidate replication artifacts under replication/pretrain/ and
     replication/qqp/. Remove duplicate model/tokenizer metadata, redundant
-    upstream settings, copied QQP outputs, and obsolete plotting fallbacks.
+    upstream settings, and copied QQP outputs.
 
-[ ] Standardize where run artifacts live: currently gpt2LM/results/,
-    dfm/results/, and replication/. Update scripts, notebook paths, docs,
-    calibration manifests, and Git LFS rules together if directories move.
+[x] Organize learning-rate trial records under the GPT-2 and DFM research
+    folders. Use dfm/results/ for the cosine export and gpt2LM/results/
+    for the retained seed-11 GPT-2 exports.

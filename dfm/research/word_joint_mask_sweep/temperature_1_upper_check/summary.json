@@ -1,0 +1,17 @@
+{
+  "settings_per_checkpoint": 2,
+  "overall": {
+    "highest_change_under_cap": null,
+    "highest_change_with_interval_under_cap": null
+  },
+  "by_checkpoint": {
+    "constant_3e-4": {
+      "highest_change_under_cap": null,
+      "highest_change_with_interval_under_cap": null
+    },
+    "cosine_4.5e-4": {
+      "highest_change_under_cap": null,
+      "highest_change_with_interval_under_cap": null
+    }
+  }
+}

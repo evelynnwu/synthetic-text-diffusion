@@ -1,13 +1,10 @@
 import unittest
-from contextlib import redirect_stderr
 from functools import partial
-from io import StringIO
-from unittest.mock import patch
 
 import torch
 
-from dfm import baseline
-from dfm.research.word_infill import comparison_schemes, mask_groups, vocabulary, word_groups
+from dfm.joint_sampling import draw_joint_spans
+from dfm.sampling import vocabulary, word_groups, word_schedule
 from gpt2LM.data import load_tokenizer
 
 
@@ -30,45 +27,61 @@ class WordInfillTests(unittest.TestCase):
         self.assertTrue(any(len(indices) > 1 for indices in groups))
 
         tokens = torch.tensor([ids] * 8)
-        mask = mask_groups(tokens, 0.30, torch.Generator().manual_seed(42), groups=find_words)
+        mask, _ = word_schedule(tokens, 0.32, torch.Generator().manual_seed(42), find_words)
         self.assertFalse(mask[self.classes[tokens] < 0].any())
         for indices in groups:
             self.assertTrue(torch.equal(mask[:, indices], mask[:, indices[:1]].expand(-1, len(indices))))
-        self.assertTrue((mask.sum(dim=1) >= round(len(ids) * 0.30)).all())
+        self.assertTrue((mask.sum(dim=1) >= round(len(ids) * 0.32)).all())
 
-    def test_infill_protects_separators_and_handles_uneven_masks(self):
-        tokenizer = self.tokenizer
-        space_word, word, period = tokenizer.convert_tokens_to_ids(["Ġthe", "a", "."])
-        tokens = torch.tensor([[space_word, word, period, tokenizer.eos_token_id]] * 3)
-        mask = torch.tensor([[False] * 4, [True, False, False, False], [True, True, False, False]])
+    def test_sequential_joint_infill_commits_each_word_before_the_next(self):
+        mask_id, pad_id = 3, 4
+        classes = torch.tensor([0, 0, 0, -1, -1])
 
-        def prefer_separators(_tokens, _time, update):
-            logits = torch.full((update.sum().item(), len(tokenizer)), -torch.inf)
-            logits[:, tokenizer.eos_token_id] = 10
-            logits[:, period] = 9
-            logits[:, space_word] = 0
-            logits[:, word] = 1
+        def predict(tokens, time, update):
+            self.assertTrue((update.sum(dim=1) == 1).all())
+            torch.testing.assert_close(time[:, 0], tokens.ne(mask_id).float().mean(dim=1))
+            rows, positions = update.nonzero(as_tuple=True)
+            other_start = torch.where(positions < 2, 2, 0)
+            other_positions = other_start[:, None] + torch.arange(2)
+            visible = tokens[rows[:, None], other_positions].ne(mask_id).sum(dim=1)
+            self.assertTrue((visible.ne(1)).all())
+            logits = torch.full((len(rows), len(classes)), -torch.inf)
+            logits[torch.arange(len(rows)), 1 + visible.eq(2).long()] = 0
             return logits
 
-        schemes = comparison_schemes(prefer_separators, tokenizer, torch.device("cpu"))
-        boundary_sampler = schemes["boundary_sampling"][1]
-        generated = boundary_sampler(tokens, mask, generator=torch.Generator().manual_seed(11))
-        self.assertTrue(torch.equal(generated[~mask], tokens[~mask]))
-        self.assertTrue(torch.equal(self.classes[generated], self.classes[tokens]))
-        self.assertTrue(torch.equal(generated, tokens))
+        source = torch.tensor([[0, 0, 0, 0, pad_id]] * 65)
+        mask = torch.tensor([[True, True, True, True, False]] * 64 + [[False] * 5])
+        schedule = [[(0, 2), (2, 2)]] * 64 + [[]]
+        generated = draw_joint_spans(
+            predict, source, mask, schedule, temperature=1, mask_id=mask_id, pad_id=pad_id,
+            classes=classes, batch_size=32, generator=torch.Generator().manual_seed(42),
+        )
+        self.assertEqual(set(map(tuple, generated[:-1].tolist())), {(1, 1, 2, 2, pad_id), (2, 2, 1, 1, pad_id)})
+        self.assertTrue(torch.equal(generated[-1], source[-1]))
 
-        lexical_sampler = schemes["eligible_tokens"][1]
-        generated = lexical_sampler(tokens, mask, generator=torch.Generator().manual_seed(11))
-        self.assertTrue(torch.equal(generated[~mask], tokens[~mask]))
-        self.assertTrue((self.classes[generated[mask]] >= 0).all())
+    def test_cached_joint_boundary_condition_multiplies_all_suffix_masses(self):
+        classes = torch.tensor([0, 0, 1, 1, -1, -1])
 
-    def test_training_cli_rejects_whole_word_masking(self):
-        stderr = StringIO()
-        with (
-            patch("sys.argv", ["dfm", "train", "--whole-words", "--output-dir", "unused"]),
-            redirect_stderr(stderr),
-            self.assertRaises(SystemExit) as blocked,
-        ):
-            baseline.main()
-        self.assertEqual(blocked.exception.code, 2)
-        self.assertIn("unrecognized arguments: --whole-words", stderr.getvalue())
+        def predict(tokens, _time, update):
+            rows, positions = update.nonzero(as_tuple=True)
+            logits = torch.full((len(rows), len(classes)), -torch.inf)
+            first = positions == 0
+            logits[first, :2] = 0
+            second = positions == 1
+            legal_second = torch.where(tokens[rows[second], 0] == 0, 0.1, 0.5)
+            logits[second, 2] = legal_second.log()
+            logits[second, 0] = (1 - legal_second).log()
+            third = positions == 2
+            legal_third = torch.where(tokens[rows[third], 0] == 0, 0.6, 0.2)
+            logits[third, 3] = legal_third.log()
+            logits[third, 0] = (1 - legal_third).log()
+            return logits
+
+        source = torch.tensor([[0, 2, 3, 5]] * 768)
+        mask = torch.tensor([[True, True, True, False]]).expand_as(source)
+        generated = draw_joint_spans(
+            predict, source, mask, [[(0, 3)]] * len(source), temperature=1, mask_id=4, pad_id=5,
+            classes=classes, batch_size=32, generator=torch.Generator().manual_seed(42),
+        )
+        self.assertAlmostEqual(float(generated[:, 0].eq(0).float().mean()), 0.06 / 0.16, delta=0.055)
+        self.assertTrue(torch.equal(generated[:, 1:], source[:, 1:]))

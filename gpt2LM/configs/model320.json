@@ -17,7 +17,12 @@
   },
   "training": {
     "seed": 11,
-    "learning_rate": 0.0003,
+    "learning_rate": 0.0025,
+    "lr_schedule": "cosine",
+    "warmup_updates": 500,
+    "min_learning_rate": 0.00025,
+    "max_grad_norm": 1.0,
+    "bf16": true,
     "weight_decay": 0.01,
     "batch_size": 32,
     "gradient_accumulation_steps": 4,

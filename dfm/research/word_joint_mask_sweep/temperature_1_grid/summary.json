@@ -1,0 +1,107 @@
+{
+  "settings_per_checkpoint": 21,
+  "overall": {
+    "highest_change_under_cap": {
+      "checkpoint": "cosine_4.5e-4",
+      "mask_rate": 0.32,
+      "masked_token_rate": 0.32148438692092896,
+      "temperature": 1.0,
+      "steps": 16,
+      "dfm_ppl": 14.860107171456265,
+      "changed_token_rate": 0.2646484375,
+      "changed_token_rate_lo": 0.2546826171875,
+      "changed_token_rate_hi": 0.27382812500000003,
+      "dfm_ppl_ratio": 1.2790615904520721,
+      "dfm_ppl_ratio_lo": 1.1874968364757388,
+      "dfm_ppl_ratio_hi": 1.3745823907481365,
+      "under_cap": true,
+      "in_change_band": true
+    },
+    "highest_change_with_interval_under_cap": {
+      "checkpoint": "constant_3e-4",
+      "mask_rate": 0.25,
+      "masked_token_rate": 0.25214844942092896,
+      "temperature": 1.0,
+      "steps": 32,
+      "dfm_ppl": 13.16403110430762,
+      "changed_token_rate": 0.200390625,
+      "changed_token_rate_lo": 0.18964843750000002,
+      "changed_token_rate_hi": 0.2107421875,
+      "dfm_ppl_ratio": 1.1714736326342763,
+      "dfm_ppl_ratio_lo": 1.0973152700638933,
+      "dfm_ppl_ratio_hi": 1.2501367110674202,
+      "under_cap": true,
+      "in_change_band": true
+    }
+  },
+  "by_checkpoint": {
+    "constant_3e-4": {
+      "highest_change_under_cap": {
+        "checkpoint": "constant_3e-4",
+        "mask_rate": 0.25,
+        "masked_token_rate": 0.25214844942092896,
+        "temperature": 1.0,
+        "steps": 32,
+        "dfm_ppl": 13.16403110430762,
+        "changed_token_rate": 0.200390625,
+        "changed_token_rate_lo": 0.18964843750000002,
+        "changed_token_rate_hi": 0.2107421875,
+        "dfm_ppl_ratio": 1.1714736326342763,
+        "dfm_ppl_ratio_lo": 1.0973152700638933,
+        "dfm_ppl_ratio_hi": 1.2501367110674202,
+        "under_cap": true,
+        "in_change_band": true
+      },
+      "highest_change_with_interval_under_cap": {
+        "checkpoint": "constant_3e-4",
+        "mask_rate": 0.25,
+        "masked_token_rate": 0.25214844942092896,
+        "temperature": 1.0,
+        "steps": 32,
+        "dfm_ppl": 13.16403110430762,
+        "changed_token_rate": 0.200390625,
+        "changed_token_rate_lo": 0.18964843750000002,
+        "changed_token_rate_hi": 0.2107421875,
+        "dfm_ppl_ratio": 1.1714736326342763,
+        "dfm_ppl_ratio_lo": 1.0973152700638933,
+        "dfm_ppl_ratio_hi": 1.2501367110674202,
+        "under_cap": true,
+        "in_change_band": true
+      }
+    },
+    "cosine_4.5e-4": {
+      "highest_change_under_cap": {
+        "checkpoint": "cosine_4.5e-4",
+        "mask_rate": 0.32,
+        "masked_token_rate": 0.32148438692092896,
+        "temperature": 1.0,
+        "steps": 16,
+        "dfm_ppl": 14.860107171456265,
+        "changed_token_rate": 0.2646484375,
+        "changed_token_rate_lo": 0.2546826171875,
+        "changed_token_rate_hi": 0.27382812500000003,
+        "dfm_ppl_ratio": 1.2790615904520721,
+        "dfm_ppl_ratio_lo": 1.1874968364757388,
+        "dfm_ppl_ratio_hi": 1.3745823907481365,
+        "under_cap": true,
+        "in_change_band": true
+      },
+      "highest_change_with_interval_under_cap": {
+        "checkpoint": "cosine_4.5e-4",
+        "mask_rate": 0.25,
+        "masked_token_rate": 0.25214844942092896,
+        "temperature": 1.0,
+        "steps": 32,
+        "dfm_ppl": 13.730888275906025,
+        "changed_token_rate": 0.200390625,
+        "changed_token_rate_lo": 0.1904296875,
+        "changed_token_rate_hi": 0.209765625,
+        "dfm_ppl_ratio": 1.1818657560044337,
+        "dfm_ppl_ratio_lo": 1.102974570476007,
+        "dfm_ppl_ratio_hi": 1.2657955140387094,
+        "under_cap": true,
+        "in_change_band": true
+      }
+    }
+  }
+}
