@@ -3,7 +3,8 @@
 ## Project model pretraining
 
 Install `requirements.txt`, then run from the repository root. Generate the
-matching pool described below before starting a mixed run.
+matching pool described below before starting a mixed run. See the
+[AWS EC2 guide](EC2.md) for running over SSH.
 
 ```sh
 python -m gpt2LM.train --width 256 --seed 11 --random-replacement
@@ -54,11 +55,10 @@ real-only results. The retained seed-11 exports are under
 ## Standard DFM generation
 
 Pool generation uses the retained seed-42 cosine DFM checkpoint from epoch 19
-at peak learning rate `4.5e-4`. It masks **32% of BPE tokens** as a whole-word
-budget and infills one randomly ordered word at a time at **temperature 1.0**.
-Each replacement keeps the original BPE span length and each piece's
-leading-space class. Generation draws each piece directly from its legal
-conditional, so it advances with every draw.
+at peak learning rate `4.5e-4`. It uses a **32% BPE token masking** budget and
+infills whole words at **temperature 1.0**. The `pool-memory-fix` sampler
+draws each word jointly while preserving the original BPE span and each
+piece's leading-space class.
 
 ```sh
 git lfs pull --include="dfm/results/best_model/model.safetensors"
@@ -101,9 +101,8 @@ Training batches group examples of similar tokenized lengths to reduce padding,
 with a fresh seeded shuffle each epoch. Every pair is used once per epoch,
 including the final partial batch. Development and test examples retain their
 original order. Run configs record `training.group_by_length` as `true`.
-This is automatic for both CLI and notebook runs. Use the same batching policy
-across all project conditions. The notebook checks this setting before reusing
-completed QQP results; choose a fresh `qqp_dir` for older or incomplete outputs.
+This is automatic. Use the same batching policy across all project conditions.
+Use a fresh `--output-dir` when rerunning older or incomplete outputs.
 Pretraining already uses full 128-token blocks, and official replication keeps
 its upstream fine-tuning recipe.
 
@@ -187,8 +186,8 @@ The saved QQP run is in `replication/qqp/`, with `config.json`, `summary.json`,
 - `custom_tokenizer.py` sets the vocabulary size, special tokens, and training
   split. Hugging Face Tokenizers implements the byte-level BPE tokenizer
   and its trainer. [Hugging Face Tokenizers](https://github.com/huggingface/tokenizers)
-- `replicate_babylm.py` and the notebook run the official BabyLM `strict-gpt2`
-  pretraining and `strict` QQP evaluation code from separate checkouts. The
+- `replicate_babylm.py` runs the official BabyLM `strict-gpt2` pretraining and
+  `strict` QQP evaluation code from separate checkouts. The
   saved reproduction artifacts come from those runs. [Pretraining source at `127d0a5`](https://raw.githubusercontent.com/babylm-org/babylm-baselines/127d0a55def41e878afcfbd7dd85eb6732c2abdf/strict-gpt2/training.py) · [Evaluation source at `6f825c2`](https://github.com/babylm-org/babylm-eval/tree/6f825c291e2c4c78ad33b1935fd64d45f52642dc/strict)
 - The original DFM prototype adapted its training loop from CMU 10-623
   Homework 2. Commit `c534171` records the adaptation in the former root

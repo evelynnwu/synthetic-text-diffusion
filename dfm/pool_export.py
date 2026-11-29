@@ -46,13 +46,14 @@ def position_pool(file, shape, offset):
     file.seek(data_start + offset * row_bytes)
 
 
-def export_pool(model, training, tokenizer, device, seed, output, *, checkpoint_every=50, log_every=20, max_batches=None):
+def export_pool(model, training, tokenizer, device, seed, output, *, cache_cap=dfm.DEFAULT_CACHE_CAP,
+                checkpoint_every=50, log_every=20, max_batches=None):
     device = torch.device(device)
     model.eval()
     dataset, batch_size = training.dataset, training.batch_size
     shape = (len(dataset), model.position_embedding.num_embeddings)
     provenance = {
-        "base_model": dfm.STANDARD_DFM_MODEL, "split": "train", "batch_size": batch_size,
+        "base_model": dfm.STANDARD_DFM_MODEL, "split": "train", "batch_size": batch_size, "cache_cap": cache_cap,
         "sampling_precision": str(model.token_embedding.weight.dtype).removeprefix("torch."),
         **dfm.standard_pool_sampling(seed),
     }
@@ -68,18 +69,14 @@ def export_pool(model, training, tokenizer, device, seed, output, *, checkpoint_
         stage.mkdir(exist_ok=True)
         checkpoint_path, pool_path = stage / "checkpoint.pt", stage / "dfm_train.npy"
         generators = sampling_generators(device, seed)
-        offset, changed, stats = 0, 0, {"scoring_calls": 0, "scored_rows": 0}
+        offset, changed = 0, 0
+        stats = {"capped_rounds": 0, "peak_cached": 0}
         if checkpoint_path.exists():
             checkpoint = torch.load(checkpoint_path, weights_only=True, map_location="cpu")
-            checkpoint_settings = checkpoint["settings"]
-            if checkpoint_settings.get("cache_cap") is None:
-                checkpoint_settings.pop("cache_cap", None)
-            if checkpoint_settings != settings:
+            if checkpoint["settings"] != settings:
                 raise ValueError(f"Pool checkpoint in {stage} was created with different generation settings.")
             offset, changed = checkpoint["offset"], checkpoint["changed"]
-            stats = {key: checkpoint["stats"].get(key, 0) for key in stats}
-            if "cuda_scoring_rows" in checkpoint["stats"]:
-                stats["cuda_scoring_rows"] = checkpoint["stats"]["cuda_scoring_rows"]
+            stats = checkpoint["stats"]
             for generator, state in zip(generators, checkpoint["generators"], strict=True):
                 generator.set_state(state)
             print(f"Resuming {output.name} at block {offset:,} of {shape[0]:,}.", flush=True)
@@ -95,7 +92,7 @@ def export_pool(model, training, tokenizer, device, seed, output, *, checkpoint_
         started, initial_offset = time.monotonic(), offset
         loader = DataLoader(Subset(dataset, range(offset, shape[0])), batch_size=batch_size)
         batches = generate_batches(model, loader, tokenizer, device, seed, batch_size=batch_size,
-                                   generators=generators, stats=stats, output_device="cpu")
+                                   cache_cap=cache_cap, generators=generators, stats=stats, output_device="cpu")
         with pool_path.open("r+b" if offset else "w+b") as pool:
             position_pool(pool, shape, offset)
             for index, (real, generated) in enumerate(batches, start=first_batch + 1):
@@ -114,7 +111,7 @@ def export_pool(model, training, tokenizer, device, seed, output, *, checkpoint_
                     rate = (offset - initial_offset) / minutes
                     print(f"Pool batch {index:,}/{total_batches:,} ({offset / shape[0]:.1%}) | "
                           f"{rate:,.0f} blocks/min, ~{(shape[0] - offset) / rate / 60:.1f} h left | "
-                          f"{stats['scored_rows']:,} pieces scored",
+                          f"peak cache {stats['peak_cached']:,} prefixes, {stats['capped_rounds']:,} capped rounds",
                           flush=True)
                 if stopping:
                     break
@@ -124,7 +121,8 @@ def export_pool(model, training, tokenizer, device, seed, output, *, checkpoint_
             return
         write_json(stage / "config.json", provenance)
         write_json(stage / "summary.json", {
-            "blocks": shape[0], "train_changed_token_rate": changed / math.prod(shape), **stats,
+            "blocks": shape[0], "train_changed_token_rate": changed / math.prod(shape),
+            "capped_rounds": stats["capped_rounds"], "peak_cached_prefixes": stats["peak_cached"],
         })
         # Keep the checkpoint available until the finished pool has been published.
         stage.rename(output)

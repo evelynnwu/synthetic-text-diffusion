@@ -51,21 +51,13 @@ class DiscreteFlowModel(nn.Module):
         nn.init.normal_(self.time_embedding.weight, std=0.02)
         nn.init.zeros_(self.time_embedding.bias)
 
-    def _encode(self, tokens, time):
+    def forward(self, tokens, time, score_mask):
         positions = self.position_embedding.weight[:tokens.shape[1]]
         time_features = self.time_embedding(time.to(self.time_embedding.weight.dtype))
         hidden = self.token_embedding(tokens) + positions + time_features.unsqueeze(1)
-        return self.norm(self.blocks(hidden))
-
-    def forward(self, tokens, time, score_mask):
         # Bidirectional attention with vocabulary scores computed only where needed.
-        return F.linear(self._encode(tokens, time)[score_mask], self.token_embedding.weight)
-
-    def score_positions(self, tokens, time, positions):
-        """Score one known position per row without a dynamic mask lookup."""
-        hidden = self._encode(tokens, time)
-        rows = torch.arange(len(tokens), device=tokens.device)
-        return F.linear(hidden[rows, positions], self.token_embedding.weight)
+        hidden = self.norm(self.blocks(hidden))
+        return F.linear(hidden[score_mask], self.token_embedding.weight)
 
 
 def reconstruction(model, tokens, mask, time, mask_id):
@@ -359,6 +351,8 @@ def main(argv=None):
     pool_parser = commands.add_parser("generate", help="Infill training blocks with the standard cosine DFM.",
                                       allow_abbrev=False)
     pool_parser.add_argument("--seed", type=int, required=True, help="Use the same seed as the LM training run.")
+    pool_parser.add_argument("--cache-cap", type=int, default=dfm.DEFAULT_CACHE_CAP,
+                             help="Maximum learned prefixes cached per round (default: %(default)s).")
     pool_parser.add_argument("--wall-seconds", type=float, help="Stop the worker after this many seconds.")
     pool_parser.add_argument("--checkpoint-every", type=int, default=50, help="Batches between pool checkpoints.")
     pool_parser.add_argument("--log-every", type=int, default=20, help="Batches between progress lines.")
@@ -375,6 +369,8 @@ def main(argv=None):
             parser.error("Generation seed must be in the range 0 to 2**32 - 1.")
         if args.wall_seconds is not None:
             parser.error("Use python -m dfm generate to supervise a wall-clock deadline.")
+        if args.cache_cap < 0:
+            parser.error("The prefix cache cap must be nonnegative.")
         if min(args.checkpoint_every, args.log_every) < 1 or (args.max_batches is not None and args.max_batches < 1):
             parser.error("Pool checkpoints, progress intervals, and batch limits must be positive.")
     if args.command == "sweep" and (
@@ -444,7 +440,7 @@ def main(argv=None):
     loader_config = {**config, "training": {**config["training"], "batch_size": args.batch_size}}
     tokenizer, loaders = prepare_data(loader_config, split_names=("train",))
     export_pool(model, loaders["train"], tokenizer, device, args.seed, output,
-                checkpoint_every=args.checkpoint_every, log_every=args.log_every,
+                cache_cap=args.cache_cap, checkpoint_every=args.checkpoint_every, log_every=args.log_every,
                 max_batches=args.max_batches)
 
 

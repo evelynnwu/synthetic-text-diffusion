@@ -4,7 +4,7 @@ import numpy as np
 import torch
 from torch.utils.data import ConcatDataset, DataLoader, Sampler
 
-from dfm import LEGACY_POOL_SAMPLER, standard_pool_sampling
+from dfm import standard_pool_sampling
 
 from .data import (
     DEFAULT_TOKENIZER_PATH,
@@ -102,11 +102,8 @@ def prepare_mixed_data(config):
     if sampling is not None:
         if sampling["seed"] != training["seed"]:
             raise ValueError(f"DFM pool seed {sampling['seed']} does not match LM training seed {training['seed']}.")
-        expected = standard_pool_sampling(training["seed"])
-        if sampling["sampler"] == LEGACY_POOL_SAMPLER:
-            expected["sampler"] = LEGACY_POOL_SAMPLER
-        if sampling != expected:
-            raise ValueError("Regenerate this DFM pool with python -m dfm generate to use the standard cosine sampler.")
+        if sampling != standard_pool_sampling(training["seed"]):
+            raise ValueError("Regenerate this DFM pool in a fresh directory with python -m dfm generate.")
     blocks = load_synthetic_blocks(
         synthetic_path,
         data_config["seq_len"],

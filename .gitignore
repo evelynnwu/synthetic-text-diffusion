@@ -4,7 +4,6 @@ __pycache__/
 .venv/
 venv/
 .env
-.ipynb_checkpoints/
 .DS_Store
 Thumbs.db
 .pytest_cache

@@ -5,14 +5,14 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 import numpy as np
 import torch
 from datasets import Dataset
 from transformers import AutoTokenizer, GPT2Config, GPT2LMHeadModel
 
-from dfm import LEGACY_POOL_SAMPLER, baseline as dfm, standard_pool_sampling
+from dfm import baseline as dfm, standard_pool_sampling
 import replicate_babylm as replication
 from gpt2LM import lr_sweep, qqp
 from gpt2LM import train as project_train
@@ -448,42 +448,6 @@ class TrainingTests(unittest.TestCase):
             self.assertTrue((batch["input_ids"][:, -1] == tuned_tokenizer.eos_token_id).all())
             self.assertTrue(batch["input_ids"].eq(tuned_tokenizer.sep_token_id).sum(dim=1).eq(1).all())
 
-    def test_notebook_qqp_reuses_only_complete_length_grouped_runs(self):
-        notebook = json.loads((REPO_ROOT / "train_colab.ipynb").read_text(encoding="utf-8"))
-        source = next(cell["source"] for cell in notebook["cells"] if cell.get("id") == "qqp-runs")
-        for case in ("new", "current", "legacy", "disabled", "incomplete"):
-            with self.subTest(case=case), tempfile.TemporaryDirectory() as directory:
-                root = Path(directory)
-                output = root / "example"
-
-                def write_results(*args):
-                    output.mkdir(exist_ok=True)
-                    (output / "summary.json").write_text(json.dumps({
-                        "test": {"balanced_accuracy": 0.6, "f1": 0.5},
-                    }), encoding="utf-8")
-
-                if case != "new":
-                    write_results()
-                    training = {} if case == "legacy" else {"group_by_length": case != "disabled"}
-                    (output / "config.json").write_text(json.dumps({"training": training}), encoding="utf-8")
-                    (output / "predictions.json").write_text("{}", encoding="utf-8")
-                namespace = {
-                    "json": json, "qqp_dir": root,
-                    "completed_runs": lambda: [("example", Path("pretrained"))],
-                    "complete_run": lambda path: case != "incomplete",
-                }
-                with patch("builtins.print"):
-                    # The notebook dispatches a subprocess; replace it to avoid real training.
-                    dispatch = Mock(side_effect=write_results)
-                    namespace["run_python"] = dispatch
-                    if case in ("legacy", "disabled", "incomplete"):
-                        with self.assertRaisesRegex(ValueError, "fresh directory"):
-                            exec(source, namespace)
-                        dispatch.assert_not_called()
-                    else:
-                        exec(source, namespace)
-                        self.assertEqual(dispatch.call_count, int(case == "new"))
-
     def test_dfm_keeps_context_and_exports_compatible_training_blocks(self):
         tokenizer = load_tokenizer()
         model = dfm.DiscreteFlowModel(len(tokenizer), 128, width=8, layers=1, heads=2).eval()
@@ -532,14 +496,17 @@ class TrainingTests(unittest.TestCase):
                 self.assertTrue((root / "resumed.partial" / "checkpoint.pt").is_file())
                 with self.assertRaisesRegex(ValueError, "different generation settings"):
                     dfm.main([*args, "--seed", "22"])
+                with self.assertRaisesRegex(ValueError, "different generation settings"):
+                    dfm.main([*args, "--cache-cap", "42"])
                 dfm.main(args)
                 self.assertFalse((root / "resumed.partial").exists())
             self.assertEqual({path.name for path in output.iterdir()}, {"config.json", "dfm_train.npy", "summary.json"})
             pool_config_path = output / "config.json"
             pool_config = json.loads(pool_config_path.read_text(encoding="utf-8"))
-            expected = {"mask_rate": 0.32, "temperature": 1.0, "sampler": "sequential_boundary_conditioned",
+            expected = {"mask_rate": 0.32, "temperature": 1.0, "sampler": "sequential_word_joint",
                         "checkpoint_sha256": digest, "seed": 11}
             self.assertEqual({key: pool_config[key] for key in expected}, expected)
+            self.assertEqual(pool_config["cache_cap"], 10_000)
             blocks = np.load(output / "dfm_train.npy", allow_pickle=False)
             np.testing.assert_array_equal(blocks, np.load(resumed / "dfm_train.npy", allow_pickle=False))
             self.assertEqual(blocks.shape, (4, 128))
@@ -570,10 +537,12 @@ class TrainingTests(unittest.TestCase):
                 self.assertEqual(expected, standard_pool_sampling(11))
                 self.assertEqual(mixed_config["data"]["synthetic_sampling"], expected)
                 del mixed_loaders
-                legacy = {**pool_config, "sampler": LEGACY_POOL_SAMPLER}
-                pool_config_path.write_text(json.dumps(legacy), encoding="utf-8")
-                prepare_mixed_data(mixed_config)
-                self.assertEqual(mixed_config["data"]["synthetic_sampling"]["sampler"], LEGACY_POOL_SAMPLER)
+                prepare.reset_mock()
+                alternative = {**pool_config, "sampler": "sequential_boundary_conditioned"}
+                pool_config_path.write_text(json.dumps(alternative), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "Regenerate this DFM pool"):
+                    prepare_mixed_data(mixed_config)
+                prepare.assert_not_called()
 
     def test_dfm_lr_sweep_pairs_variable_validation_across_trials(self):
         tokens = torch.arange(4 * 16).reshape(4, 16) % 29 + 3

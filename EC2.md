@@ -1,11 +1,10 @@
-# Running on EC2 (with the Colab GUI)
+# Running on AWS EC2
 
-How we run training on an AWS `g5.xlarge` (1× A10G, 24 GB), optionally driving it from Colab's
-notebook interface. See `train_colab.ipynb` for the training cells and `README.md` for what each
-command does.
+Run training over SSH on an AWS `g5.xlarge` (1× A10G, 24 GB). The
+[project README](README.md) explains the training commands and replication setup.
 
-**What has run this way:** the official BabyLM replication (pretrained on Colab, QQP fine-tuned on
-EC2: **F1 62.12** vs. 61.67 published) and `gpt2LM` real-only pretraining.
+EC2 runs include `gpt2LM` real-only pretraining and official BabyLM replication QQP
+fine-tuning (**62.12 F1** vs. 61.67 published).
 
 ## One-time setup
 
@@ -14,11 +13,11 @@ EC2: **F1 62.12** vs. 61.67 published) and `gpt2LM` real-only pretraining.
 - **Launch** with:
 
 | Setting       | Value                                                                                                                                                  |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | AMI           | _Deep Learning OSS **Nvidia Driver** AMI GPU PyTorch 2.x (Ubuntu)_.                                                                                    |
 | Instance type | `g5.xlarge`                                                                                                                                            |
-| Key pair      | New, **ED25519**, **.pem** format                                                                                                                      | (I (Evelyn) named my key synthetic-text-diffusion) |
-| Network       | Default VPC, **auto-assign public IP: enable**, security group allowing **SSH (22) from My IP**. Don't open 8888; Jupyter goes through the SSH tunnel. |
+| Key pair      | New, **ED25519**, **.pem** format. The examples use `synthetic-text-diffusion` as the key name.                                                           |
+| Network       | Default VPC, **auto-assign public IP: enable**, security group allowing **SSH (22) from My IP**.                                                         |
 
 - Optional: Billing → Budgets → a monthly cost alert (e.g. $50).
 
@@ -51,7 +50,7 @@ python -c "import torch; print(torch.cuda.get_device_name(0))"
 
 git clone https://<GITHUB_TOKEN>@github.com/evelynnwu/synthetic-text-diffusion.git
 cd synthetic-text-diffusion
-pip install -r requirements.txt jupyter
+pip install -r requirements.txt
 ```
 
 Only for the official QQP replication: the eval code pins packages that conflict with ours, so it
@@ -72,79 +71,38 @@ its own `~/envs/baselines` the same way, and needs a bfloat16 GPU; the A10G qual
 
 1. **Start the instance** in the EC2 console and copy its **public IPv4 address**. It changes on
    every stop/start.
-2. **Mac:** SSH in **with the tunnel**, and keep this window open while Colab is connected:
+2. **Mac:** connect over SSH:
 
    ```sh
-   ssh -i ~/.ssh/synthetic-text-diffusion.pem -L 8888:localhost:8888 ubuntu@<IP>
+   ssh -i ~/.ssh/synthetic-text-diffusion.pem ubuntu@<IP>
    ```
 
-3. **Instance:** start Jupyter inside `tmux`. The AMI installed Jupyter Notebook 6.x, which uses the
-   `NotebookApp` flags; newer Jupyter versions use `ServerApp` instead.
+3. **Instance:** open a `tmux` session for long-running jobs:
+
+   ```sh
+   tmux new -s training
+   ```
+
+4. **Inside `tmux`**, activate the environment and run the job commands below:
 
    ```sh
    source /opt/pytorch/bin/activate
    cd ~/synthetic-text-diffusion
-   tmux new -s jupyter
-   jupyter notebook --no-browser --port=8888 \
-     --NotebookApp.allow_origin='https://colab.research.google.com' \
-     --NotebookApp.port_retries=0
+   nvidia-smi --query-gpu=name,memory.total --format=csv
    ```
 
-   Copy the first URL it prints, `http://localhost:8888/?token=…` (ignore the `127.0.0.1` and
-   `file:///` ones), then detach: **Ctrl-b, then d**.
-
-4. **Colab:** open the notebook → **Connect ▾** (top right) → **Connect to a local runtime** →
-   paste the URL. Check that you're on EC2:
-
-   ```python
-   %cd ~/synthetic-text-diffusion
-   !nvidia-smi --query-gpu=name,memory.total --format=csv
-   ```
-
-To reconnect later: `tmux attach -t jupyter` shows the URL again; reopen the tunnel and reconnect
-Colab.
-
-## Colab cells vs. `tmux`
-
-Both run on the same EC2 GPU and disk; they're two ways of sending commands.
-
-|                                          | Colab cell (`!python ...`)                         | `tmux` on the instance          |
-| ---------------------------------------- | -------------------------------------------------- | ------------------------------- |
-| Use for                                  | Self-test, results table, loss plots, quick checks | **Long jobs:** pretraining, QQP |
-| If the laptop sleeps or the tunnel drops | Colab disconnects and you lose the live output     | Keeps running                   |
-
-`tmux` basics:
-
-```sh
-tmux new -s qqp          # new session; then type the commands (see below)
-# detach: Ctrl-b, then d   (then it's safe to close the terminal or the laptop)
-tmux ls                  # list sessions
-tmux attach -t qqp       # reopen one
-```
-
-Type the job's commands **after** `tmux new` opens the session. Lines pasted in the same block as
-`tmux new` don't reach the new session, which just shows an empty shell.
-
-You can close every terminal **except the tunnel** (while using Colab) and any terminal running a
-job **outside** `tmux`.
-
-## Drive
-
-- **Hosted Colab runtime:** The optional Drive setup stores new runs under
-  `MyDrive/synthetic-text-diffusion/results/` and `qqp/`, with one DFM pool per training seed under `dfm/data/`.
-- **EC2 runtime:** there is no `google.colab`, so **skip every ☁️ Colab only cell** (Drive mount,
-  Secrets, clone/install; you did those on the instance). Results stay on the instance's disk;
-  move files with `scp`/`rsync`.
+Detach with **Ctrl-b, then d**. The job keeps running when SSH disconnects.
+Use `tmux ls` to list sessions and `tmux attach -t training` to reopen one.
 
 ## Copying data
 
-Run these from a **Mac** terminal, not an SSH session.
+Run these from a **Mac** terminal. To use a local replication export, first create `~/replication`
+on the instance and copy the export there.
 
 ```sh
-# Drive → EC2: download the replication/pretrain folder as a zip, then
-scp -i ~/.ssh/synthetic-text-diffusion.pem ~/Downloads/pretrain-*.zip ubuntu@<IP>:~
-# then on the instance:
-mkdir -p ~/replication && unzip -o ~/pretrain-*.zip -d ~/replication && ls ~/replication/pretrain/best_model
+# Mac to EC2
+rsync -avP -e "ssh -i ~/.ssh/synthetic-text-diffusion.pem" \
+  ./replication/pretrain/ ubuntu@<IP>:~/replication/pretrain/
 
 # EC2 → Mac (rsync shows progress and resumes if interrupted)
 rsync -avP -e "ssh -i ~/.ssh/synthetic-text-diffusion.pem" \
@@ -154,8 +112,6 @@ rsync -avP --exclude='best.pt' --exclude='best.tmp' \
   -e "ssh -i ~/.ssh/synthetic-text-diffusion.pem" \
   ubuntu@<IP>:~/synthetic-text-diffusion/gpt2LM/results/ ./gpt2-runs/
 ```
-
-Then upload what you want to keep to `MyDrive/synthetic-text-diffusion/`.
 
 ## Commands
 
@@ -186,9 +142,7 @@ Project QQP automatically groups similar-length training inputs to reduce paddin
 reshuffling each epoch and keeping every pair. No extra CLI flag is needed.
 Development and test predictions retain input order. Check
 `training.group_by_length: true` in each project's QQP `config.json` when comparing
-conditions. For a rerun of an older recipe, use a fresh `--output-dir` (or a fresh
-`qqp_dir` in the notebook). The notebook rejects older or incomplete cached runs.
-Pretraining and the official replication recipe are unaffected.
+conditions. For a rerun of an older recipe, use a fresh `--output-dir`.
 
 - `gpt2LM` run folder contains `config.json`, `metrics.jsonl` with per-epoch losses,
   `best_model/` with the Hugging Face model, and `summary.json`. Use the repo's
@@ -203,11 +157,10 @@ Pretraining and the official replication recipe are unaffected.
 1. Make sure nothing is running: `tmux ls`, `nvidia-smi`.
 2. Copy results off (above).
 3. **Stop** the instance (Instance state → Stop). Running ≈ $1/h; stopped = disk only
-   (100 GB gp3 ≈ $8/month). Files, environments and the repo are kept; `tmux` sessions and Jupyter
-   are not.
+   (100 GB gp3 ≈ $8/month). Files, environments and the repo remain on disk.
 4. **Terminate** only when the project is done (this deletes the disk).
 
-After a restart: new IP, re-run `source /opt/pytorch/bin/activate`, restart Jupyter and the tunnel.
+After a restart, reconnect to the current IP, open a new `tmux` session, and activate the environment.
 If the start fails with `InsufficientInstanceCapacity`, retry in a few minutes.
 
 ## Troubleshooting
@@ -221,7 +174,6 @@ If the start fails with `InsufficientInstanceCapacity`, retry in a few minutes.
 | `Permission denied (publickey)`                   | Use user `ubuntu`, and the key pair chosen at launch.                                                              |
 | `Connection timed out`                            | Security group SSH rule isn't your current IP (changes between networks): edit inbound rule → My IP.               |
 | `UNPROTECTED PRIVATE KEY FILE`                    | `chmod 400 ~/.ssh/synthetic-text-diffusion.pem`                                                                    |
-| Colab won't connect / loops on "Connecting"       | Tunnel window closed, or Jupyter started with the wrong flag style (`NotebookApp` for 6.x, `ServerApp` for newer). |
 | `No module named 'tests.test_training_pipelines'` | Use `python -m unittest discover -s tests`.                                                                        |
-| `Output directory already exists`                 | Runs can't resume; delete or rename that folder and rerun.                                                         |
+| `Output directory already exists`                 | Use a fresh directory for a new run. DFM generation resumes from a partial pool when given the same output path. |
 | `tmux` shows an empty shell                       | Commands were pasted together with `tmux new`; type them inside the session.                                       |

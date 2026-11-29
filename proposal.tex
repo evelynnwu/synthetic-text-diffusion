@@ -147,7 +147,7 @@ We have used ChatGPT for document editing (sanity-checks), literature research, 
 We plan to continue using ChatGPT for these tasks and plan to continue avoiding it for ideation, design, interpretation, and analysis. AI is very efficient at writing code and understanding guidance which we will use so we can focus on high level ideas and reviewing its work.
 
 \section{Thought-Experiment on Compute}
-The earlier real-only runs used widths 256, 320, and 384, with three seeds per width. We used NVIDIA L4 on AWS SageMaker and Google Colab. We recorded 5.16 billable GPU-hours for width 384, 3.7 for width 320, 2.5 for width 256, 5.1 for the separate BabyLM replication pretraining, and 0.5 for QQP fine-tuning and evaluation. This totals about 17 GPU-hours (0 TPU-hours), or about \$19.20 at the AWS reference rate of \$1.127 per L4-hour.
+The earlier real-only runs used widths 256, 320, and 384, with three seeds per width. We used NVIDIA L4 GPUs for these runs. We recorded 5.16 billable GPU-hours for width 384, 3.7 for width 320, 2.5 for width 256, 5.1 for the separate BabyLM replication pretraining, and 0.5 for QQP fine-tuning and evaluation. This totals about 17 GPU-hours (0 TPU-hours), or about \$19.20 at the AWS reference rate of \$1.127 per L4-hour.
 
 The subsequent learning-rate study used seed 11 at each width. The retained width-256 and width-320 runs reached their lowest development loss at epoch 20, and the width-384 run reached it at epoch 17. With more compute, we would train longer to test whether synthetic data reduces overfitting and vary DFM hyperparameters to measure their effect on downstream fine-tuning.
 \clearpage

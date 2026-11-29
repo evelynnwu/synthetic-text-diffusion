@@ -8,8 +8,8 @@ from itertools import accumulate
 import torch
 from transformers.models.gpt2.tokenization_gpt2 import bytes_to_unicode
 
-from dfm import SELECTED_SAMPLING
-from dfm.joint_sampling import draw_joint_spans, span_samples
+from dfm import DEFAULT_CACHE_CAP, SELECTED_SAMPLING
+from dfm.joint_sampling import draw_joint_spans
 
 
 WORD = re.compile(r"[^\W_]+(?:['’][^\W_]+)*")
@@ -85,26 +85,24 @@ def sampling_generators(device, seed):
 
 
 def generate_batches(model, batches, tokenizer, device, seed, *, batch_size, mask_rate=SELECTED_SAMPLING["mask_rate"],
-                     generators=None, stats=None, output_device=None):
+                     cache_cap=DEFAULT_CACHE_CAP, generators=None, stats=None, output_device=None):
     """Infill CPU source batches, keeping both random streams across the input."""
     device = torch.device(device)
     output_device = device if output_device is None else torch.device(output_device)
     token_bytes, classes = vocabulary(tokenizer)
     group_words = partial(word_groups, token_bytes=token_bytes, classes=classes.tolist())
-    temperature = SELECTED_SAMPLING["temperature"]
-    mask_id, pad_id = tokenizer.mask_token_id, tokenizer.pad_token_id
-    scorer = span_samples(model, device, temperature=temperature, mask_id=mask_id, pad_id=pad_id,
-                          batch_size=batch_size, token_classes=classes, stats=stats)
+    classes = classes.to(device)
+    if stats is None:
+        stats = {}
     mask_rng, sampling_rng = generators if generators is not None else sampling_generators(device, seed)
     for source in batches:
         mask, schedule = word_schedule(source, mask_rate, mask_rng, group_words)
+        real, mask = source.to(device), mask.to(device)
         filled = draw_joint_spans(
-            model, source, mask, schedule, temperature=temperature, mask_id=mask_id, pad_id=pad_id,
-            classes=classes, generator=sampling_rng, batch_size=batch_size, device=device, scorer=scorer,
-            stats=stats,
+            model, real, mask, schedule, temperature=SELECTED_SAMPLING["temperature"],
+            mask_id=tokenizer.mask_token_id, pad_id=tokenizer.pad_token_id, classes=classes,
+            generator=sampling_rng, batch_size=batch_size, cache_cap=cache_cap, stats=stats,
         )
-        real, mask = source.cpu(), mask.cpu()
-        filled = filled.cpu()
         if ((filled.ne(real) & ~mask) | classes[filled].ne(classes[real])).any():
             raise RuntimeError("Infill changed a protected position or leading-space class.")
         yield real.to(output_device), filled.to(output_device)
