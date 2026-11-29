@@ -1,0 +1,7 @@
+Saving results to results/width256_seed11_20261129_151726_V2hG7T
+/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:68: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+[2026-11-29 15:17:27 UTC] START: generate pool seed=11 | completed=0/11
+/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:68: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Generating train split: 0 examples [00:00, ? examples/s]Generating train split: 65220 examples [00:00, 432858.85 examples/s]Generating train split: 439545 examples [00:00, 1581280.65 examples/s]Generating train split: 642655 examples [00:00, 1471990.64 examples/s]Generating train split: 996363 examples [00:00, 1542205.01 examples/s]Generating train split: 1104106 examples [00:00, 1282145.29 examples/s]
