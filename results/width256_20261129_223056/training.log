@@ -1,0 +1,269 @@
+Results: results/width256_20261129_223056
+/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:68: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+GPU: NVIDIA A10G
+=== Real-only: width 256, seed 11 ===
+/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:68: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+`loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
+Epoch 1: train loss 4.3174, dev loss 3.7164 (107s)
+Gradient clipping epoch 1 {"clip_total_updates": 948, "clipped_updates": 69, "clip_fraction": 0.07278481012658228, "post_warmup_updates": 448, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 2: train loss 3.4863, dev loss 3.4267 (106s)
+Gradient clipping epoch 2 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 3: train loss 3.3031, dev loss 3.3170 (106s)
+Gradient clipping epoch 3 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 4: train loss 3.2086, dev loss 3.2589 (106s)
+Gradient clipping epoch 4 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 5: train loss 3.1470, dev loss 3.2209 (106s)
+Gradient clipping epoch 5 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 6: train loss 3.1006, dev loss 3.1920 (106s)
+Gradient clipping epoch 6 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 7: train loss 3.0628, dev loss 3.1659 (106s)
+Gradient clipping epoch 7 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 8: train loss 3.0301, dev loss 3.1493 (106s)
+Gradient clipping epoch 8 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 9: train loss 3.0009, dev loss 3.1308 (106s)
+Gradient clipping epoch 9 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 10: train loss 2.9747, dev loss 3.1132 (106s)
+Gradient clipping epoch 10 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 11: train loss 2.9498, dev loss 3.1036 (106s)
+Gradient clipping epoch 11 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 12: train loss 2.9271, dev loss 3.0923 (106s)
+Gradient clipping epoch 12 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 13: train loss 2.9055, dev loss 3.0844 (106s)
+Gradient clipping epoch 13 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 14: train loss 2.8861, dev loss 3.0736 (106s)
+Gradient clipping epoch 14 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 15: train loss 2.8677, dev loss 3.0690 (106s)
+Gradient clipping epoch 15 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 16: train loss 2.8521, dev loss 3.0630 (106s)
+Gradient clipping epoch 16 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 17: train loss 2.8385, dev loss 3.0597 (106s)
+Gradient clipping epoch 17 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 18: train loss 2.8273, dev loss 3.0570 (106s)
+Gradient clipping epoch 18 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 19: train loss 2.8188, dev loss 3.0552 (106s)
+Gradient clipping epoch 19 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 20: train loss 2.8132, dev loss 3.0524 (106s)
+Gradient clipping epoch 20 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+=== Random replacement: width 256, seed 11 ===
+/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:68: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+`loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
+Epoch 1: train loss 4.6966, dev loss 3.8382 (107s)
+Gradient clipping epoch 1 {"clip_total_updates": 948, "clipped_updates": 68, "clip_fraction": 0.07172995780590717, "post_warmup_updates": 448, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 2: train loss 3.9472, dev loss 3.5660 (106s)
+Gradient clipping epoch 2 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 3: train loss 3.7863, dev loss 3.4397 (106s)
+Gradient clipping epoch 3 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 4: train loss 3.7017, dev loss 3.3750 (106s)
+Gradient clipping epoch 4 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 5: train loss 3.6467, dev loss 3.3318 (106s)
+Gradient clipping epoch 5 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 6: train loss 3.6039, dev loss 3.2953 (106s)
+Gradient clipping epoch 6 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 7: train loss 3.5705, dev loss 3.2674 (106s)
+Gradient clipping epoch 7 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 8: train loss 3.5414, dev loss 3.2465 (106s)
+Gradient clipping epoch 8 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 9: train loss 3.5154, dev loss 3.2248 (106s)
+Gradient clipping epoch 9 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 10: train loss 3.4919, dev loss 3.2084 (106s)
+Gradient clipping epoch 10 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 11: train loss 3.4699, dev loss 3.1916 (106s)
+Gradient clipping epoch 11 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 12: train loss 3.4509, dev loss 3.1781 (107s)
+Gradient clipping epoch 12 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 13: train loss 3.4312, dev loss 3.1677 (106s)
+Gradient clipping epoch 13 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 14: train loss 3.4135, dev loss 3.1552 (106s)
+Gradient clipping epoch 14 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 15: train loss 3.3988, dev loss 3.1464 (106s)
+Gradient clipping epoch 15 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 16: train loss 3.3849, dev loss 3.1406 (106s)
+Gradient clipping epoch 16 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 17: train loss 3.3735, dev loss 3.1336 (106s)
+Gradient clipping epoch 17 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 18: train loss 3.3636, dev loss 3.1299 (106s)
+Gradient clipping epoch 18 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 19: train loss 3.3563, dev loss 3.1249 (107s)
+Gradient clipping epoch 19 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 20: train loss 3.3513, dev loss 3.1219 (106s)
+Gradient clipping epoch 20 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+=== Real-only: width 256, seed 22 ===
+/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:68: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+`loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
+Epoch 1: train loss 4.3203, dev loss 3.7090 (106s)
+Gradient clipping epoch 1 {"clip_total_updates": 948, "clipped_updates": 69, "clip_fraction": 0.07278481012658228, "post_warmup_updates": 448, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 2: train loss 3.4867, dev loss 3.4239 (106s)
+Gradient clipping epoch 2 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 3: train loss 3.3039, dev loss 3.3198 (106s)
+Gradient clipping epoch 3 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 4: train loss 3.2104, dev loss 3.2621 (106s)
+Gradient clipping epoch 4 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 5: train loss 3.1491, dev loss 3.2247 (106s)
+Gradient clipping epoch 5 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 6: train loss 3.1027, dev loss 3.1892 (106s)
+Gradient clipping epoch 6 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 7: train loss 3.0647, dev loss 3.1660 (106s)
+Gradient clipping epoch 7 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 8: train loss 3.0323, dev loss 3.1504 (106s)
+Gradient clipping epoch 8 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 9: train loss 3.0033, dev loss 3.1326 (106s)
+Gradient clipping epoch 9 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 10: train loss 2.9766, dev loss 3.1181 (106s)
+Gradient clipping epoch 10 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 11: train loss 2.9522, dev loss 3.1066 (106s)
+Gradient clipping epoch 11 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 12: train loss 2.9293, dev loss 3.0936 (106s)
+Gradient clipping epoch 12 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 13: train loss 2.9079, dev loss 3.0860 (106s)
+Gradient clipping epoch 13 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 14: train loss 2.8881, dev loss 3.0770 (106s)
+Gradient clipping epoch 14 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 15: train loss 2.8704, dev loss 3.0706 (106s)
+Gradient clipping epoch 15 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 16: train loss 2.8543, dev loss 3.0654 (106s)
+Gradient clipping epoch 16 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 17: train loss 2.8407, dev loss 3.0602 (106s)
+Gradient clipping epoch 17 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 18: train loss 2.8295, dev loss 3.0582 (106s)
+Gradient clipping epoch 18 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 19: train loss 2.8213, dev loss 3.0557 (106s)
+Gradient clipping epoch 19 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 20: train loss 2.8155, dev loss 3.0552 (106s)
+Gradient clipping epoch 20 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+=== Random replacement: width 256, seed 22 ===
+/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:68: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+`loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
+Epoch 1: train loss 4.6945, dev loss 3.8338 (107s)
+Gradient clipping epoch 1 {"clip_total_updates": 948, "clipped_updates": 65, "clip_fraction": 0.06856540084388185, "post_warmup_updates": 448, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 2: train loss 3.9443, dev loss 3.5597 (106s)
+Gradient clipping epoch 2 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 3: train loss 3.7847, dev loss 3.4409 (106s)
+Gradient clipping epoch 3 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 4: train loss 3.7007, dev loss 3.3768 (107s)
+Gradient clipping epoch 4 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 5: train loss 3.6455, dev loss 3.3311 (106s)
+Gradient clipping epoch 5 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 6: train loss 3.6044, dev loss 3.2912 (106s)
+Gradient clipping epoch 6 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 7: train loss 3.5698, dev loss 3.2628 (106s)
+Gradient clipping epoch 7 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 8: train loss 3.5409, dev loss 3.2439 (107s)
+Gradient clipping epoch 8 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 9: train loss 3.5145, dev loss 3.2260 (106s)
+Gradient clipping epoch 9 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 10: train loss 3.4919, dev loss 3.2109 (106s)
+Gradient clipping epoch 10 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 11: train loss 3.4700, dev loss 3.1912 (107s)
+Gradient clipping epoch 11 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 12: train loss 3.4505, dev loss 3.1773 (107s)
+Gradient clipping epoch 12 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 13: train loss 3.4317, dev loss 3.1705 (106s)
+Gradient clipping epoch 13 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 14: train loss 3.4139, dev loss 3.1566 (107s)
+Gradient clipping epoch 14 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 15: train loss 3.3990, dev loss 3.1479 (107s)
+Gradient clipping epoch 15 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 16: train loss 3.3849, dev loss 3.1404 (106s)
+Gradient clipping epoch 16 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 17: train loss 3.3735, dev loss 3.1316 (106s)
+Gradient clipping epoch 17 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 18: train loss 3.3634, dev loss 3.1284 (107s)
+Gradient clipping epoch 18 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 19: train loss 3.3564, dev loss 3.1260 (107s)
+Gradient clipping epoch 19 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 20: train loss 3.3507, dev loss 3.1225 (106s)
+Gradient clipping epoch 20 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+=== Real-only: width 256, seed 33 ===
+/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:68: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+`loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
+Epoch 1: train loss 4.3295, dev loss 3.7256 (106s)
+Gradient clipping epoch 1 {"clip_total_updates": 948, "clipped_updates": 73, "clip_fraction": 0.0770042194092827, "post_warmup_updates": 448, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 2: train loss 3.4982, dev loss 3.4334 (106s)
+Gradient clipping epoch 2 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 3: train loss 3.3071, dev loss 3.3152 (106s)
+Gradient clipping epoch 3 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 4: train loss 3.2063, dev loss 3.2470 (106s)
+Gradient clipping epoch 4 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 5: train loss 3.1413, dev loss 3.2125 (106s)
+Gradient clipping epoch 5 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 6: train loss 3.0930, dev loss 3.1818 (106s)
+Gradient clipping epoch 6 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 7: train loss 3.0539, dev loss 3.1511 (106s)
+Gradient clipping epoch 7 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 8: train loss 3.0204, dev loss 3.1317 (106s)
+Gradient clipping epoch 8 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 9: train loss 2.9912, dev loss 3.1169 (106s)
+Gradient clipping epoch 9 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 10: train loss 2.9644, dev loss 3.1017 (106s)
+Gradient clipping epoch 10 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 11: train loss 2.9399, dev loss 3.0886 (106s)
+Gradient clipping epoch 11 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 12: train loss 2.9168, dev loss 3.0754 (106s)
+Gradient clipping epoch 12 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 13: train loss 2.8951, dev loss 3.0691 (106s)
+Gradient clipping epoch 13 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 14: train loss 2.8758, dev loss 3.0614 (106s)
+Gradient clipping epoch 14 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 15: train loss 2.8578, dev loss 3.0553 (106s)
+Gradient clipping epoch 15 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 16: train loss 2.8418, dev loss 3.0485 (106s)
+Gradient clipping epoch 16 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 17: train loss 2.8284, dev loss 3.0452 (106s)
+Gradient clipping epoch 17 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 18: train loss 2.8170, dev loss 3.0423 (106s)
+Gradient clipping epoch 18 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 19: train loss 2.8086, dev loss 3.0403 (106s)
+Gradient clipping epoch 19 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 20: train loss 2.8031, dev loss 3.0407 (106s)
+Gradient clipping epoch 20 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+=== Random replacement: width 256, seed 33 ===
+/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:68: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+`loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
+Epoch 1: train loss 4.6983, dev loss 3.8444 (107s)
+Gradient clipping epoch 1 {"clip_total_updates": 948, "clipped_updates": 70, "clip_fraction": 0.07383966244725738, "post_warmup_updates": 448, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 2: train loss 3.9485, dev loss 3.5605 (106s)
+Gradient clipping epoch 2 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 3: train loss 3.7874, dev loss 3.4407 (107s)
+Gradient clipping epoch 3 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 4: train loss 3.7025, dev loss 3.3733 (107s)
+Gradient clipping epoch 4 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 5: train loss 3.6469, dev loss 3.3302 (107s)
+Gradient clipping epoch 5 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 6: train loss 3.6051, dev loss 3.2983 (107s)
+Gradient clipping epoch 6 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 7: train loss 3.5710, dev loss 3.2661 (107s)
+Gradient clipping epoch 7 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 8: train loss 3.5416, dev loss 3.2469 (107s)
+Gradient clipping epoch 8 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 9: train loss 3.5156, dev loss 3.2255 (106s)
+Gradient clipping epoch 9 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 10: train loss 3.4923, dev loss 3.2128 (107s)
+Gradient clipping epoch 10 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 11: train loss 3.4705, dev loss 3.1970 (107s)
+Gradient clipping epoch 11 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 12: train loss 3.4505, dev loss 3.1804 (107s)
+Gradient clipping epoch 12 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 13: train loss 3.4314, dev loss 3.1681 (106s)
+Gradient clipping epoch 13 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 14: train loss 3.4148, dev loss 3.1574 (107s)
+Gradient clipping epoch 14 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 15: train loss 3.3988, dev loss 3.1496 (107s)
+Gradient clipping epoch 15 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 16: train loss 3.3858, dev loss 3.1435 (107s)
+Gradient clipping epoch 16 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 17: train loss 3.3734, dev loss 3.1362 (107s)
+Gradient clipping epoch 17 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 18: train loss 3.3642, dev loss 3.1307 (107s)
+Gradient clipping epoch 18 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 19: train loss 3.3568, dev loss 3.1287 (107s)
+Gradient clipping epoch 19 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+Epoch 20: train loss 3.3519, dev loss 3.1245 (106s)
+Gradient clipping epoch 20 {"clip_total_updates": 948, "clipped_updates": 0, "clip_fraction": 0.0, "post_warmup_updates": 948, "post_warmup_clipped_updates": 0, "post_warmup_clip_fraction": 0.0}
+All six runs completed. Results: results/width256_20261129_223056
