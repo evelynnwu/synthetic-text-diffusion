@@ -1,0 +1,25 @@
+{
+  "width256_real_rr": [
+    "gpt2LM/results/width256/real/seed11/pretrain/metrics.jsonl",
+    "gpt2LM/results/width256/random15/seed11/pretrain/metrics.jsonl",
+    "gpt2LM/results/width256/real/seed22/pretrain/metrics.jsonl",
+    "gpt2LM/results/width256/random15/seed22/pretrain/metrics.jsonl",
+    "gpt2LM/results/width256/real/seed33/pretrain/metrics.jsonl",
+    "gpt2LM/results/width256/random15/seed33/pretrain/metrics.jsonl"
+  ],
+  "width320_all_conditions": [
+    "gpt2LM/results/width320/random15/seed11/pretrain/metrics.jsonl",
+    "gpt2LM/results/width320/real/seed11/pretrain/metrics.jsonl",
+    "gpt2LM/results/width320/real/seed33/pretrain/metrics.jsonl",
+    "gpt2LM/results/width320/synth30/seed11/pretrain/metrics.jsonl",
+    "gpt2LM/results/width320/synth50/seed11/pretrain/metrics.jsonl",
+    "gpt2LM/results/width320/synth70/seed11/pretrain/metrics.jsonl"
+  ],
+  "width320_learning_rates": [
+    "gpt2LM/research/learning_rates/width320_seed11_lr1.2e-3_cosine/metrics.jsonl",
+    "gpt2LM/research/learning_rates/width320_seed11_lr1.8e-3_cosine/metrics.jsonl",
+    "gpt2LM/research/learning_rates/width320_seed11_lr2.5e-3_cosine/metrics.jsonl",
+    "gpt2LM/research/learning_rates/width320_seed11_lr5e-4_cosine/metrics.jsonl",
+    "gpt2LM/research/learning_rates/width320_seed11_lr8e-4_cosine/metrics.jsonl"
+  ]
+}

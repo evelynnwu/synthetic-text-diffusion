@@ -1,6 +1,6 @@
 {
   "task": "qqp",
-  "base_model": "results/width256_seed11_40epochs_20261130_053013/random15/pretrain/best_model",
+  "base_model": "gpt2LM/results/width256-40/real/seed11/pretrain/best_model",
   "data": {
     "dataset_name": "BabyLM-community/BabyLM-2026-Strict-Evals",
     "revision": "8d52da9424a9ff30b9e8266c4f751aba9c504233",
@@ -17,5 +17,6 @@
     "learning_rate": 3e-05,
     "max_epochs": 10,
     "early_stopping_patience": 2
-  }
+  },
+  "original_base_model": "results/width256_seed11_40epochs_20261130_053013/real/pretrain/best_model"
 }
