@@ -7,7 +7,8 @@ matching pool described below before starting a mixed run. See the
 [AWS EC2 guide](EC2.md) for running over SSH.
 
 ```sh
-python -m gpt2LM.train --width 256 --seed 11 --random-replacement
+python -m gpt2LM.train --width 256 --seed 11 --random-replacement \
+  --output-dir data/gpt2_runs/width256/random15/seed11/pretrain
 python -m gpt2LM.train --width 256 --seed 11 --synthetic dfm/data/pool_cosine32_seed11/dfm_train.npy --synthetic-percent 50
 ```
 
@@ -20,14 +21,15 @@ draw 30%, 50%, or 70% of their blocks from the DFM pool generated with the
 matching LM training seed. Reuse each seed's pool across widths and mixtures.
 All conditions select the checkpoint with the lowest real development loss.
 
-Pass `--synthetic-percent 30`, `50`, or `70` for the sweep. An explicit
-percentage appears in the run name, for example `width256_seed11_synth50`.
+Pass `--synthetic-percent 30`, `50`, or `70` for the sweep. The default is 30%.
 The synthetic file is a nonempty integer NumPy array of shape `(N, 128)` in
 the shared tokenizer's IDs, with every mask filled and no padding. Keep the
 DFM pool metadata beside the array so the launcher can verify the recipe,
 checkpoint, and seed.
 
-Runs write to `gpt2LM/results/` by default. Each run saves its per-epoch
+Runs write to `gpt2LM/results/width<width>/<condition>/seed<seed>/pretrain/`
+by default. The conditions are `real`, `random15`, `synth30`, `synth50`, and
+`synth70`. Each run saves its per-epoch
 losses in `metrics.jsonl`, the selected model's config and weights in
 `best_model/`, and the selected checkpoint's real-text train,
 development, and test losses in `summary.json`. Use a fresh `--output-dir`
@@ -49,8 +51,7 @@ and `1.5e-3` at width 384. These recipes use 500 warmup updates, cosine decay
 to 10% of the peak, global gradient norm clipping at 1.0, and bfloat16
 autocast. Use the same recipe across all conditions and seeds at each width.
 The [learning-rate study](gpt2LM/research/learning_rates/) records the
-real-only results. The retained seed-11 exports are under
-[`gpt2LM/results/`](gpt2LM/results/).
+real-only results and links to the seed-11 exports.
 
 ## Standard DFM generation
 
@@ -87,9 +88,15 @@ records the selection of the cosine checkpoint.
 ## Project QQP fine-tuning
 
 ```sh
-git lfs pull --include="gpt2LM/results/width256_seed11/best_model/model.safetensors"
-python -m gpt2LM.qqp --model gpt2LM/results/width256_seed11 --output-dir results/qqp/width256_seed11
+git lfs pull --include="gpt2LM/results/width256/real/seed11/pretrain/best_model/model.safetensors"
+python -m gpt2LM.qqp --model gpt2LM/results/width256/real/seed11/pretrain --seed 11 \
+  --output-dir data/gpt2_runs/width256/real/seed11/qqp
 ```
+
+Retained QQP results sit in `qqp/` alongside `pretrain/` under each seed
+directory in [`gpt2LM/results/`](gpt2LM/results/).
+The width-320 `random15/seed33` QQP run's pretraining checkpoint is absent
+from the repository.
 
 Pass the run directory or its `best_model/` export. The launcher uses the
 embedded custom tokenizer when present and the pinned shared tokenizer for

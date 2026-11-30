@@ -19,20 +19,21 @@ but no selected checkpoint or test score.
 | 256 | `8e-4` | 20 / 20 | 3.06469 | |
 | 256 | `1.4e-3` | 20 / 20 | 3.05458 | |
 | 256 | `2e-3` | 20 / 20 | **3.05254** | |
-| 256 | `2.8e-3` | 20 / 20 | 3.05278 | [Retained](../../results/width256_seed11/) |
+| 256 | `2.8e-3` | 20 / 20 | 3.05278 | [Rerun](../../results/width256/real/seed11/pretrain/) |
 | 320 | `5e-4` | 20 / 20 | 3.03946 | |
 | 320 | `8e-4` | 19 / 20 | 3.02914 | |
 | 320 | `1.2e-3` | 20 / 20 | 3.01515 | |
 | 320 | `1.8e-3` | 20 / 20 | 3.00782 | |
-| 320 | `2.5e-3` | 20 / 20 | **3.00428** | [Retained](../../results/width320_seed11/) |
+| 320 | `2.5e-3` | 20 / 20 | **3.00428** | [Retained](../../results/width320/real/seed11/pretrain/) |
 | 384 | `5e-4` | 12 / 12 | 3.04025 | Interrupted |
 | 384 | `1e-3` | 18 / 20 | 3.00346 | |
-| 384 | `1.5e-3` | 17 / 20 | **3.00104** | [Retained](../../results/width384_seed11/) |
+| 384 | `1.5e-3` | 17 / 20 | **3.00104** | [Retained](../../results/width384/real/seed11/pretrain/) |
 
-The width-256 `2.8e-3` export was retained by project choice. Its dev loss is
-0.00024 above the `2e-3` minimum from the same seed. The widths used different
-rate grids, so these results describe the tried settings. Estimating a width
-scaling rule would require comparable grids and more seeds.
+The original width-256 `2.8e-3` trial's dev loss is 0.00024 above the `2e-3`
+minimum from the same seed. The export comes from a later run of the same
+recipe. The widths used different rate grids, so these results describe the
+tried settings. Estimating a width scaling rule would require comparable grids
+and more seeds.
 
 Each trial directory sits directly under `learning_rates/` and preserves the
 run config and all available epoch metrics.
@@ -56,7 +57,7 @@ To read the committed records with the same CLI, use `--summary-only` with a
 width and `--output-root gpt2LM/research/learning_rates`.
 
 The retained models are Git LFS exports. Fetch them with
-`git lfs pull --include="gpt2LM/results/**/model.safetensors"`.
+`git lfs pull --include="gpt2LM/results/**/pretrain/best_model/model.safetensors"`.
 Pass a retained run directory to `python -m gpt2LM.qqp --model` for
 fine-tuning. The width configs use the retained recipes for new real-only,
 mixed, and random-replacement runs.

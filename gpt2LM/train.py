@@ -115,20 +115,22 @@ def main():
     seed = training["seed"]
     if not 0 <= seed < 2**32:
         parser.error("Seed must be in the range 0 to 2**32 - 1.")
-    run_name = f"width{args.width}_seed{seed}"
     mixed = data_config.get("synthetic_path") is not None
     replacement = data_config.get("random_replacement_rate", 0)
     if replacement and mixed:
         parser.error("Random replacement and synthetic mixing are separate conditions.")
     if args.synthetic_percent is not None and not mixed:
         parser.error("--synthetic-percent requires --synthetic.")
+    condition = "real"
     if mixed:
         synthetic_percent = args.synthetic_percent or DEFAULT_SYNTHETIC_PERCENT
         data_config["synthetic_percent"] = synthetic_percent
-        run_name += "_mixed" if args.synthetic_percent is None else f"_synth{synthetic_percent}"
+        condition = f"synth{synthetic_percent}"
     elif replacement:
-        run_name += "_random15"
-    output_dir = args.output_dir or PACKAGE_DIR / "results" / run_name
+        condition = "random15"
+    output_dir = args.output_dir or (
+        PACKAGE_DIR / "results" / f"width{args.width}" / condition / f"seed{seed}" / "pretrain"
+    )
     if output_dir.exists():
         parser.error(f"Output directory already exists: {output_dir}")
 

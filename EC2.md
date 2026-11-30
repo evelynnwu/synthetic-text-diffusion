@@ -111,6 +111,8 @@ rsync -avP --exclude='best.pt' --exclude='best.tmp' \
   --exclude='checkpoint_epoch_*.pt' --exclude='checkpoint_epoch_*.tmp' \
   -e "ssh -i ~/.ssh/synthetic-text-diffusion.pem" \
   ubuntu@<IP>:~/synthetic-text-diffusion/gpt2LM/results/ ./gpt2-runs/
+rsync -avP -e "ssh -i ~/.ssh/synthetic-text-diffusion.pem" \
+  ubuntu@<IP>:~/synthetic-text-diffusion/data/gpt2_runs/ ./gpt2-example-runs/
 ```
 
 ## Commands
@@ -124,12 +126,14 @@ default. Use `--no-bf16` with `gpt2LM.train` on CUDA GPUs that lack support.
 python -m unittest discover -s tests -v
 
 # Project pretraining and QQP (use the project environment)
-python -m gpt2LM.train --width 256 --seed 11 --random-replacement
+python -m gpt2LM.train --width 256 --seed 11 --random-replacement \
+  --output-dir data/gpt2_runs/width256/random15/seed11/pretrain
 git lfs pull --include="dfm/results/best_model/model.safetensors"
 python -m dfm generate --seed 11 --output-dir dfm/data/pool_cosine32_seed11 --require-cuda
 python -m gpt2LM.train --width 256 --seed 11 --synthetic dfm/data/pool_cosine32_seed11/dfm_train.npy --synthetic-percent 30
-git lfs pull --include="gpt2LM/results/width256_seed11/best_model/model.safetensors"
-python -m gpt2LM.qqp --model gpt2LM/results/width256_seed11 --output-dir results/qqp/width256_seed11
+git lfs pull --include="gpt2LM/results/width256/real/seed11/pretrain/best_model/model.safetensors"
+python -m gpt2LM.qqp --model gpt2LM/results/width256/real/seed11/pretrain --seed 11 \
+  --output-dir data/gpt2_runs/width256/real/seed11/qqp
 
 # Official replication QQP (eval environment; ~15-45 min on the A10G)
 ~/envs/eval/bin/python replicate_babylm.py qqp ~/babylm-eval \

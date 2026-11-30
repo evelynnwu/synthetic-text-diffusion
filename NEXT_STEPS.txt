@@ -66,5 +66,5 @@ accepts the historical 512 and 768 configs.
     upstream settings, and copied QQP outputs.
 
 [x] Organize learning-rate trial records under the GPT-2 and DFM research
-    folders. Use dfm/results/ for the cosine export and gpt2LM/results/
-    for the retained seed-11 GPT-2 exports.
+    folders. Use dfm/results/ for the cosine export and the GPT-2
+    learning-rate study for links to the retained seed-11 exports.

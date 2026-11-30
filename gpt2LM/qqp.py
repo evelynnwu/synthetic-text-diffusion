@@ -15,7 +15,7 @@ from transformers.trainer_pt_utils import LengthGroupedSampler
 from replicate_babylm import EVAL_DATASET, EVAL_REVISION, download_qqp
 
 from .artifacts import staged_output, unused_directory, write_json, write_jsonl
-from .data import DEFAULT_TOKENIZER_PATH, LEGACY_TOKENIZER_PATH, load_tokenizer
+from .data import DEFAULT_TOKENIZER_PATH, LEGACY_TOKENIZER_PATH, REPO_ROOT, load_tokenizer
 from .model import has_model_export
 
 
@@ -192,6 +192,11 @@ def fine_tune(args):
         model_dir = model_dir / "best_model"
     if not has_model_export(model_dir):
         raise ValueError(f"Expected a GPT-2 export with local model.safetensors in {model_dir}.")
+    base_model = (
+        model_dir.relative_to(REPO_ROOT).as_posix()
+        if model_dir.is_relative_to(REPO_ROOT)
+        else str(model_dir)
+    )
     output = unused_directory(args.output_dir)
     set_seed(args.seed)
     model, tokenizer = load_classifier(model_dir)
@@ -216,7 +221,7 @@ def fine_tune(args):
         (export / "special_tokens_map.json").unlink(missing_ok=True)
         write_json(stage / "config.json", {
             "task": "qqp",
-            "base_model": str(model_dir),
+            "base_model": base_model,
             "data": {
                 "dataset_name": EVAL_DATASET,
                 "revision": snapshot.name,
