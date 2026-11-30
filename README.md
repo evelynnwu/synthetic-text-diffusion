@@ -2,8 +2,8 @@
 
 ## Project model pretraining
 
-Install `requirements.txt`, then run from the repository root. Generate the
-matching pool described below before starting a mixed run. See the
+Install `requirements.txt`, then run from the repository root. Download or
+generate the matching pool described below before starting a mixed run. See the
 [AWS EC2 guide](EC2.md) for running over SSH.
 
 ```sh
@@ -52,6 +52,9 @@ to 10% of the peak, global gradient norm clipping at 1.0, and bfloat16
 autocast. Use the same recipe across all conditions and seeds at each width.
 The [learning-rate study](gpt2LM/research/learning_rates/) records the
 real-only results and links to the seed-11 exports.
+The width-384 matrix reused the real-only seed-11 export from that study.
+The other 14 runs came from SageMaker job `width384-matrix-20261130-035955`
+using [training commit `3b1d649`](https://github.com/evelynnwu/synthetic-text-diffusion/commit/3b1d649e821230f82fecc95ecd4c2571d73cf0e3).
 
 ## Standard DFM generation
 
@@ -68,8 +71,11 @@ python -m dfm sweep --output-dir dfm/data/cosine32_dev --require-cuda
 
 The development sweep compares the changed-token rate and masked perplexity
 ratio, using paired 30% probe masks on original and infilled blocks.
-Generate one train-only pool for each LM seed and reuse it across widths and
-mixture shares.
+Use the [released DFM pools](https://github.com/evelynnwu/synthetic-text-diffusion/releases/tag/pools-width320)
+for the retained width-384 mixed runs. Unpack the archives under `dfm/data/`
+and verify the arrays against the release's SHA-256 manifests. Reuse each
+seed's pool across widths and mixture shares. The loop below regenerates the
+train-only pools for seeds 11, 22, and 33.
 
 ```sh
 for seed in 11 22 33; do
@@ -95,8 +101,6 @@ python -m gpt2LM.qqp --model gpt2LM/results/width256/real/seed11/pretrain --seed
 
 Retained QQP results sit in `qqp/` alongside `pretrain/` under each seed
 directory in [`gpt2LM/results/`](gpt2LM/results/).
-The width-320 `random15/seed33` QQP run's pretraining checkpoint is absent
-from the repository.
 
 Pass the run directory or its `best_model/` export. The launcher uses the
 embedded custom tokenizer when present and the pinned shared tokenizer for
@@ -120,6 +124,15 @@ model on official validation. Outputs include `best_model/` with the
 classifier and tokenizer, `config.json`, `metrics.jsonl`, `summary.json`,
 and `predictions.json`. The summary reports development and test balanced
 accuracy, F1, and class recalls on 0–1 scales, plus confusion matrix counts.
+
+Pass the checkpoint's pretraining seed (`11`, `22`, or `33`) explicitly as
+`--seed` for QQP fine-tuning. The launcher uses a fixed seed for the grouped
+data split so all runs evaluate the same development and test examples.
+The retained width-256 runs match their pretraining seeds. The 15 retained
+width-320 runs used fine-tuning seed 42 and need to be rerun with matched
+seeds before cross-width comparison. The current width-320 records are
+missing their classifier exports. Include `best_model/` with the classifier
+weights and tokenizer when sharing the reruns, as in the width-256 exports.
 
 ## Official BabyLM replication
 

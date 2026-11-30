@@ -11,12 +11,13 @@ Before launching full training
     QQP, keep linked questions together in the train/dev split and
     reserve official validation for final testing.
 
-[ ] Generate one train-only DFM pool for each LM seed (11, 22, and 33)
+[x] Generate one train-only DFM pool for each LM seed (11, 22, and 33)
     from the retained 4.5e-4 cosine checkpoint in dfm/results/ at 32% whole-word masking
     and temperature 1.0, filling one word at a time. Use directories
     dfm/data/pool_cosine32_seed<seed>. Pass the same seed to python -m dfm
     generate and gpt2LM.train. Check pool provenance and decoded infills.
-    Reuse each pool across widths and mixture ratios for its seed.
+    Reuse each pool across widths and mixture ratios for its seed. All three
+    pools are available in the GitHub release pools-width320.
 
 [ ] Smoke-test the random baseline and mixed training. Use
     --random-replacement for 15% uniform input replacement from the
@@ -31,12 +32,13 @@ Fetch the Git LFS weights on each runner before loading checkpoints.
 [x] Share the real-only seed-11 checkpoints selected in the GPT-2
     learning-rate study for widths 256, 320, and 384.
 
-[ ] Complete the tuned experiment for widths 256, 320, and 384 and seeds
-    11, 22, and 33. Train the remaining real-only runs, random replacement,
-    and DFM mixtures at 30%, 50%, and 70%. Use the default training recipe
-    for each width across all conditions and seeds. Match initialization,
-    token and update budgets, and early-stopping rules across conditions for
-    each width and seed.
+[x] Complete the tuned width-320 and width-384 pretraining matrices across
+    all five conditions and seeds 11, 22, and 33.
+
+[ ] Complete the width-256 DFM mixtures at 30%, 50%, and 70% for seeds
+    11, 22, and 33. Use the default width-256 training recipe and match
+    initialization, token and update budgets, and early-stopping rules to
+    the completed real-only and random-replacement runs for each seed.
 
 [ ] Fine-tune the selected checkpoints on QQP and report final balanced
     accuracy, F1, class recall, and confusion matrices. Summarize paired
@@ -46,6 +48,11 @@ Fetch the Git LFS weights on each runner before loading checkpoints.
     verify training.group_by_length is true in each run config. Use fresh
     QQP output directories for older runs. Measure GPU epoch time and
     development accuracy in a pilot before the full sweep.
+    Pass the pretraining seed explicitly as --seed (11, 22, or 33).
+    Rerun all 15 width-320 QQP runs with matched seeds and retain their
+    classifier exports in best_model/. Finish QQP for the width-256 DFM
+    mixtures and all width-384 conditions. The width-256 real-only and
+    random-replacement QQP runs already use matched seeds and include weights.
 
 Poster and submission
 
