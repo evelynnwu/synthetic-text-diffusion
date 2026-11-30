@@ -1,20 +1,36 @@
-"""Sample the boundary-conditioned joint of a whole word with cached rejection."""
+"""Memory-bounded version of dfm.joint_sampling.
+
+Two changes, both described in the DFM pool memory fix plan:
+
+1. CompactPrefixDistribution stores the model's float32 probabilities as they arrive and only the
+   restricted weights, instead of three float64 arrays. Weights and the cumulative sum are rebuilt
+   in float64 when needed, so every draw and every mass matches PrefixDistribution exactly.
+2. capped_completions stops adding prefixes to a round's cache once it holds cache_cap of them.
+   Proposals keep starting from the frozen cache, so each valid completion is still accepted with
+   probability proportional to its joint probability. Below the cap, draws are identical.
+"""
 
 import numpy as np
 import torch
 
 
-class PrefixDistribution:
+class CompactPrefixDistribution:
     def __init__(self, token_ids, probabilities):
         self.token_ids = token_ids
-        self.probabilities = probabilities.astype(np.float64)
-        self.weights = self.probabilities.copy()
-        self.cumulative = None
+        # The model's probabilities are float32, so keeping them as float32 loses nothing.
+        self.probabilities = probabilities if probabilities.dtype == np.float32 else probabilities.astype(np.float64)
+        self.restricted = {}
+
+    @property
+    def weights(self):
+        weights = self.probabilities.astype(np.float64)
+        for index, weight in self.restricted.items():
+            weights[index] = weight
+        return weights
 
     def sample(self, rng, *, unconditional=False):
-        if self.cumulative is None:
-            self.cumulative = self.weights.cumsum()
-        mass = self.cumulative[-1]
+        cumulative = self.weights.cumsum()
+        mass = cumulative[-1]
         draw = rng.random()
         if unconditional:
             if draw >= mass:
@@ -23,18 +39,18 @@ class PrefixDistribution:
             if mass <= 0:
                 raise ValueError("A masked word has no probability mass satisfying its boundary classes.")
             draw *= mass
-        return int(self.token_ids[self.cumulative.searchsorted(draw, side="right")])
+        return int(self.token_ids[cumulative.searchsorted(draw, side="right")])
 
     def restrict(self, token, mass):
-        index = self.token_ids.searchsorted(token)
-        self.weights[index] = self.probabilities[index] * mass
-        self.cumulative = None
+        index = int(self.token_ids.searchsorted(token))
+        self.restricted[index] = np.float64(self.probabilities[index]) * mass
         return self.weights.sum()
 
 
-def conditioned_completions(roots, lengths, evaluate, rng, batch_size):
-    """Reject invalid suffixes, caching and removing their mass from future proposals."""
+def capped_completions(roots, lengths, evaluate, rng, batch_size, *, cache_cap, stats):
+    """dfm.joint_sampling.conditioned_completions with at most cache_cap learned prefixes cached."""
     cache = {(lane,): root for lane, root in enumerate(roots)}
+    learned_cached = 0
     completed = {}
     while len(completed) < len(roots):
         remaining = [lane for lane in range(len(roots)) if lane not in completed]
@@ -47,10 +63,6 @@ def conditioned_completions(roots, lengths, evaluate, rng, batch_size):
                     key += (cache[key].sample(rng),)
                 queue.append((copy, key))
 
-        # Each proposal starts from the same cached frontier. At every newly encountered
-        # prefix it either draws a valid next token or rejects, using the original mass.
-        # Thus each valid completion has its original joint weight divided by the same
-        # frontier mass. Removing newly discovered invalid mass keeps that invariant.
         learned = {}
         successes = {}
         while queue:
@@ -77,8 +89,14 @@ def conditioned_completions(roots, lengths, evaluate, rng, batch_size):
         for key in sorted(learned, key=len):
             if key[0] in completed:
                 continue
+            # A frozen cache keeps every cached weight equal to its token's probability times the
+            # mass below it, so proposals stay exact; only the frontier stops growing.
+            if learned_cached >= cache_cap or key[:-1] not in cache:
+                stats["capped"] = True
+                continue
             distribution = learned[key]
             cache[key] = distribution
+            learned_cached += 1
             mass = distribution.weights.sum()
             prefix = key
             while len(prefix) > 1:
@@ -86,13 +104,14 @@ def conditioned_completions(roots, lengths, evaluate, rng, batch_size):
                 prefix = prefix[:-1]
             if mass <= 0:
                 raise ValueError("A masked word has no probability mass satisfying its boundary classes.")
+        stats["peak_cached"] = max(stats.get("peak_cached", 0), learned_cached)
     return [completed[lane] for lane in range(len(roots))]
 
 
 @torch.inference_mode()
 def draw_joint_spans(model, tokens, mask, schedule, *, temperature, mask_id, pad_id, classes, generator,
-                     batch_size):
-    """Draw from the conditioned word joint, committing one word at a time per block."""
+                     batch_size, cache_cap, stats):
+    """dfm.joint_sampling.draw_joint_spans with compact prefixes and a per-round cache cap."""
     device = tokens.device
     allowed = [(classes == lexical_class).nonzero(as_tuple=True)[0] for lexical_class in (0, 1)]
     allowed_cpu = [ids.cpu().numpy() for ids in allowed]
@@ -128,7 +147,7 @@ def draw_joint_spans(model, tokens, mask, schedule, *, temperature, mask_id, pad
         for row_batch in torch.tensor(rows, device=device).split(batch_size):
             for lane, probabilities in distributions(result[row_batch], remaining[row_batch], lane_at[row_batch]):
                 legal = allowed_cpu[source_classes[lane, starts[lane]]]
-                roots[lane] = PrefixDistribution(legal, probabilities[legal])
+                roots[lane] = CompactPrefixDistribution(legal, probabilities[legal])
 
         def evaluate(prefixes):
             scored = [None] * len(prefixes)
@@ -150,10 +169,15 @@ def draw_joint_spans(model, tokens, mask, schedule, *, temperature, mask_id, pad
                 counts = remaining[context_rows] - torch.tensor(offsets, device=device)
                 for index, probabilities in distributions(context, counts, scored_at):
                     legal = allowed_cpu[source_classes[lanes[index], positions[index]]]
-                    scored[start + index] = PrefixDistribution(legal, probabilities[legal])
+                    scored[start + index] = CompactPrefixDistribution(legal, probabilities[legal])
             return scored
 
-        completions = conditioned_completions(roots, lengths, evaluate, rng, batch_size)
+        round_stats = {}
+        completions = capped_completions(
+            roots, lengths, evaluate, rng, batch_size, cache_cap=cache_cap, stats=round_stats,
+        )
+        stats["capped_rounds"] = stats.get("capped_rounds", 0) + bool(round_stats.get("capped"))
+        stats["peak_cached"] = max(stats.get("peak_cached", 0), round_stats.get("peak_cached", 0))
         commit_rows, commit_positions, commit_tokens = [], [], []
         for (row, start, size), chosen in zip(round_spans, completions, strict=True):
             commit_rows.extend([row] * size)

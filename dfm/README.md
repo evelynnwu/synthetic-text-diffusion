@@ -32,6 +32,20 @@ and `summary.json` together. Mixed training verifies each DFM pool's seed,
 sampler, mask rate, temperature, and checkpoint hash. CUDA runs sample in
 float16 and CPU runs sample in float32.
 
+Generation keeps the compact prefix cache from `pool-memory-fix`. The
+default is 10,000 learned prefixes per round. Use `--cache-cap` to adjust
+it. Once the cache fills, sampling continues with the existing entries and
+the same whole-word distribution. The cap bounds cache growth. Rejection
+sampling may still need many attempts for unlikely words.
+
+Generation streams the pool to `<output-dir>.partial` and checkpoints both
+random streams every 50 batches. Rerun the same command to resume from the
+last checkpoint. `--checkpoint-every` changes the interval and
+`--max-batches` pauses after saving a checkpoint. With `--wall-seconds`, an
+external timer can stop the worker and the default checkpoint interval is
+one batch. Use a fresh output directory for a partial pool from an older
+export format or a different sampler.
+
 ## Evaluate on development blocks
 
 ```sh
