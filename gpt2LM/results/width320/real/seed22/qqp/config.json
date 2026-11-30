@@ -1,0 +1,21 @@
+{
+  "task": "qqp",
+  "base_model": "gpt2LM/results/width320/real/seed22/pretrain/best_model",
+  "data": {
+    "dataset_name": "BabyLM-community/BabyLM-2026-Strict-Evals",
+    "revision": "8d52da9424a9ff30b9e8266c4f751aba9c504233",
+    "split_seed": 42,
+    "train_pairs": 9000,
+    "dev_pairs": 1000,
+    "test_pairs": 20215,
+    "seq_len": 128
+  },
+  "training": {
+    "seed": 42,
+    "batch_size": 32,
+    "group_by_length": true,
+    "learning_rate": 3e-05,
+    "max_epochs": 10,
+    "early_stopping_patience": 2
+  }
+}

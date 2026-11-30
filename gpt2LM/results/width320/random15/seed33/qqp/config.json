@@ -1,6 +1,6 @@
 {
   "task": "qqp",
-  "base_model": "/home/ubuntu/synthetic-text-diffusion/gpt2LM/results/width320_seed33_random15/best_model",
+  "base_model": "gpt2LM/results/width320/random15/seed33/pretrain/best_model",
   "data": {
     "dataset_name": "BabyLM-community/BabyLM-2026-Strict-Evals",
     "revision": "8d52da9424a9ff30b9e8266c4f751aba9c504233",

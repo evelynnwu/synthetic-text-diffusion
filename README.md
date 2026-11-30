@@ -95,8 +95,6 @@ python -m gpt2LM.qqp --model gpt2LM/results/width256/real/seed11/pretrain --seed
 
 Retained QQP results sit in `qqp/` alongside `pretrain/` under each seed
 directory in [`gpt2LM/results/`](gpt2LM/results/).
-The width-320 `random15/seed33` QQP run's pretraining checkpoint is absent
-from the repository.
 
 Pass the run directory or its `best_model/` export. The launcher uses the
 embedded custom tokenizer when present and the pinned shared tokenizer for
