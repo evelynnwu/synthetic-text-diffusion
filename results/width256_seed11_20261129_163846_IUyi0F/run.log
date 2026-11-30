@@ -1,0 +1,57 @@
+Saving results to results/width256_seed11_20261129_163846_IUyi0F
+/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:68: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+[2026-11-29 16:38:48 UTC] START: generate pool seed=11 | completed=0/11
+/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:68: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+DFM generation: 121,269 blocks total
+DFM: 32/121,269 blocks (0.0%) | elapsed 0.1 min | 10.65 blocks/s | ETA 189.8 min
+DFM: 1,472/121,269 blocks (1.2%) | elapsed 1.1 min | 22.93 blocks/s | ETA 87.1 min
+DFM: 2,816/121,269 blocks (2.3%) | elapsed 2.1 min | 22.14 blocks/s | ETA 89.2 min
+DFM: 4,384/121,269 blocks (3.6%) | elapsed 3.1 min | 23.35 blocks/s | ETA 83.4 min
+DFM: 6,016/121,269 blocks (5.0%) | elapsed 4.1 min | 24.21 blocks/s | ETA 79.4 min
+DFM: 7,648/121,269 blocks (6.3%) | elapsed 5.1 min | 24.78 blocks/s | ETA 76.4 min
+DFM: 9,696/121,269 blocks (8.0%) | elapsed 6.2 min | 26.25 blocks/s | ETA 70.8 min
+DFM: 12,384/121,269 blocks (10.2%) | elapsed 7.2 min | 28.83 blocks/s | ETA 63.0 min
+DFM: 15,136/121,269 blocks (12.5%) | elapsed 8.2 min | 30.89 blocks/s | ETA 57.3 min
+DFM: 16,800/121,269 blocks (13.9%) | elapsed 9.2 min | 30.51 blocks/s | ETA 57.1 min
+DFM: 19,296/121,269 blocks (15.9%) | elapsed 10.2 min | 31.58 blocks/s | ETA 53.8 min
+DFM: 21,952/121,269 blocks (18.1%) | elapsed 11.2 min | 32.70 blocks/s | ETA 50.6 min
+DFM: 24,352/121,269 blocks (20.1%) | elapsed 12.2 min | 33.27 blocks/s | ETA 48.5 min
+DFM: 27,008/121,269 blocks (22.3%) | elapsed 13.2 min | 34.08 blocks/s | ETA 46.1 min
+DFM: 29,536/121,269 blocks (24.4%) | elapsed 14.2 min | 34.62 blocks/s | ETA 44.2 min
+DFM: 32,224/121,269 blocks (26.6%) | elapsed 15.2 min | 35.29 blocks/s | ETA 42.1 min
+DFM: 34,880/121,269 blocks (28.8%) | elapsed 16.2 min | 35.82 blocks/s | ETA 40.2 min
+DFM: 37,376/121,269 blocks (30.8%) | elapsed 17.2 min | 36.15 blocks/s | ETA 38.7 min
+DFM: 39,680/121,269 blocks (32.7%) | elapsed 18.2 min | 36.26 blocks/s | ETA 37.5 min
+DFM: 42,144/121,269 blocks (34.8%) | elapsed 19.2 min | 36.51 blocks/s | ETA 36.1 min
+DFM: 44,416/121,269 blocks (36.6%) | elapsed 20.2 min | 36.56 blocks/s | ETA 35.0 min
+DFM: 46,688/121,269 blocks (38.5%) | elapsed 21.3 min | 36.61 blocks/s | ETA 34.0 min
+DFM: 49,312/121,269 blocks (40.7%) | elapsed 22.3 min | 36.92 blocks/s | ETA 32.5 min
+DFM: 51,168/121,269 blocks (42.2%) | elapsed 23.3 min | 36.66 blocks/s | ETA 31.9 min
+DFM: 53,024/121,269 blocks (43.7%) | elapsed 24.3 min | 36.41 blocks/s | ETA 31.2 min
+DFM: 53,536/121,269 blocks (44.1%) | elapsed 25.4 min | 35.10 blocks/s | ETA 32.2 min
+DFM: 54,848/121,269 blocks (45.2%) | elapsed 26.4 min | 34.58 blocks/s | ETA 32.0 min
+DFM: 56,288/121,269 blocks (46.4%) | elapsed 27.5 min | 34.17 blocks/s | ETA 31.7 min
+DFM: 57,632/121,269 blocks (47.5%) | elapsed 28.5 min | 33.75 blocks/s | ETA 31.4 min
+DFM: 59,296/121,269 blocks (48.9%) | elapsed 29.5 min | 33.53 blocks/s | ETA 30.8 min
+DFM: 61,056/121,269 blocks (50.3%) | elapsed 30.5 min | 33.37 blocks/s | ETA 30.1 min
+DFM: 62,496/121,269 blocks (51.5%) | elapsed 31.5 min | 33.05 blocks/s | ETA 29.6 min
+DFM: 63,904/121,269 blocks (52.7%) | elapsed 32.5 min | 32.75 blocks/s | ETA 29.2 min
+DFM: 65,344/121,269 blocks (53.9%) | elapsed 33.5 min | 32.48 blocks/s | ETA 28.7 min
+DFM: 67,296/121,269 blocks (55.5%) | elapsed 34.5 min | 32.47 blocks/s | ETA 27.7 min
+DFM: 69,088/121,269 blocks (57.0%) | elapsed 35.6 min | 32.38 blocks/s | ETA 26.9 min
+DFM: 70,592/121,269 blocks (58.2%) | elapsed 36.6 min | 32.17 blocks/s | ETA 26.3 min
+DFM: 71,680/121,269 blocks (59.1%) | elapsed 37.6 min | 31.79 blocks/s | ETA 26.0 min
+DFM: 73,248/121,269 blocks (60.4%) | elapsed 38.6 min | 31.63 blocks/s | ETA 25.3 min
+DFM: 74,784/121,269 blocks (61.7%) | elapsed 39.6 min | 31.46 blocks/s | ETA 24.6 min
+DFM: 76,288/121,269 blocks (62.9%) | elapsed 40.6 min | 31.30 blocks/s | ETA 24.0 min
+DFM: 77,280/121,269 blocks (63.7%) | elapsed 41.7 min | 30.86 blocks/s | ETA 23.8 min
+DFM: 78,688/121,269 blocks (64.9%) | elapsed 42.7 min | 30.69 blocks/s | ETA 23.1 min
+DFM: 80,064/121,269 blocks (66.0%) | elapsed 43.7 min | 30.51 blocks/s | ETA 22.5 min
+DFM: 81,536/121,269 blocks (67.2%) | elapsed 44.7 min | 30.37 blocks/s | ETA 21.8 min
+DFM: 82,720/121,269 blocks (68.2%) | elapsed 45.8 min | 30.13 blocks/s | ETA 21.3 min
+DFM: 84,256/121,269 blocks (69.5%) | elapsed 46.8 min | 30.02 blocks/s | ETA 20.5 min
+DFM: 85,888/121,269 blocks (70.8%) | elapsed 48.6 min | 29.44 blocks/s | ETA 20.0 min
+DFM: 85,920/121,269 blocks (70.9%) | elapsed 51.3 min | 27.94 blocks/s | ETA 21.1 min
+DFM: 85,952/121,269 blocks (70.9%) | elapsed 53.1 min | 26.98 blocks/s | ETA 21.8 min

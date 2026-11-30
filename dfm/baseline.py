@@ -327,6 +327,11 @@ def export_pool(model, training, tokenizer, device, seed, output):
     with staged_output(output) as stage:
         pool = np.lib.format.open_memmap(stage / "dfm_train.npy", mode="w+", dtype=np.int32, shape=shape)
         offset, changed = 0, 0
+        # DFM generation progress logging
+        import time
+        started = time.monotonic()
+        last_report = started
+        print(f"DFM generation: {shape[0]:,} blocks total", flush=True)
         try:
             for real, generated in generate_batches(model, train_loader, tokenizer, device, seed,
                                                     batch_size=train_loader.batch_size):
@@ -334,6 +339,19 @@ def export_pool(model, training, tokenizer, device, seed, output):
                 pool[offset:end] = generated.cpu().numpy()
                 changed += real.ne(generated).sum().item()
                 offset = end
+                now = time.monotonic()
+                if offset == len(real) or now - last_report >= 60 or offset == shape[0]:
+                    elapsed = now - started
+                    rate = offset / max(elapsed, 1e-9)
+                    eta = (shape[0] - offset) / max(rate, 1e-9)
+                    print(
+                        f"DFM: {offset:,}/{shape[0]:,} blocks "
+                        f"({100 * offset / shape[0]:.1f}%) | "
+                        f"elapsed {elapsed / 60:.1f} min | "
+                        f"{rate:.2f} blocks/s | ETA {eta / 60:.1f} min",
+                        flush=True,
+                    )
+                    last_report = now
             pool.flush()
         finally:
             del pool
