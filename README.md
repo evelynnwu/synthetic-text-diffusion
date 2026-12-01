@@ -214,3 +214,14 @@ The saved QQP run is in `replication/qqp/`, with `config.json`, `summary.json`,
   `trainer.py`. The current DFM trainer replaced that loop, and
   `gpt2LM/data.py` carries forward the BabyLM splitting and packing logic
   added to the prototype. [Course assignment](https://www.mlcourse.org/10423/hw2) · [Prototype commit](https://github.com/evelynnwu/synthetic-text-diffusion/commit/c5341718229ad6e00a27c431f2e643f71470fe80)
+
+## Width-256 synthetic results
+
+The nine synthetic pretraining runs and their QQP exports are stored in
+`gpt2LM/results/width256/synth{30,50,70}/seed{11,22,33}/{pretrain,qqp}/`.
+The original batch provenance (source commits, environments, training logs,
+and pool metadata) remains under
+`results/width256_synthetic_20261130_195026_kJdTfT/` and
+`results/qqp256_synthetic_20261201_013218_m1moaX/`. Each batch includes
+`run_locations.json` mapping its original run paths to the current layout.
+Historical paths inside logs and provenance files are retained unchanged.

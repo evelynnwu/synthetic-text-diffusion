@@ -1,0 +1,137 @@
+Pretraining source: results/width256_synthetic_20261130_195026_kJdTfT
+QQP results: /home/ubuntu/synthetic-text-diffusion/results/qqp256_synthetic_20261201_013218_m1moaX
+=== QQP: width256_seed11_synth30 ===
+/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:68: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Some weights of GPT2ForSequenceClassification were not initialized from the model checkpoint at /home/ubuntu/synthetic-text-diffusion/results/width256_synthetic_20261130_195026_kJdTfT/width256_seed11_synth30/best_model and are newly initialized: ['score.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+The new embeddings will be initialized from a multivariate normal distribution that has old embeddings' mean and covariance. As described in this article: https://nlp.stanford.edu/~johnhew/vocab-expansion.html. To disable this, use `mean_resizing=False`
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 331.24it/s]
+Epoch 1: development balanced accuracy 0.6294
+Epoch 2: development balanced accuracy 0.6557
+Epoch 3: development balanced accuracy 0.6762
+Epoch 4: development balanced accuracy 0.6572
+Epoch 5: development balanced accuracy 0.6942
+Epoch 6: development balanced accuracy 0.6770
+Epoch 7: development balanced accuracy 0.7004
+Epoch 8: development balanced accuracy 0.7130
+Epoch 9: development balanced accuracy 0.7055
+Epoch 10: development balanced accuracy 0.6955
+=== QQP: width256_seed11_synth50 ===
+/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:68: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Some weights of GPT2ForSequenceClassification were not initialized from the model checkpoint at /home/ubuntu/synthetic-text-diffusion/results/width256_synthetic_20261130_195026_kJdTfT/width256_seed11_synth50/best_model and are newly initialized: ['score.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+The new embeddings will be initialized from a multivariate normal distribution that has old embeddings' mean and covariance. As described in this article: https://nlp.stanford.edu/~johnhew/vocab-expansion.html. To disable this, use `mean_resizing=False`
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 2539.69it/s]
+Epoch 1: development balanced accuracy 0.6304
+Epoch 2: development balanced accuracy 0.6420
+Epoch 3: development balanced accuracy 0.6623
+Epoch 4: development balanced accuracy 0.6541
+Epoch 5: development balanced accuracy 0.6719
+Epoch 6: development balanced accuracy 0.6754
+Epoch 7: development balanced accuracy 0.6863
+Epoch 8: development balanced accuracy 0.6960
+Epoch 9: development balanced accuracy 0.6945
+Epoch 10: development balanced accuracy 0.6914
+=== QQP: width256_seed11_synth70 ===
+/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:68: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Some weights of GPT2ForSequenceClassification were not initialized from the model checkpoint at /home/ubuntu/synthetic-text-diffusion/results/width256_synthetic_20261130_195026_kJdTfT/width256_seed11_synth70/best_model and are newly initialized: ['score.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+The new embeddings will be initialized from a multivariate normal distribution that has old embeddings' mean and covariance. As described in this article: https://nlp.stanford.edu/~johnhew/vocab-expansion.html. To disable this, use `mean_resizing=False`
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 2429.37it/s]
+Epoch 1: development balanced accuracy 0.6268
+Epoch 2: development balanced accuracy 0.6434
+Epoch 3: development balanced accuracy 0.6594
+Epoch 4: development balanced accuracy 0.6442
+Epoch 5: development balanced accuracy 0.6804
+Epoch 6: development balanced accuracy 0.6795
+Epoch 7: development balanced accuracy 0.6782
+=== QQP: width256_seed22_synth30 ===
+/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:68: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Some weights of GPT2ForSequenceClassification were not initialized from the model checkpoint at /home/ubuntu/synthetic-text-diffusion/results/width256_synthetic_20261130_195026_kJdTfT/width256_seed22_synth30/best_model and are newly initialized: ['score.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+The new embeddings will be initialized from a multivariate normal distribution that has old embeddings' mean and covariance. As described in this article: https://nlp.stanford.edu/~johnhew/vocab-expansion.html. To disable this, use `mean_resizing=False`
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 2306.46it/s]
+Epoch 1: development balanced accuracy 0.5883
+Epoch 2: development balanced accuracy 0.6242
+Epoch 3: development balanced accuracy 0.6433
+Epoch 4: development balanced accuracy 0.6427
+Epoch 5: development balanced accuracy 0.6625
+Epoch 6: development balanced accuracy 0.6596
+Epoch 7: development balanced accuracy 0.6617
+=== QQP: width256_seed22_synth50 ===
+/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:68: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Some weights of GPT2ForSequenceClassification were not initialized from the model checkpoint at /home/ubuntu/synthetic-text-diffusion/results/width256_synthetic_20261130_195026_kJdTfT/width256_seed22_synth50/best_model and are newly initialized: ['score.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+The new embeddings will be initialized from a multivariate normal distribution that has old embeddings' mean and covariance. As described in this article: https://nlp.stanford.edu/~johnhew/vocab-expansion.html. To disable this, use `mean_resizing=False`
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 2422.35it/s]
+Epoch 1: development balanced accuracy 0.5936
+Epoch 2: development balanced accuracy 0.6407
+Epoch 3: development balanced accuracy 0.6506
+Epoch 4: development balanced accuracy 0.6425
+Epoch 5: development balanced accuracy 0.6641
+Epoch 6: development balanced accuracy 0.6702
+Epoch 7: development balanced accuracy 0.6799
+Epoch 8: development balanced accuracy 0.6861
+Epoch 9: development balanced accuracy 0.6986
+Epoch 10: development balanced accuracy 0.6901
+=== QQP: width256_seed22_synth70 ===
+/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:68: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Some weights of GPT2ForSequenceClassification were not initialized from the model checkpoint at /home/ubuntu/synthetic-text-diffusion/results/width256_synthetic_20261130_195026_kJdTfT/width256_seed22_synth70/best_model and are newly initialized: ['score.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+The new embeddings will be initialized from a multivariate normal distribution that has old embeddings' mean and covariance. As described in this article: https://nlp.stanford.edu/~johnhew/vocab-expansion.html. To disable this, use `mean_resizing=False`
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 2420.26it/s]
+Epoch 1: development balanced accuracy 0.6003
+Epoch 2: development balanced accuracy 0.6287
+Epoch 3: development balanced accuracy 0.6423
+Epoch 4: development balanced accuracy 0.6341
+Epoch 5: development balanced accuracy 0.6611
+Epoch 6: development balanced accuracy 0.6698
+Epoch 7: development balanced accuracy 0.6707
+Epoch 8: development balanced accuracy 0.6697
+Epoch 9: development balanced accuracy 0.6609
+=== QQP: width256_seed33_synth30 ===
+/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:68: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Some weights of GPT2ForSequenceClassification were not initialized from the model checkpoint at /home/ubuntu/synthetic-text-diffusion/results/width256_synthetic_20261130_195026_kJdTfT/width256_seed33_synth30/best_model and are newly initialized: ['score.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+The new embeddings will be initialized from a multivariate normal distribution that has old embeddings' mean and covariance. As described in this article: https://nlp.stanford.edu/~johnhew/vocab-expansion.html. To disable this, use `mean_resizing=False`
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 2404.99it/s]
+Epoch 1: development balanced accuracy 0.5645
+Epoch 2: development balanced accuracy 0.6469
+Epoch 3: development balanced accuracy 0.6577
+Epoch 4: development balanced accuracy 0.6713
+Epoch 5: development balanced accuracy 0.6453
+Epoch 6: development balanced accuracy 0.6679
+=== QQP: width256_seed33_synth50 ===
+/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:68: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Some weights of GPT2ForSequenceClassification were not initialized from the model checkpoint at /home/ubuntu/synthetic-text-diffusion/results/width256_synthetic_20261130_195026_kJdTfT/width256_seed33_synth50/best_model and are newly initialized: ['score.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+The new embeddings will be initialized from a multivariate normal distribution that has old embeddings' mean and covariance. As described in this article: https://nlp.stanford.edu/~johnhew/vocab-expansion.html. To disable this, use `mean_resizing=False`
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 2406.37it/s]
+Epoch 1: development balanced accuracy 0.5606
+Epoch 2: development balanced accuracy 0.6341
+Epoch 3: development balanced accuracy 0.6388
+Epoch 4: development balanced accuracy 0.6602
+Epoch 5: development balanced accuracy 0.6408
+Epoch 6: development balanced accuracy 0.6493
+=== QQP: width256_seed33_synth70 ===
+/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:68: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Some weights of GPT2ForSequenceClassification were not initialized from the model checkpoint at /home/ubuntu/synthetic-text-diffusion/results/width256_synthetic_20261130_195026_kJdTfT/width256_seed33_synth70/best_model and are newly initialized: ['score.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+The new embeddings will be initialized from a multivariate normal distribution that has old embeddings' mean and covariance. As described in this article: https://nlp.stanford.edu/~johnhew/vocab-expansion.html. To disable this, use `mean_resizing=False`
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 2366.99it/s]
+Epoch 1: development balanced accuracy 0.5516
+Epoch 2: development balanced accuracy 0.6362
+Epoch 3: development balanced accuracy 0.6538
+Epoch 4: development balanced accuracy 0.6511
+Epoch 5: development balanced accuracy 0.6526
+All nine QQP runs completed.
+Results: /home/ubuntu/synthetic-text-diffusion/results/qqp256_synthetic_20261201_013218_m1moaX
