@@ -1,0 +1,1 @@
+0a3949f1dcbc5c7251a1d2cd4267021e530ef28b19c7b506b96167c778a4e84d  /home/ubuntu/synthetic-text-diffusion/dfm/data/uploaded_pools_LEhcUv/archive11_33/pool_cosine32_seed33/dfm_train.npy

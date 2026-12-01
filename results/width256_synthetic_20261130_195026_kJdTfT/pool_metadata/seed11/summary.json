@@ -1,0 +1,6 @@
+{
+  "blocks": 121269,
+  "train_changed_token_rate": 0.27086651112403004,
+  "capped_rounds": 61,
+  "peak_cached_prefixes": 10000
+}

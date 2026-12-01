@@ -1,0 +1,14 @@
+{
+  "base_model": "dfm/results",
+  "split": "train",
+  "batch_size": 32,
+  "sampling_precision": "float16",
+  "mask_rate": 0.32,
+  "temperature": 1.0,
+  "sampler": "sequential_word_joint",
+  "checkpoint_sha256": "45cec32be47c40250ff4853a63e24b5079ea94637c538c4800302d6e7072b5d7",
+  "seed": 11,
+  "generator": "pool_memory_fix",
+  "cache_cap": 10000,
+  "resumes": 0
+}
