@@ -56,8 +56,8 @@ python -m gpt2LM.lr_sweep --width 384 --rates 1e-3 1.5e-3
 To read the committed records with the same CLI, use `--summary-only` with a
 width and `--output-root gpt2LM/research/learning_rates`.
 
-The retained models are Git LFS exports. Fetch them with
-`git lfs pull --include="gpt2LM/results/**/pretrain/best_model/model.safetensors"`.
+Fetch the retained pretraining weights with
+`python fetch_weights.py "gpt2LM/results/*/pretrain/best_model/model.safetensors"`.
 Pass a retained run directory to `python -m gpt2LM.qqp --model` for
 fine-tuning. The width configs use the retained recipes for new real-only,
 mixed, and random-replacement runs.

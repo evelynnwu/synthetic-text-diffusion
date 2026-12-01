@@ -304,7 +304,8 @@ def load_standard_model(device, *, dtype=None):
     export = model_dir / "best_model"
     weights_path = export / "model.safetensors"
     if not weights_path.is_file():
-        raise FileNotFoundError(f"Fetch the standard DFM weights with git lfs pull: {weights_path}")
+        checkpoint = weights_path.relative_to(REPO_ROOT).as_posix()
+        raise FileNotFoundError(f"Fetch the standard DFM weights with python fetch_weights.py {checkpoint}")
     digest = hashlib.sha256()
     with weights_path.open("rb") as weights:
         checked = os.fstat(weights.fileno())

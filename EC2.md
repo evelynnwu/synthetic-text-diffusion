@@ -119,6 +119,8 @@ rsync -avP -e "ssh -i ~/.ssh/synthetic-text-diffusion.pem" \
 
 The project recipes for widths 256, 320, and 384 use bfloat16 autocast by
 default. Use `--no-bf16` with `gpt2LM.train` on CUDA GPUs that lack support.
+For the checkpoint download commands, install the GitHub CLI on the instance
+and sign in with `gh auth login` using an account with repository access.
 
 ```sh
 # Self-test (by folder; `-m unittest tests.test_training_pipelines` can pick up a
@@ -128,10 +130,10 @@ python -m unittest discover -s tests -v
 # Project pretraining and QQP (use the project environment)
 python -m gpt2LM.train --width 256 --seed 11 --random-replacement \
   --output-dir data/gpt2_runs/width256/random15/seed11/pretrain
-git lfs pull --include="dfm/results/best_model/model.safetensors"
+python fetch_weights.py dfm/results/best_model/model.safetensors
 python -m dfm generate --seed 11 --output-dir dfm/data/pool_cosine32_seed11 --require-cuda
 python -m gpt2LM.train --width 256 --seed 11 --synthetic dfm/data/pool_cosine32_seed11/dfm_train.npy --synthetic-percent 30
-git lfs pull --include="gpt2LM/results/width256/real/seed11/pretrain/best_model/model.safetensors"
+python fetch_weights.py gpt2LM/results/width256/real/seed11/pretrain/best_model/model.safetensors
 python -m gpt2LM.qqp --model gpt2LM/results/width256/real/seed11/pretrain --seed 11 \
   --output-dir data/gpt2_runs/width256/real/seed11/qqp
 

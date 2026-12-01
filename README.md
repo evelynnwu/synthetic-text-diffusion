@@ -1,5 +1,23 @@
 # synthetic-text-diffusion
 
+## Download model weights
+
+The published GPT-2 and DFM weights are available in the
+[model weights release](https://github.com/evelynnwu/synthetic-text-diffusion/releases/tag/model-weights).
+Install the GitHub CLI and sign in with `gh auth login` using a GitHub account
+with access to the repository. Run these commands from the repository root.
+
+```sh
+python fetch_weights.py dfm/results/best_model/model.safetensors
+python fetch_weights.py --all
+```
+
+Use a checkpoint path for a single download or `--all` for all 62 files
+(2.37 GB). The script checks the SHA-256 in
+[weights_manifest.json](weights_manifest.json) before placing each weight file
+beside its tracked model config. The two official BabyLM replication
+checkpoints still use Git LFS.
+
 ## Project model pretraining
 
 Install `requirements.txt`, then run from the repository root. Download or
@@ -42,9 +60,8 @@ when opening it.
 Share each run's `best_model/`, `config.json`, `metrics.jsonl`, and
 `summary.json`, plus the shared `tokenizer/` directory once. Runs configured
 with a custom tokenizer include its files in `best_model/`.
-The exported weights use Git LFS. Run `git lfs pull` if a
-clone contains only pointers. The runner uses a system temporary directory
-for the working checkpoint and removes it after loading the selected model.
+The runner uses a system temporary directory for the working checkpoint and
+removes it after loading the selected model.
 
 The default GPT-2 peaks are `2.8e-3` at width 256, `2.5e-3` at width 320,
 and `1.5e-3` at width 384. These recipes use 500 warmup updates, cosine decay
@@ -65,7 +82,7 @@ draws each word jointly while preserving the original BPE span and each
 piece's leading-space class.
 
 ```sh
-git lfs pull --include="dfm/results/best_model/model.safetensors"
+python fetch_weights.py dfm/results/best_model/model.safetensors
 python -m dfm sweep --output-dir dfm/data/cosine32_dev --require-cuda
 ```
 
@@ -94,7 +111,7 @@ records the selection of the cosine checkpoint.
 ## Project QQP fine-tuning
 
 ```sh
-git lfs pull --include="gpt2LM/results/width256/real/seed11/pretrain/best_model/model.safetensors"
+python fetch_weights.py gpt2LM/results/width256/real/seed11/pretrain/best_model/model.safetensors
 python -m gpt2LM.qqp --model gpt2LM/results/width256/real/seed11/pretrain --seed 11 \
   --output-dir data/gpt2_runs/width256/real/seed11/qqp
 ```

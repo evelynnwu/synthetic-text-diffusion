@@ -11,7 +11,7 @@ The standard is the seed-42 epoch-19 cosine checkpoint trained at peak LR
 Generation verifies the retained checkpoint's SHA-256 before loading it.
 
 ```sh
-git lfs pull --include="dfm/results/best_model/model.safetensors"
+python fetch_weights.py dfm/results/best_model/model.safetensors
 python -m dfm generate --seed 11 --output-dir dfm/data/pool_cosine32_seed11 --require-cuda
 python -m gpt2LM.train --width 256 --seed 11 \
   --synthetic dfm/data/pool_cosine32_seed11/dfm_train.npy --synthetic-percent 30

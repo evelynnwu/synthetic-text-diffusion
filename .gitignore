@@ -13,3 +13,8 @@ Thumbs.db
 /dfm/data/
 .upstream/
 wandb/
+
+# Model weights distributed through GitHub Releases
+/gpt2LM/results/**/model.safetensors
+/dfm/results/**/model.safetensors
+/dfm/research/**/model.safetensors

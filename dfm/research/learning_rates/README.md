@@ -45,4 +45,4 @@ python -m dfm lr-sweep --rates 4.5e-4 6e-4 --max-grad-norm 3 --output-dir dfm/da
 ```
 
 Fetch the retained research export with
-`git lfs pull --include="dfm/results/best_model/model.safetensors"`.
+`python fetch_weights.py dfm/results/best_model/model.safetensors`.
