@@ -96,11 +96,12 @@ Use `tmux ls` to list sessions and `tmux attach -t training` to reopen one.
 
 ## Copying data
 
-Run these from a **Mac** terminal. To use a local replication export, first create `~/replication`
-on the instance and copy the export there.
+Run these from a **Mac** terminal. To copy the retained replication pretraining
+export, restore its weights locally and create `~/replication` on the instance.
 
 ```sh
 # Mac to EC2
+python fetch_weights.py replication/pretrain/best_model/model.safetensors
 rsync -avP -e "ssh -i ~/.ssh/synthetic-text-diffusion.pem" \
   ./replication/pretrain/ ubuntu@<IP>:~/replication/pretrain/
 

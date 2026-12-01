@@ -18,3 +18,5 @@ wandb/
 /gpt2LM/results/**/model.safetensors
 /dfm/results/**/model.safetensors
 /dfm/research/**/model.safetensors
+/replication/pretrain/best_model/model.safetensors
+/replication/qqp/best.pt

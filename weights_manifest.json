@@ -249,6 +249,14 @@
     "gpt2LM/results/width384/synth70/seed33/pretrain/best_model/model.safetensors": {
       "sha256": "f16618471559418b70734a6a37d6151c13aa57d19007b496c9357457861420ef",
       "size": 55377264
+    },
+    "replication/pretrain/best_model/model.safetensors": {
+      "sha256": "bd066f956b14167d183086e17b0f1375bf2bbb3aca09c8cc8b9177a307eec1de",
+      "size": 393716352
+    },
+    "replication/qqp/best.pt": {
+      "sha256": "4a64df89f84d1021496ddbd7769bd8d3cc57b22f5e60f5ea20d8c8aebb345103",
+      "size": 396117267
     }
   }
 }

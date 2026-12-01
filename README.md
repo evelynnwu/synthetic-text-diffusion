@@ -2,7 +2,7 @@
 
 ## Download model weights
 
-The published GPT-2 and DFM weights are available in the
+The published GPT-2, DFM, and BabyLM replication weights are available in the
 [model weights release](https://github.com/evelynnwu/synthetic-text-diffusion/releases/tag/model-weights).
 Install the GitHub CLI and sign in with `gh auth login` using a GitHub account
 with access to the repository. Run these commands from the repository root.
@@ -12,11 +12,10 @@ python fetch_weights.py dfm/results/best_model/model.safetensors
 python fetch_weights.py --all
 ```
 
-Use a checkpoint path for a single download or `--all` for all 62 files
-(2.37 GB). The script checks the SHA-256 in
+Use a checkpoint path for a single download or `--all` for all 64 files
+(3.16 GB). The script checks the SHA-256 in
 [weights_manifest.json](weights_manifest.json) before placing each weight file
-beside its tracked model config. The two official BabyLM replication
-checkpoints still use Git LFS.
+beside its tracked model config.
 
 ## Project model pretraining
 
@@ -183,6 +182,12 @@ defaults to pretraining seed 42 because the upstream default draws a seed
 randomly. The second command uses the official QQP train and validation
 files and checkpoint selection by F1. The launcher prints the reproduced
 and published F1 scores on the same 0–100 scale.
+
+Restore the retained pretraining weights and QQP classifier from the release.
+
+```sh
+python fetch_weights.py replication/pretrain/best_model/model.safetensors replication/qqp/best.pt
+```
 
 The saved replication pretraining run is in `replication/pretrain/`, with
 `config.json`, `metrics.jsonl`, and `summary.json`. Its `best_model/` export
