@@ -150,8 +150,20 @@
       "sha256": "afd96f28d317d0c3f7d333814dfc10fae0aba7d730c84908549e4c99976fdf37",
       "size": 55377264
     },
+    "gpt2LM/results_v2/width384/synth30/seed22/pretrain/best_model/model.safetensors": {
+      "sha256": "6c58e1f504654540eb6d8c0b18cf61a11dd7aef2be3dce3f436e7f80d3e9f9de",
+      "size": 55377264
+    },
+    "gpt2LM/results_v2/width384/synth30/seed33/pretrain/best_model/model.safetensors": {
+      "sha256": "565a2eedd5efd5a309e99251352ede615b3dd2717ece0019a67a18de8702ce61",
+      "size": 55377264
+    },
     "gpt2LM/results_v2/width384/synth50/seed11/pretrain/best_model/model.safetensors": {
       "sha256": "4a3df8109ef12e7fa2f3ce0264e54cf7046286150f3c243ea20123b5b807a16d",
+      "size": 55377264
+    },
+    "gpt2LM/results_v2/width384/synth70/seed11/pretrain/best_model/model.safetensors": {
+      "sha256": "11dacc5e913095ff57d13a9838103412a00845e824804018aee428c883c7a24a",
       "size": 55377264
     }
   }

@@ -331,13 +331,13 @@
         },
         "synth70": {
           "baseline": "../../results/width384/synth70/seed11/pretrain",
-          "selected_rate": null,
-          "selected_run": null,
+          "selected_rate": "0.00273757500",
+          "selected_run": "../../results_v2/width384/synth70/seed11/pretrain",
           "trials": [
             {
               "peak_lr": "0.0018",
               "run": "width384/synth70/lr-0.0018",
-              "decision": "pending",
+              "decision": "rejected",
               "epochs_run": 20,
               "selected_epoch": 20,
               "best_dev_loss": 3.090880530152591
@@ -345,7 +345,7 @@
             {
               "peak_lr": "0.00207",
               "run": "width384/synth70/lr-0.00207",
-              "decision": "pending",
+              "decision": "rejected",
               "epochs_run": 20,
               "selected_epoch": 20,
               "best_dev_loss": 3.0906074907149894
@@ -353,10 +353,26 @@
             {
               "peak_lr": "0.0023805",
               "run": "width384/synth70/lr-0.0023805",
-              "decision": "pending",
+              "decision": "rejected",
               "epochs_run": 20,
               "selected_epoch": 20,
               "best_dev_loss": 3.0902355624602147
+            },
+            {
+              "peak_lr": "0.002737575",
+              "run": "../../results_v2/width384/synth70/seed11/pretrain",
+              "decision": "selected",
+              "epochs_run": 20,
+              "selected_epoch": 20,
+              "best_dev_loss": 3.088513814844459
+            },
+            {
+              "peak_lr": "0.00314821125",
+              "run": "width384/synth70/lr-0.00314821125",
+              "decision": "rejected",
+              "epochs_run": 20,
+              "selected_epoch": 20,
+              "best_dev_loss": 3.08894481012005
             }
           ]
         }
@@ -364,9 +380,9 @@
     }
   },
   "counts": {
-    "completed_seed11_trials": 29,
-    "new_trial_folders": 20,
-    "referenced_finalized_trials": 9
+    "completed_seed11_trials": 31,
+    "new_trial_folders": 21,
+    "referenced_finalized_trials": 10
   },
   "clipping_rechecks": "clipping_rechecks.json"
 }

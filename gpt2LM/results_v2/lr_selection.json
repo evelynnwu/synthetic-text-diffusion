@@ -464,10 +464,16 @@
               "real_dev_loss": 2.9855998238121924
             },
             "22": {
-              "status": "checkpoint_pending"
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 2.9831018591105303
             },
             "33": {
-              "status": "checkpoint_pending"
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 2.983982246063947
             }
           }
         },
@@ -504,8 +510,8 @@
           }
         },
         "synth70": {
-          "selected_rate": null,
-          "seed11_dev_loss": null,
+          "selected_rate": "0.00273757500",
+          "seed11_dev_loss": 3.088513814844459,
           "seed11_trials": [
             {
               "rate": "0.00180",
@@ -524,23 +530,38 @@
               "dev_loss": 3.0902355624602147,
               "selected_epoch": 20,
               "improved": true
+            },
+            {
+              "rate": "0.00273757500",
+              "dev_loss": 3.088513814844459,
+              "selected_epoch": 20,
+              "improved": true
+            },
+            {
+              "rate": "0.0031482112500",
+              "dev_loss": 3.08894481012005,
+              "selected_epoch": 20,
+              "improved": false
             }
           ],
           "seeds": {
             "11": {
-              "status": "selection_pending"
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.088513814844459
             },
             "22": {
-              "status": "selection_pending"
+              "status": "checkpoint_pending"
             },
             "33": {
-              "status": "selection_pending"
+              "status": "checkpoint_pending"
             }
           }
         }
       }
     }
   },
-  "finalized_runs": 38,
+  "finalized_runs": 41,
   "total_runs": 45
 }
