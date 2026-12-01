@@ -5,12 +5,12 @@ cd "$(dirname "$0")"
 source /opt/pytorch/bin/activate
 export PYTHONUNBUFFERED=1
 
-PRETRAIN_ROOT="results/width256_synthetic_20261130_195026_kJdTfT"
+PRETRAIN_ROOT="gpt2LM/results/width256"
 
 # Verify all nine completed exports before starting.
 for seed in 11 22 33; do
   for percent in 30 50 70; do
-    model="$PRETRAIN_ROOT/width256_seed${seed}_synth${percent}"
+    model="$PRETRAIN_ROOT/synth${percent}/seed${seed}/pretrain"
 
     for file in summary.json best_model/config.json best_model/model.safetensors; do
       [[ -f "$model/$file" ]] || {
@@ -44,7 +44,7 @@ for seed in 11 22 33; do
     echo "=== QQP: $name ==="
 
     python -m gpt2LM.qqp \
-      --model "$PRETRAIN_ROOT/$name" \
+      --model "$PRETRAIN_ROOT/synth${percent}/seed${seed}/pretrain" \
       --seed "$seed" \
       --output-dir "$QQP_ROOT/$name"
   done

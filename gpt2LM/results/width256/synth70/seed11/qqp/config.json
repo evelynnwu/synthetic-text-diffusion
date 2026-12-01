@@ -1,6 +1,6 @@
 {
   "task": "qqp",
-  "base_model": "results/width256_synthetic_20261130_195026_kJdTfT/width256_seed22_synth70/best_model",
+  "base_model": "gpt2LM/results/width256/synth70/seed11/pretrain/best_model",
   "data": {
     "dataset_name": "BabyLM-community/BabyLM-2026-Strict-Evals",
     "revision": "8d52da9424a9ff30b9e8266c4f751aba9c504233",
@@ -11,7 +11,7 @@
     "seq_len": 128
   },
   "training": {
-    "seed": 22,
+    "seed": 11,
     "batch_size": 32,
     "group_by_length": true,
     "learning_rate": 3e-05,

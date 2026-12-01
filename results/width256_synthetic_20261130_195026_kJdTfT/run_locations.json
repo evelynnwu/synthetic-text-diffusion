@@ -1,0 +1,11 @@
+{
+  "results/width256_synthetic_20261130_195026_kJdTfT/width256_seed11_synth30": "gpt2LM/results/width256/synth30/seed11/pretrain",
+  "results/width256_synthetic_20261130_195026_kJdTfT/width256_seed11_synth50": "gpt2LM/results/width256/synth50/seed11/pretrain",
+  "results/width256_synthetic_20261130_195026_kJdTfT/width256_seed11_synth70": "gpt2LM/results/width256/synth70/seed11/pretrain",
+  "results/width256_synthetic_20261130_195026_kJdTfT/width256_seed22_synth30": "gpt2LM/results/width256/synth30/seed22/pretrain",
+  "results/width256_synthetic_20261130_195026_kJdTfT/width256_seed22_synth50": "gpt2LM/results/width256/synth50/seed22/pretrain",
+  "results/width256_synthetic_20261130_195026_kJdTfT/width256_seed22_synth70": "gpt2LM/results/width256/synth70/seed22/pretrain",
+  "results/width256_synthetic_20261130_195026_kJdTfT/width256_seed33_synth30": "gpt2LM/results/width256/synth30/seed33/pretrain",
+  "results/width256_synthetic_20261130_195026_kJdTfT/width256_seed33_synth50": "gpt2LM/results/width256/synth50/seed33/pretrain",
+  "results/width256_synthetic_20261130_195026_kJdTfT/width256_seed33_synth70": "gpt2LM/results/width256/synth70/seed33/pretrain"
+}
