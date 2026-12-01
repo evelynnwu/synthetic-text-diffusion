@@ -6,7 +6,7 @@
   "widths": {
     "256": {
       "augmentation_job": "synthetic-text-diffusion-w256-aug-lr-1201-082445-r1",
-      "status_at_snapshot": "InProgress",
+      "status_at_snapshot": "Completed",
       "conditions": {
         "real": {
           "baseline": "../../results/width256/real/seed11/pretrain",
@@ -367,5 +367,6 @@
     "completed_seed11_trials": 29,
     "new_trial_folders": 20,
     "referenced_finalized_trials": 9
-  }
+  },
+  "clipping_rechecks": "clipping_rechecks.json"
 }

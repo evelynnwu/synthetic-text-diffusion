@@ -8,7 +8,7 @@
   "widths": {
     "256": {
       "job": "synthetic-text-diffusion-w256-aug-lr-1201-082445-r1",
-      "job_status_at_snapshot": "InProgress",
+      "job_status_at_snapshot": "Completed",
       "conditions": {
         "real": {
           "selected_rate": "0.00392",
@@ -142,10 +142,16 @@
               "real_dev_loss": 3.1002856577631728
             },
             "22": {
-              "status": "checkpoint_pending"
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.091943978303875
             },
             "33": {
-              "status": "checkpoint_pending"
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.083486958323076
             }
           }
         },
@@ -174,10 +180,16 @@
               "real_dev_loss": 3.1568783203326753
             },
             "22": {
-              "status": "checkpoint_pending"
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.14518779795483
             },
             "33": {
-              "status": "checkpoint_pending"
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.142197198585451
             }
           }
         }
@@ -529,6 +541,6 @@
       }
     }
   },
-  "finalized_runs": 34,
+  "finalized_runs": 38,
   "total_runs": 45
 }
