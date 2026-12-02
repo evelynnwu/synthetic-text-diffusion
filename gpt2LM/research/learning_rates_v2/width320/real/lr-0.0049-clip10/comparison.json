@@ -1,0 +1,23 @@
+{
+  "width": 320,
+  "condition": "real",
+  "seed": 11,
+  "peak_lr": 0.0049,
+  "baseline_lr": 0.0035,
+  "baseline_dev_loss": 3.001545887563584,
+  "baseline_clipped_updates": 54,
+  "baseline_total_updates": 18960,
+  "baseline_post_warmup_clipped_updates": 0,
+  "baseline_post_warmup_updates": 18460,
+  "max_grad_norm": 10.0,
+  "epochs_run": 13,
+  "best_epoch": 10,
+  "best_dev_loss": 3.067219185671542,
+  "dev_loss_change": 0.06567329810795774,
+  "clipped_updates": 1619,
+  "clip_total_updates": 12324,
+  "post_warmup_clipped_updates": 1619,
+  "post_warmup_updates": 11824,
+  "beats_lower_lr": false,
+  "meets_clipping_target": false
+}

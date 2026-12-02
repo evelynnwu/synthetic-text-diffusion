@@ -1,0 +1,567 @@
+{
+  "selection_seed": 11,
+  "replication_seeds": [
+    22,
+    33
+  ],
+  "max_epochs": 20,
+  "widths": {
+    "256": {
+      "job": "synthetic-text-diffusion-w256-aug-lr-1201-082445-r1",
+      "job_status_at_snapshot": "Completed",
+      "conditions": {
+        "real": {
+          "selected_rate": "0.00392",
+          "seed11_dev_loss": 3.050719055097382,
+          "seed11_trials": [],
+          "seeds": {
+            "11": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.050719055097382
+            },
+            "22": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.038117348171233
+            },
+            "33": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.0341872599454542
+            }
+          }
+        },
+        "random15": {
+          "selected_rate": "0.00392",
+          "seed11_dev_loss": 3.108746682614148,
+          "seed11_trials": [
+            {
+              "rate": "0.00392",
+              "dev_loss": 3.108746682614148,
+              "selected_epoch": 20,
+              "improved": true
+            },
+            {
+              "rate": "0.0049000",
+              "dev_loss": 3.1137516198400865,
+              "selected_epoch": 18,
+              "improved": false
+            }
+          ],
+          "seeds": {
+            "11": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.108746682614148
+            },
+            "22": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.1224256351988493
+            },
+            "33": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.1258971136717593
+            }
+          }
+        },
+        "synth30": {
+          "selected_rate": "0.0045080",
+          "seed11_dev_loss": 3.0569704152551593,
+          "seed11_trials": [
+            {
+              "rate": "0.00392",
+              "dev_loss": 3.068087974818625,
+              "selected_epoch": 20,
+              "improved": true
+            },
+            {
+              "rate": "0.0045080",
+              "dev_loss": 3.0569704152551593,
+              "selected_epoch": 20,
+              "improved": true
+            },
+            {
+              "rate": "0.005635000",
+              "dev_loss": 3.161535292324166,
+              "selected_epoch": 9,
+              "improved": false
+            }
+          ],
+          "seeds": {
+            "11": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.0569704152551593
+            },
+            "22": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 13,
+              "real_dev_loss": 3.1006964022621886
+            },
+            "33": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 14,
+              "real_dev_loss": 3.098969532039255
+            }
+          }
+        },
+        "synth50": {
+          "selected_rate": "0.00392",
+          "seed11_dev_loss": 3.1002856577631728,
+          "seed11_trials": [
+            {
+              "rate": "0.00392",
+              "dev_loss": 3.1002856577631728,
+              "selected_epoch": 20,
+              "improved": true
+            },
+            {
+              "rate": "0.0049000",
+              "dev_loss": 3.100730931426506,
+              "selected_epoch": 18,
+              "improved": false
+            }
+          ],
+          "seeds": {
+            "11": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.1002856577631728
+            },
+            "22": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.091943978303875
+            },
+            "33": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.083486958323076
+            }
+          }
+        },
+        "synth70": {
+          "selected_rate": "0.00392",
+          "seed11_dev_loss": 3.1568783203326753,
+          "seed11_trials": [
+            {
+              "rate": "0.00392",
+              "dev_loss": 3.1568783203326753,
+              "selected_epoch": 20,
+              "improved": true
+            },
+            {
+              "rate": "0.0045080",
+              "dev_loss": 3.1577743114017487,
+              "selected_epoch": 20,
+              "improved": false
+            }
+          ],
+          "seeds": {
+            "11": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.1568783203326753
+            },
+            "22": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.14518779795483
+            },
+            "33": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.142197198585451
+            }
+          }
+        }
+      }
+    },
+    "320": {
+      "job": "synthetic-text-diffusion-w320-aug-lr-1201-082445-r1",
+      "job_status_at_snapshot": "Completed",
+      "conditions": {
+        "real": {
+          "selected_rate": "0.0035",
+          "seed11_dev_loss": 3.001545887563584,
+          "seed11_trials": [],
+          "seeds": {
+            "11": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.001545887563584
+            },
+            "22": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 19,
+              "real_dev_loss": 3.0023952046493307
+            },
+            "33": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 19,
+              "real_dev_loss": 3.002654694181367
+            }
+          }
+        },
+        "random15": {
+          "selected_rate": "0.0025",
+          "seed11_dev_loss": 3.0586858234312317,
+          "seed11_trials": [
+            {
+              "rate": "0.0035",
+              "dev_loss": 3.065631346443529,
+              "selected_epoch": 20,
+              "improved": false
+            }
+          ],
+          "seeds": {
+            "11": {
+              "status": "finalized",
+              "source": "retained",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.0586858234312317
+            },
+            "22": {
+              "status": "finalized",
+              "source": "retained",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.0604375813602887
+            },
+            "33": {
+              "status": "finalized",
+              "source": "retained",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.059229960966535
+            }
+          }
+        },
+        "synth30": {
+          "selected_rate": "0.004375",
+          "seed11_dev_loss": 3.0087991481747016,
+          "seed11_trials": [
+            {
+              "rate": "0.0035",
+              "dev_loss": 3.010828538679741,
+              "selected_epoch": 20,
+              "improved": true
+            },
+            {
+              "rate": "0.004375",
+              "dev_loss": 3.0087991481747016,
+              "selected_epoch": 19,
+              "improved": true
+            },
+            {
+              "rate": "0.00503125",
+              "dev_loss": 3.0562911723050004,
+              "selected_epoch": 13,
+              "improved": false
+            }
+          ],
+          "seeds": {
+            "11": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 19,
+              "real_dev_loss": 3.0087991481747016
+            },
+            "22": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 14,
+              "real_dev_loss": 3.0436889289884466
+            },
+            "33": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 18,
+              "real_dev_loss": 3.021677071693883
+            }
+          }
+        },
+        "synth50": {
+          "selected_rate": "0.0025",
+          "seed11_dev_loss": 3.0491509740467078,
+          "seed11_trials": [
+            {
+              "rate": "0.0035",
+              "dev_loss": 3.050629879764251,
+              "selected_epoch": 20,
+              "improved": false
+            }
+          ],
+          "seeds": {
+            "11": {
+              "status": "finalized",
+              "source": "retained",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.0491509740467078
+            },
+            "22": {
+              "status": "finalized",
+              "source": "retained",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.0494443480740268
+            },
+            "33": {
+              "status": "finalized",
+              "source": "retained",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.047485446272036
+            }
+          }
+        },
+        "synth70": {
+          "selected_rate": "0.0025",
+          "seed11_dev_loss": 3.107362323809232,
+          "seed11_trials": [
+            {
+              "rate": "0.0035",
+              "dev_loss": 3.1089028893410733,
+              "selected_epoch": 20,
+              "improved": false
+            }
+          ],
+          "seeds": {
+            "11": {
+              "status": "finalized",
+              "source": "retained",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.107362323809232
+            },
+            "22": {
+              "status": "finalized",
+              "source": "retained",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.105757792676513
+            },
+            "33": {
+              "status": "finalized",
+              "source": "retained",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.107578956385254
+            }
+          }
+        }
+      }
+    },
+    "384": {
+      "job": "synthetic-text-diffusion-w384-aug-lr-1201-082445",
+      "job_status_at_snapshot": "InProgress",
+      "conditions": {
+        "real": {
+          "selected_rate": "0.0015",
+          "seed11_dev_loss": 3.0010433160014864,
+          "seed11_trials": [],
+          "seeds": {
+            "11": {
+              "status": "finalized",
+              "source": "retained",
+              "selected_epoch": 17,
+              "real_dev_loss": 3.0010433160014864
+            },
+            "22": {
+              "status": "finalized",
+              "source": "retained",
+              "selected_epoch": 17,
+              "real_dev_loss": 2.9926977910746033
+            },
+            "33": {
+              "status": "finalized",
+              "source": "retained",
+              "selected_epoch": 16,
+              "real_dev_loss": 2.9985523933170515
+            }
+          }
+        },
+        "random15": {
+          "selected_rate": "0.0015",
+          "seed11_dev_loss": 3.0320968329135494,
+          "seed11_trials": [
+            {
+              "rate": "0.00180",
+              "dev_loss": 3.0323387427931716,
+              "selected_epoch": 20,
+              "improved": false
+            }
+          ],
+          "seeds": {
+            "11": {
+              "status": "finalized",
+              "source": "retained",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.0320968329135494
+            },
+            "22": {
+              "status": "finalized",
+              "source": "retained",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.031647404229103
+            },
+            "33": {
+              "status": "finalized",
+              "source": "retained",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.0331755280666015
+            }
+          }
+        },
+        "synth30": {
+          "selected_rate": "0.002380500",
+          "seed11_dev_loss": 2.9855998238121924,
+          "seed11_trials": [
+            {
+              "rate": "0.00180",
+              "dev_loss": 2.9870975341012884,
+              "selected_epoch": 19,
+              "improved": true
+            },
+            {
+              "rate": "0.0020700",
+              "dev_loss": 2.986748968263096,
+              "selected_epoch": 19,
+              "improved": true
+            },
+            {
+              "rate": "0.002380500",
+              "dev_loss": 2.9855998238121924,
+              "selected_epoch": 19,
+              "improved": true
+            },
+            {
+              "rate": "0.00273757500",
+              "dev_loss": 2.9859116952561138,
+              "selected_epoch": 19,
+              "improved": false
+            }
+          ],
+          "seeds": {
+            "11": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 19,
+              "real_dev_loss": 2.9855998238121924
+            },
+            "22": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 2.9831018591105303
+            },
+            "33": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 2.983982246063947
+            }
+          }
+        },
+        "synth50": {
+          "selected_rate": "0.00180",
+          "seed11_dev_loss": 3.0254368032316736,
+          "seed11_trials": [
+            {
+              "rate": "0.00180",
+              "dev_loss": 3.0254368032316736,
+              "selected_epoch": 20,
+              "improved": true
+            },
+            {
+              "rate": "0.0022500",
+              "dev_loss": 3.02825853810224,
+              "selected_epoch": 19,
+              "improved": false
+            }
+          ],
+          "seeds": {
+            "11": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.0254368032316736
+            },
+            "22": {
+              "status": "checkpoint_pending"
+            },
+            "33": {
+              "status": "checkpoint_pending"
+            }
+          }
+        },
+        "synth70": {
+          "selected_rate": "0.00273757500",
+          "seed11_dev_loss": 3.088513814844459,
+          "seed11_trials": [
+            {
+              "rate": "0.00180",
+              "dev_loss": 3.090880530152591,
+              "selected_epoch": 20,
+              "improved": true
+            },
+            {
+              "rate": "0.0020700",
+              "dev_loss": 3.0906074907149894,
+              "selected_epoch": 20,
+              "improved": true
+            },
+            {
+              "rate": "0.002380500",
+              "dev_loss": 3.0902355624602147,
+              "selected_epoch": 20,
+              "improved": true
+            },
+            {
+              "rate": "0.00273757500",
+              "dev_loss": 3.088513814844459,
+              "selected_epoch": 20,
+              "improved": true
+            },
+            {
+              "rate": "0.0031482112500",
+              "dev_loss": 3.08894481012005,
+              "selected_epoch": 20,
+              "improved": false
+            }
+          ],
+          "seeds": {
+            "11": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.088513814844459
+            },
+            "22": {
+              "status": "checkpoint_pending"
+            },
+            "33": {
+              "status": "checkpoint_pending"
+            }
+          }
+        }
+      }
+    }
+  },
+  "finalized_runs": 41,
+  "total_runs": 45
+}

@@ -1,0 +1,170 @@
+{
+  "repository": "evelynnwu/synthetic-text-diffusion",
+  "release": "model-weights-v2",
+  "weights": {
+    "gpt2LM/results_v2/width256/random15/seed11/pretrain/best_model/model.safetensors": {
+      "sha256": "4ee3dc840b551a0fce90bf1d4326a827182a08b3e276a454e3f9469522f24105",
+      "size": 27483456
+    },
+    "gpt2LM/results_v2/width256/random15/seed22/pretrain/best_model/model.safetensors": {
+      "sha256": "949eb46c4bb1bff26761d8bd08781045097f0e56048a9c0409fed287492d0553",
+      "size": 27483456
+    },
+    "gpt2LM/results_v2/width256/random15/seed33/pretrain/best_model/model.safetensors": {
+      "sha256": "cb4ed74ee7c118751725e5809d7caabc04bc3ddc1841a5f1fc1358fbdd8dfd71",
+      "size": 27483456
+    },
+    "gpt2LM/results_v2/width256/real/seed11/pretrain/best_model/model.safetensors": {
+      "sha256": "df648f46d2cc89d5cb2584f02def356c34e63f0fdf5e05ef8b95c3024ca99bac",
+      "size": 27483456
+    },
+    "gpt2LM/results_v2/width256/real/seed22/pretrain/best_model/model.safetensors": {
+      "sha256": "e2492e60d5a701b91c8060cf1d45738598ec73abfb6739a2ed67b883f646d01b",
+      "size": 27483456
+    },
+    "gpt2LM/results_v2/width256/real/seed33/pretrain/best_model/model.safetensors": {
+      "sha256": "3f71c530baa16324737300bdd1164016ec8533912ccf999117446c348176bca0",
+      "size": 27483456
+    },
+    "gpt2LM/results_v2/width256/synth30/seed11/pretrain/best_model/model.safetensors": {
+      "sha256": "60180bfe4469eead897b3e86bf06052d62d0ccda6941a5e7fd2e8c87b893c347",
+      "size": 27483456
+    },
+    "gpt2LM/results_v2/width256/synth30/seed22/pretrain/best_model/model.safetensors": {
+      "sha256": "904b7eab99f1119d48ba1c7ab38e70bcca5b04f8e6b4fe2493fd70f906679a32",
+      "size": 27483456
+    },
+    "gpt2LM/results_v2/width256/synth30/seed33/pretrain/best_model/model.safetensors": {
+      "sha256": "500b872569cdf471f01c9d4072998ccd34a395da3dff42c5fbce0d1b946dc78d",
+      "size": 27483456
+    },
+    "gpt2LM/results_v2/width256/synth50/seed11/pretrain/best_model/model.safetensors": {
+      "sha256": "2edd762b0616a52278c92add70d6c64c3c8fdb3a304ca2d773eb891b70363d02",
+      "size": 27483456
+    },
+    "gpt2LM/results_v2/width256/synth50/seed22/pretrain/best_model/model.safetensors": {
+      "sha256": "c984eca933b8adf9d119f29d80021ee90d9c49b87dc8003e4545ad56ff279905",
+      "size": 27483456
+    },
+    "gpt2LM/results_v2/width256/synth50/seed33/pretrain/best_model/model.safetensors": {
+      "sha256": "4027f8f63f88e0010cbf9a3fa4b87b7f3d9d953abec782cff3460359bc2274a9",
+      "size": 27483456
+    },
+    "gpt2LM/results_v2/width256/synth70/seed11/pretrain/best_model/model.safetensors": {
+      "sha256": "b9daf5296c6f5736cf80519b859a9fa4e3ed6232f91b85055f75ee3dae0997ba",
+      "size": 27483456
+    },
+    "gpt2LM/results_v2/width256/synth70/seed22/pretrain/best_model/model.safetensors": {
+      "sha256": "9bcad7b5bebb9355e8db769aa52eb65826153cf73cd16843275d7682355bc411",
+      "size": 27483456
+    },
+    "gpt2LM/results_v2/width256/synth70/seed33/pretrain/best_model/model.safetensors": {
+      "sha256": "10058523d8ce013c2af5fe52d77a42516c4d6bb6047ceb106296293b39585fec",
+      "size": 27483456
+    },
+    "gpt2LM/results_v2/width320/random15/seed11/pretrain/best_model/model.safetensors": {
+      "sha256": "b29e57f715fbf18af19bfbfde9f9f3b2ed909662b3db3ab522f8dfa1fc0f8b78",
+      "size": 40250720
+    },
+    "gpt2LM/results_v2/width320/random15/seed22/pretrain/best_model/model.safetensors": {
+      "sha256": "2a82156d395cd71522c46d63c9e745708254ed11333ddf36eb93fb38eded95dc",
+      "size": 40250720
+    },
+    "gpt2LM/results_v2/width320/random15/seed33/pretrain/best_model/model.safetensors": {
+      "sha256": "a5fbe71021d56c59c24f4e3da0332b43684625d28a17af05e9212bab1d122c33",
+      "size": 40250720
+    },
+    "gpt2LM/results_v2/width320/real/seed11/pretrain/best_model/model.safetensors": {
+      "sha256": "4baaa61a857764e71c0e4ba4379f59699f4c07b7f86af639ff5d7f35bda316ca",
+      "size": 40250720
+    },
+    "gpt2LM/results_v2/width320/real/seed22/pretrain/best_model/model.safetensors": {
+      "sha256": "d6531c0e7931fe6170ffd24f5e058668429cf2c0941cf58663b9e3dddab5de77",
+      "size": 40250720
+    },
+    "gpt2LM/results_v2/width320/real/seed33/pretrain/best_model/model.safetensors": {
+      "sha256": "47c870257cff1815f8bfd7a7f5c529017a6c206d4ba7fa7584e80671796b6790",
+      "size": 40250720
+    },
+    "gpt2LM/results_v2/width320/synth30/seed11/pretrain/best_model/model.safetensors": {
+      "sha256": "633997d96937999019d3a16979490aff43554bc0240766aed8600eb5fc400c91",
+      "size": 40250720
+    },
+    "gpt2LM/results_v2/width320/synth30/seed22/pretrain/best_model/model.safetensors": {
+      "sha256": "3a065ce7bbbef576764a73eb73c481e6fb889b444239086b0d3dba857d70d0a2",
+      "size": 40250720
+    },
+    "gpt2LM/results_v2/width320/synth30/seed33/pretrain/best_model/model.safetensors": {
+      "sha256": "e38bd3e53373fb3aaf0155da4e4ec63a7bb18c9e9b3fb741b5c04ac7faed00a1",
+      "size": 40250720
+    },
+    "gpt2LM/results_v2/width320/synth50/seed11/pretrain/best_model/model.safetensors": {
+      "sha256": "4a8f004ce7f9decf490ae2f2adcae29e4c1b0f87156045122aa35993c27644f9",
+      "size": 40250720
+    },
+    "gpt2LM/results_v2/width320/synth50/seed22/pretrain/best_model/model.safetensors": {
+      "sha256": "6b1deb3167a733a72e6efe3a73fca7e8515d537dc688f75e9640878a9b770242",
+      "size": 40250720
+    },
+    "gpt2LM/results_v2/width320/synth50/seed33/pretrain/best_model/model.safetensors": {
+      "sha256": "2db7f7446865bf27c8612e08fa1d2b8c22b89485ad49249ddca4c472181e8f03",
+      "size": 40250720
+    },
+    "gpt2LM/results_v2/width320/synth70/seed11/pretrain/best_model/model.safetensors": {
+      "sha256": "9a838b894863a5fd1feb000f3d1beb0a5cd0e4375c8e16441df52f30d22119f4",
+      "size": 40250720
+    },
+    "gpt2LM/results_v2/width320/synth70/seed22/pretrain/best_model/model.safetensors": {
+      "sha256": "7c7f625bdc7fa39ee5b0e3b062cb593fa824a7d1c20a531cf82b927203341dd1",
+      "size": 40250720
+    },
+    "gpt2LM/results_v2/width320/synth70/seed33/pretrain/best_model/model.safetensors": {
+      "sha256": "46d5d741539791b5dce98bf59d967a4f36c0bb61386a86d097ddfd1f60ef7bf9",
+      "size": 40250720
+    },
+    "gpt2LM/results_v2/width384/random15/seed11/pretrain/best_model/model.safetensors": {
+      "sha256": "81f5a4b0ddfb7a0bf2a12cf1d539072f23d14beed742b76b071ce8c399789dff",
+      "size": 55377264
+    },
+    "gpt2LM/results_v2/width384/random15/seed22/pretrain/best_model/model.safetensors": {
+      "sha256": "9ef9dc63610e9dd2cda46490aeac6615456d6bb6613f14cd4e50c33ecb16d0d5",
+      "size": 55377264
+    },
+    "gpt2LM/results_v2/width384/random15/seed33/pretrain/best_model/model.safetensors": {
+      "sha256": "53f85d6626b052cbfaf240dac56d9f532a8981c4ceb2ce4e2f6e538741d9c0ce",
+      "size": 55377264
+    },
+    "gpt2LM/results_v2/width384/real/seed11/pretrain/best_model/model.safetensors": {
+      "sha256": "854b44a5fae93c65d00d6ae2cfeddbd0b2a7002d127f5fd201c585710dd5ec18",
+      "size": 55377264
+    },
+    "gpt2LM/results_v2/width384/real/seed22/pretrain/best_model/model.safetensors": {
+      "sha256": "2b73b24977e3af8f7db692cc0ef5fe7223bbab1be6ab0f1209cd7057696915af",
+      "size": 55377264
+    },
+    "gpt2LM/results_v2/width384/real/seed33/pretrain/best_model/model.safetensors": {
+      "sha256": "d4d9cdca79a9e5c161d3c473eb23bea05275f7302cd22b916b79f42b3a4cf255",
+      "size": 55377264
+    },
+    "gpt2LM/results_v2/width384/synth30/seed11/pretrain/best_model/model.safetensors": {
+      "sha256": "afd96f28d317d0c3f7d333814dfc10fae0aba7d730c84908549e4c99976fdf37",
+      "size": 55377264
+    },
+    "gpt2LM/results_v2/width384/synth30/seed22/pretrain/best_model/model.safetensors": {
+      "sha256": "6c58e1f504654540eb6d8c0b18cf61a11dd7aef2be3dce3f436e7f80d3e9f9de",
+      "size": 55377264
+    },
+    "gpt2LM/results_v2/width384/synth30/seed33/pretrain/best_model/model.safetensors": {
+      "sha256": "565a2eedd5efd5a309e99251352ede615b3dd2717ece0019a67a18de8702ce61",
+      "size": 55377264
+    },
+    "gpt2LM/results_v2/width384/synth50/seed11/pretrain/best_model/model.safetensors": {
+      "sha256": "4a3df8109ef12e7fa2f3ce0264e54cf7046286150f3c243ea20123b5b807a16d",
+      "size": 55377264
+    },
+    "gpt2LM/results_v2/width384/synth70/seed11/pretrain/best_model/model.safetensors": {
+      "sha256": "11dacc5e913095ff57d13a9838103412a00845e824804018aee428c883c7a24a",
+      "size": 55377264
+    }
+  }
+}
