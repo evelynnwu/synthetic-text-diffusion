@@ -250,6 +250,102 @@
       "sha256": "f16618471559418b70734a6a37d6151c13aa57d19007b496c9357457861420ef",
       "size": 55377264
     },
+    "gpt2LM/results/width512/random15/seed11/pretrain/best_model/model.safetensors": {
+      "sha256": "91b3a2d1de4e177af4f4c7df8a2395c8debdf4daa9eba602c3bb7ca9ac5cf9e4",
+      "size": 92708232
+    },
+    "gpt2LM/results/width512/random15/seed11/qqp/best_model/model.safetensors": {
+      "sha256": "b5cc1e227beb6a13b0757533a0173f3d8c314a06151b149ed7906a19fb98e3e7",
+      "size": 92714448
+    },
+    "gpt2LM/results/width512/random15/seed22/pretrain/best_model/model.safetensors": {
+      "sha256": "cdef58507331c51b4c0126bf954d67b7171bf608351dcc5d2529636e38128cc9",
+      "size": 92708232
+    },
+    "gpt2LM/results/width512/random15/seed22/qqp/best_model/model.safetensors": {
+      "sha256": "41b193c40fd5472df9590e2701b94e23a17779537bde28c1cad1319dedd2ac83",
+      "size": 92714448
+    },
+    "gpt2LM/results/width512/random15/seed33/pretrain/best_model/model.safetensors": {
+      "sha256": "dbc43af66a0df398bb720140150ad1cbb5ed6d89b697e216a3ea58ec645122d5",
+      "size": 92708232
+    },
+    "gpt2LM/results/width512/random15/seed33/qqp/best_model/model.safetensors": {
+      "sha256": "793b6ad53950003c1a8d8f162b4126a1790a43dc68302882317043a993522175",
+      "size": 92714448
+    },
+    "gpt2LM/results/width512/real/seed11/pretrain/best_model/model.safetensors": {
+      "sha256": "5f840e8a921bc309f642834b4afc4e712f5510191a7fb77fd171cf74bbfe362d",
+      "size": 92708232
+    },
+    "gpt2LM/results/width512/real/seed11/qqp/best_model/model.safetensors": {
+      "sha256": "f9a90af6d7dc9a3a00167905ecb328ab2655130334262f04d441fcd8b5b7e418",
+      "size": 92714448
+    },
+    "gpt2LM/results/width512/real/seed22/pretrain/best_model/model.safetensors": {
+      "sha256": "a6029ac13a7db89a8db8602e4fda4bbd06043e74e01426df3447fed7f5fade51",
+      "size": 92708232
+    },
+    "gpt2LM/results/width512/real/seed22/qqp/best_model/model.safetensors": {
+      "sha256": "809e278f355e02fbbfd10f38e86baafe831e6afcea1fc7dd2b334b184727eeab",
+      "size": 92714448
+    },
+    "gpt2LM/results/width512/real/seed33/pretrain/best_model/model.safetensors": {
+      "sha256": "d91acf577c1a90e8872df2486e79e01fc9aaf9a23f8ee15e140b8d84fc9c69b0",
+      "size": 92708232
+    },
+    "gpt2LM/results/width512/real/seed33/qqp/best_model/model.safetensors": {
+      "sha256": "eb4b0bc998e0326972f788fdd5f7915b1f7f3ff19d17d1b5956fc4660d6de11f",
+      "size": 92714448
+    },
+    "gpt2LM/results/width512/synth30/seed11/pretrain/best_model/model.safetensors": {
+      "sha256": "c5a7cad9aa992f16dc4eb98b199871cb1d07f99b64dc956b587af505922bdf30",
+      "size": 92708232
+    },
+    "gpt2LM/results/width512/synth30/seed11/qqp/best_model/model.safetensors": {
+      "sha256": "b35f7ebef51e1f1fe1a8321ee8a08e6e06c358ebe55d2f9548606e55d3d0146a",
+      "size": 92714448
+    },
+    "gpt2LM/results/width512/synth30/seed22/pretrain/best_model/model.safetensors": {
+      "sha256": "c6930c0f417ce71e781d82ad28715d27462f0bc2b2cdf7470902a2bd36fa9f33",
+      "size": 92708232
+    },
+    "gpt2LM/results/width512/synth30/seed22/qqp/best_model/model.safetensors": {
+      "sha256": "5269c876f65d376a8d1fa993eace2f0288e3aedcafb460870046fee3d8da6fa2",
+      "size": 92714448
+    },
+    "gpt2LM/results/width512/synth30/seed33/pretrain/best_model/model.safetensors": {
+      "sha256": "c9a2c0a3fa9e3b11474f94252126934308bd68cc0c1ea384c6fe31dc9f7aed18",
+      "size": 92708232
+    },
+    "gpt2LM/results/width512/synth30/seed33/qqp/best_model/model.safetensors": {
+      "sha256": "bb90803a4a32449099a436ebfefbd3af2e677827c567c5bff07b815d286f559d",
+      "size": 92714448
+    },
+    "gpt2LM/results/width512/synth50/seed11/pretrain/best_model/model.safetensors": {
+      "sha256": "26c874e54a0c360abd45aa452f02968609d0f24eeea88b5869d6ab2a96974e45",
+      "size": 92708232
+    },
+    "gpt2LM/results/width512/synth50/seed11/qqp/best_model/model.safetensors": {
+      "sha256": "3825fa8f80e966ebcf586b4cca683ffb369db927028f8903587918e79848c10a",
+      "size": 92714448
+    },
+    "gpt2LM/results/width512/synth50/seed22/pretrain/best_model/model.safetensors": {
+      "sha256": "db3e333cef6332fa52501191762cd6f717bc9136685aa224f9f9679e9679f5cd",
+      "size": 92708232
+    },
+    "gpt2LM/results/width512/synth50/seed22/qqp/best_model/model.safetensors": {
+      "sha256": "779ce2641e09f8266f7ec89dc7b9221d312a09435b127aec27d235ff1c881aad",
+      "size": 92714448
+    },
+    "gpt2LM/results/width512/synth50/seed33/pretrain/best_model/model.safetensors": {
+      "sha256": "9ab85cdaa24eaa89c443653c4071dfab8c1fa00137645600e5b3b62800ce7460",
+      "size": 92708232
+    },
+    "gpt2LM/results/width512/synth50/seed33/qqp/best_model/model.safetensors": {
+      "sha256": "c66ea4d2a98f6f5464c8814fcc518b33b96d93abf7b53e9f642464e424684fa0",
+      "size": 92714448
+    },
     "replication/pretrain/best_model/model.safetensors": {
       "sha256": "bd066f956b14167d183086e17b0f1375bf2bbb3aca09c8cc8b9177a307eec1de",
       "size": 393716352
