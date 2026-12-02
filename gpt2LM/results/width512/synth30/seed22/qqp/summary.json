@@ -1,0 +1,35 @@
+{
+  "selected_epoch": 3,
+  "dev": {
+    "balanced_accuracy": 0.7007877628361296,
+    "f1": 0.5930599369085173,
+    "non_paraphrase_recall": 0.8159057437407953,
+    "paraphrase_recall": 0.5856697819314641,
+    "confusion_matrix": [
+      [
+        554,
+        125
+      ],
+      [
+        133,
+        188
+      ]
+    ]
+  },
+  "test": {
+    "balanced_accuracy": 0.7024184423343256,
+    "f1": 0.619359380499824,
+    "non_paraphrase_recall": 0.8202521670606777,
+    "paraphrase_recall": 0.5845847176079734,
+    "confusion_matrix": [
+      [
+        10409,
+        2281
+      ],
+      [
+        3126,
+        4399
+      ]
+    ]
+  }
+}
