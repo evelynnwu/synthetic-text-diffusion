@@ -1,0 +1,11 @@
+{
+  "pretrained_weight": {
+    "sha256": "6b1deb3167a733a72e6efe3a73fca7e8515d537dc688f75e9640878a9b770242",
+    "size": 40250720
+  },
+  "pretraining_selected_epoch": 20,
+  "rate_source": "Matched pretraining SHA-256 and seed 11 to the earlier balanced-dev-loss sweep.",
+  "selected_epoch": 2,
+  "training_reused": false,
+  "test_metrics_reused": false
+}

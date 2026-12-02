@@ -1,4 +1,4 @@
-"""Restore and verify model weights from the project's GitHub release."""
+"""Restore and verify model weights from a project GitHub release."""
 
 import argparse
 from fnmatch import fnmatchcase
@@ -55,12 +55,19 @@ def fetch_weight(path, expected, repository, release):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", nargs="*", help="Repository-relative checkpoint paths or quoted glob patterns.")
-    parser.add_argument("--all", action="store_true", help="Restore every weight in the manifest.")
+    parser.add_argument("--all", action="store_true", help="Restore every weight in the selected manifest.")
+    parser.add_argument(
+        "--manifest", type=Path, default=ROOT / "weights_manifest.json",
+        help="Release manifest path (defaults to the original model-weights manifest).",
+    )
     args = parser.parse_args()
     if args.all == bool(args.paths):
         parser.error("Pass checkpoint paths or --all.")
 
-    manifest = json.loads((ROOT / "weights_manifest.json").read_text(encoding="utf-8"))
+    try:
+        manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        parser.error(f"Could not read release manifest {args.manifest}: {error}")
     weights = manifest["weights"]
     selected = set(weights) if args.all else set()
     for pattern in args.paths:

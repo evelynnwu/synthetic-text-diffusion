@@ -1,0 +1,23 @@
+{
+  "source": "Recorded output of the standard sequential check after relocating the retained checkpoint. The earlier standard check and a later replay produced the same result.",
+  "original_output_dir": "dfm/data/cosine32_relocated_check",
+  "command": "python -m dfm sweep --require-cuda --output-dir dfm/data/cosine32_relocated_check",
+  "checkpoint_sha256": "45cec32be47c40250ff4853a63e24b5079ea94637c538c4800302d6e7072b5d7",
+  "development_blocks": 64,
+  "block_offset": 40,
+  "sampling_replicates": 2,
+  "probe_mask_rate": 0.3,
+  "original_dfm_masked_ppl": 15.425423015130043,
+  "measurement": {
+    "mask_rate": 0.32,
+    "temperature": 1.0,
+    "sampler": "sequential_word_joint",
+    "changed_token_rate": 0.2789306640625,
+    "changed_lo": 0.273681640625,
+    "changed_hi": 0.28363189697265623,
+    "dfm_ppl": 18.24583076115032,
+    "dfm_ppl_ratio": 1.1828415171015978,
+    "ratio_lo": 1.1348873373674147,
+    "ratio_hi": 1.2339338398756239
+  }
+}

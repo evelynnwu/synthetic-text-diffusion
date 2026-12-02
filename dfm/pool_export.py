@@ -10,7 +10,7 @@ from filelock import FileLock
 from torch.utils.data import DataLoader, Subset
 
 import dfm
-from dfm.sampling import generate_batches, sampling_generators
+from dfm.sampling import generate_batches, generate_token_batches, sampling_generators
 from gpt2LM.artifacts import unused_directory, write_json
 
 
@@ -47,16 +47,19 @@ def position_pool(file, shape, offset):
 
 
 def export_pool(model, training, tokenizer, device, seed, output, *, cache_cap=dfm.DEFAULT_CACHE_CAP,
-                checkpoint_every=50, log_every=20, max_batches=None):
+                checkpoint_every=50, log_every=20, max_batches=None, token_mask_rate=None):
     device = torch.device(device)
     model.eval()
     dataset, batch_size = training.dataset, training.batch_size
     shape = (len(dataset), model.position_embedding.num_embeddings)
     provenance = {
-        "base_model": dfm.STANDARD_DFM_MODEL, "split": "train", "batch_size": batch_size, "cache_cap": cache_cap,
+        "base_model": dfm.STANDARD_DFM_MODEL, "split": "train", "batch_size": batch_size,
         "sampling_precision": str(model.token_embedding.weight.dtype).removeprefix("torch."),
-        **dfm.standard_pool_sampling(seed),
     }
+    if token_mask_rate is None:
+        provenance.update(dfm.standard_pool_sampling(seed), cache_cap=cache_cap)
+    else:
+        provenance.update(dfm.token_pool_sampling(seed, token_mask_rate))
     settings = {
         **provenance, "version": 1, "shape": shape, "device": str(device),
         "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
@@ -91,8 +94,12 @@ def export_pool(model, training, tokenizer, device, seed, output, *, cache_cap=d
         total_batches = math.ceil(shape[0] / batch_size)
         started, initial_offset = time.monotonic(), offset
         loader = DataLoader(Subset(dataset, range(offset, shape[0])), batch_size=batch_size)
-        batches = generate_batches(model, loader, tokenizer, device, seed, batch_size=batch_size,
-                                   cache_cap=cache_cap, generators=generators, stats=stats, output_device="cpu")
+        if token_mask_rate is None:
+            batches = generate_batches(model, loader, tokenizer, device, seed, batch_size=batch_size,
+                                       cache_cap=cache_cap, generators=generators, stats=stats, output_device="cpu")
+        else:
+            batches = generate_token_batches(model, loader, tokenizer, device, seed, mask_rate=token_mask_rate,
+                                             generators=generators, output_device="cpu")
         with pool_path.open("r+b" if offset else "w+b") as pool:
             position_pool(pool, shape, offset)
             for index, (real, generated) in enumerate(batches, start=first_batch + 1):
@@ -109,10 +116,11 @@ def export_pool(model, training, tokenizer, device, seed, output, *, cache_cap=d
                 if offset == shape[0] or index % log_every == 0:
                     minutes = max((time.monotonic() - started) / 60, 1e-9)
                     rate = (offset - initial_offset) / minutes
-                    print(f"Pool batch {index:,}/{total_batches:,} ({offset / shape[0]:.1%}) | "
-                          f"{rate:,.0f} blocks/min, ~{(shape[0] - offset) / rate / 60:.1f} h left | "
-                          f"peak cache {stats['peak_cached']:,} prefixes, {stats['capped_rounds']:,} capped rounds",
-                          flush=True)
+                    progress = (f"Pool batch {index:,}/{total_batches:,} ({offset / shape[0]:.1%}) | "
+                                f"{rate:,.0f} blocks/min, ~{(shape[0] - offset) / rate / 60:.1f} h left")
+                    if token_mask_rate is None:
+                        progress += f" | peak cache {stats['peak_cached']:,} prefixes, {stats['capped_rounds']:,} capped rounds"
+                    print(progress, flush=True)
                 if stopping:
                     break
 
@@ -120,10 +128,10 @@ def export_pool(model, training, tokenizer, device, seed, output, *, cache_cap=d
             print(f"Stopped at block {offset:,}. Rerun the same command to continue.", flush=True)
             return
         write_json(stage / "config.json", provenance)
-        write_json(stage / "summary.json", {
-            "blocks": shape[0], "train_changed_token_rate": changed / math.prod(shape),
-            "capped_rounds": stats["capped_rounds"], "peak_cached_prefixes": stats["peak_cached"],
-        })
+        summary = {"blocks": shape[0], "train_changed_token_rate": changed / math.prod(shape)}
+        if token_mask_rate is None:
+            summary.update(capped_rounds=stats["capped_rounds"], peak_cached_prefixes=stats["peak_cached"])
+        write_json(stage / "summary.json", summary)
         # Keep the checkpoint available until the finished pool has been published.
         stage.rename(output)
         (output / checkpoint_path.name).unlink()

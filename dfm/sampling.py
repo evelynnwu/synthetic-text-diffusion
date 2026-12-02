@@ -8,7 +8,7 @@ from itertools import accumulate
 import torch
 from transformers.models.gpt2.tokenization_gpt2 import bytes_to_unicode
 
-from dfm import DEFAULT_CACHE_CAP, SELECTED_SAMPLING
+from dfm import DEFAULT_CACHE_CAP, SELECTED_SAMPLING, TOKEN_REVEAL_STEPS
 from dfm.joint_sampling import draw_joint_spans
 
 
@@ -82,6 +82,40 @@ def word_schedule(source, mask_rate, generator, group_words):
 
 def sampling_generators(device, seed):
     return torch.Generator().manual_seed(seed), torch.Generator(device=device).manual_seed(seed + 1)
+
+
+@torch.inference_mode()
+def generate_token_batches(model, batches, tokenizer, device, seed, *, mask_rate, generators=None,
+                           output_device=None, include_masks=False):
+    """Mask individual nonspecial positions and reveal by categorical sampling at temperature 1."""
+    device = torch.device(device)
+    output_device = device if output_device is None else torch.device(output_device)
+    mask_rng, sampling_rng = generators if generators is not None else sampling_generators(device, seed)
+    special = torch.zeros(len(tokenizer), dtype=torch.bool)
+    special[[*tokenizer.all_special_ids]] = True
+    invalid = special.to(device)
+
+    for source in batches:
+        source = source.cpu()
+        priorities = torch.rand(source.shape, generator=mask_rng).masked_fill_(special[source], -torch.inf)
+        budget = max(1, round(mask_rate * source.shape[1]))
+        top = priorities.topk(budget, dim=1)
+        positions = top.indices.to(device)
+        eligible = top.values.isfinite().to(device)
+        real = source.to(device)
+        mask = torch.zeros_like(real, dtype=torch.bool).scatter_(1, positions, eligible)
+        filled = real.masked_fill(mask, tokenizer.mask_token_id)
+        remaining = eligible.sum(dim=1, keepdim=True)
+        steps = min(TOKEN_REVEAL_STEPS, budget)
+        for revealed in range(steps):
+            start, end = revealed * budget // steps, (revealed + 1) * budget // steps
+            update = torch.zeros_like(mask).scatter_(1, positions[:, start:end], eligible[:, start:end])
+            time = 1 - remaining / real.shape[1]
+            logits = model(filled, time, update).float().masked_fill_(invalid, -torch.inf)
+            filled[update] = torch.multinomial(logits.softmax(dim=-1), 1, generator=sampling_rng).squeeze(1)
+            remaining -= eligible[:, start:end].sum(dim=1, keepdim=True)
+        result = (real.to(output_device), filled.to(output_device))
+        yield (*result, mask.to(output_device)) if include_masks else result
 
 
 def generate_batches(model, batches, tokenizer, device, seed, *, batch_size, mask_rate=SELECTED_SAMPLING["mask_rate"],

@@ -16,6 +16,8 @@ wandb/
 
 # Model weights distributed through GitHub Releases
 /gpt2LM/results/**/model.safetensors
+/gpt2LM/results_v2/**/pretrain/best_model/model.safetensors
+/gpt2LM/results_v2/**/qqp/best_model/model.safetensors
 /dfm/results/**/model.safetensors
 /dfm/research/**/model.safetensors
 /replication/pretrain/best_model/model.safetensors

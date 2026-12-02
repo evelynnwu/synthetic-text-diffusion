@@ -6,6 +6,24 @@ Run training over SSH on an AWS `g5.xlarge` (1× A10G, 24 GB). The
 EC2 runs include `gpt2LM` real-only pretraining and official BabyLM replication QQP
 fine-tuning (**62.12 F1** vs. 61.67 published).
 
+## SageMaker training
+
+For new project training jobs, load
+`~/sagemaker-synthetic-text-diffusion.json` in AWS CloudShell. It records the
+execution role, Ohio region, training image, and project S3 prefixes.
+
+| SageMaker setting | Project profile value |
+| --- | --- |
+| Region | `region` (`us-east-2`) |
+| `RoleArn` | `role_arn` (`sagemaker-synthetic-text-diffusion`) |
+| `TrainingJobName` | `job_prefix` (`synthetic-text-diffusion-`) followed by a unique run name |
+| `TrainingImage` | `training_image` |
+| Training bundle S3 URI | A run-specific path under `input_prefix` |
+| `S3OutputPath` | A run-specific path under `result_prefix` |
+
+Use this profile for new submissions. The role trusts SageMaker training jobs
+with the project prefix in this account and region.
+
 ## One-time setup
 
 ### AWS console

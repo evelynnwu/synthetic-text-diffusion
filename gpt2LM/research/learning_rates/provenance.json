@@ -1,5 +1,10 @@
 {
   "source_region": "us-east-2",
+  "conditional_decisions": {
+    "source_job": "babylm-lr-refine-20261129-l4",
+    "source_path": "checkpoints/conditional-decisions.json",
+    "record": "conditional-decisions.json"
+  },
   "skipped": {
     "width384_seed11_lr2.1e-3_cosine": "validation loss did not keep improving near the end"
   },

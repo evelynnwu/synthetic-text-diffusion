@@ -4,7 +4,7 @@ import numpy as np
 import torch
 from torch.utils.data import ConcatDataset, DataLoader, Sampler
 
-from dfm import standard_pool_sampling
+from dfm import TOKEN_SAMPLER, standard_pool_sampling, token_pool_sampling
 
 from .data import (
     DEFAULT_TOKENIZER_PATH,
@@ -88,7 +88,11 @@ def dfm_pool_sampling(path):
     config = json.loads(config_path.read_text(encoding="utf-8"))
     if config.get("split") != "train" or "base_model" not in config:
         raise ValueError(f"DFM pool needs train-split provenance: {path}")
-    return {key: config.get(key) for key in standard_pool_sampling(config.get("seed"))}
+    keys = standard_pool_sampling(config.get("seed"))
+    sampling = {key: config.get(key) for key in keys}
+    if sampling["sampler"] == TOKEN_SAMPLER:
+        sampling["steps"] = config.get("steps")
+    return sampling
 
 
 def prepare_mixed_data(config):
@@ -102,7 +106,9 @@ def prepare_mixed_data(config):
     if sampling is not None:
         if sampling["seed"] != training["seed"]:
             raise ValueError(f"DFM pool seed {sampling['seed']} does not match LM training seed {training['seed']}.")
-        if sampling != standard_pool_sampling(training["seed"]):
+        expected = (token_pool_sampling(training["seed"], sampling["mask_rate"])
+                    if sampling["sampler"] == TOKEN_SAMPLER else standard_pool_sampling(training["seed"]))
+        if sampling != expected:
             raise ValueError("Regenerate this DFM pool in a fresh directory with python -m dfm generate.")
     blocks = load_synthetic_blocks(
         synthetic_path,

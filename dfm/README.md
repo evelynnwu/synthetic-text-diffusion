@@ -4,6 +4,9 @@
 and exports the training pools used for GPT-2 mixtures. The model shares the
 pinned BabyLM splits, 8,192-entry tokenizer, and 128-token blocks with GPT-2.
 
+The research index collects the saved DFM training and infill measurements.
+[DFM research](research/README.md)
+
 ## Generate training pools
 
 The standard is the seed-42 epoch-19 cosine checkpoint trained at peak LR
@@ -57,6 +60,19 @@ The default evaluates 32% masking on 64 saved development blocks with two
 sampling seeds. Original and generated texts use the same 30% reconstruction
 probes. The command writes a CSV, a tradeoff plot with paired block-bootstrap
 intervals, and the per-block observations.
+
+For the valid-token ablation, `python -m dfm.research.token_mask_sweep` uses
+the same cosine checkpoint to generate and score infills. It masks and samples
+nonspecial token IDs at temperature 1.0 over 32 reveal steps. The sweep
+selects the final token-change rate closest to the word-infill pools among
+candidates with a masked perplexity ratio below 1.2. See the
+[calibration results](research/valid_token_mask_sweep.json) for the selected
+mask rate, paired perplexity measurements, and all tested rates. Pass the
+selected rate to `python -m dfm generate --token-mask-rate` to export this pool.
+
+The temperature-1 plot compares changed tokens and masked perplexity, including
+the measured 32% sequential setting and the `1.20×` limit. [Infill tradeoff](research/temperature_1_infill_mask_rates.png)
+· [Consolidated measurements](research/infill_calibration.csv)
 
 ## Train a DFM
 

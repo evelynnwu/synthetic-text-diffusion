@@ -352,6 +352,8 @@ def main(argv=None):
     pool_parser = commands.add_parser("generate", help="Infill training blocks with the standard cosine DFM.",
                                       allow_abbrev=False)
     pool_parser.add_argument("--seed", type=int, required=True, help="Use the same seed as the LM training run.")
+    pool_parser.add_argument("--token-mask-rate", type=float,
+                             help="Use valid-token infill at this mask rate, at temperature 1 with 32 reveal steps.")
     pool_parser.add_argument("--cache-cap", type=int, default=dfm.DEFAULT_CACHE_CAP,
                              help="Maximum learned prefixes cached per round (default: %(default)s).")
     pool_parser.add_argument("--wall-seconds", type=float, help="Stop the worker after this many seconds.")
@@ -372,6 +374,8 @@ def main(argv=None):
             parser.error("Use python -m dfm generate to supervise a wall-clock deadline.")
         if args.cache_cap < 0:
             parser.error("The prefix cache cap must be nonnegative.")
+        if args.token_mask_rate is not None and not 0 < args.token_mask_rate <= 1:
+            parser.error("The token masking rate must be in (0, 1].")
         if min(args.checkpoint_every, args.log_every) < 1 or (args.max_batches is not None and args.max_batches < 1):
             parser.error("Pool checkpoints, progress intervals, and batch limits must be positive.")
     if args.command == "sweep" and (
@@ -442,7 +446,7 @@ def main(argv=None):
     tokenizer, loaders = prepare_data(loader_config, split_names=("train",))
     export_pool(model, loaders["train"], tokenizer, device, args.seed, output,
                 cache_cap=args.cache_cap, checkpoint_every=args.checkpoint_every, log_every=args.log_every,
-                max_batches=args.max_batches)
+                max_batches=args.max_batches, token_mask_rate=args.token_mask_rate)
 
 
 if __name__ == "__main__":

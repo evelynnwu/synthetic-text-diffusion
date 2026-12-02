@@ -5,17 +5,10 @@ from transformers import PreTrainedTokenizerFast
 
 from gpt2LM.data import DEFAULT_TOKENIZER_PATH, DEFAULT_TOKENIZER_SHA256, REPO_ROOT, load_babylm_splits
 
-tokenizer = Tokenizer(models.BPE()) # BPE stands for Byte-Pair encoding
+tokenizer = Tokenizer(models.BPE())
 
-""" BPE: BPE starts from a vocab of characters/bytes. While our vocab is smaller than desired, we repeatedly merged based on the frequency of adjacent pairs (and add as a new token)
-    (for example if (e s) appears 6 times and (l o) appears 8, we merge (l o) into (lo) as one token)"""
-
-# we add a prefix space to the beginning of the sentence, since our phrases are short, and we want "Good morning, have a Good day" to store both Goods the same
-"""
-Example pre-tokenization: "Hello there, it's 2026!\nOkay."
-→ ['ĠHello', 'Ġthere', ',', 'Ġit', "'s", 'Ġ2026', '!', 'Ċ', 'Okay', '.']"""
-tokenizer.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=True) 
-# add_prefix_space = True also means that decoded text will start with a space, so we should call .strip() on decoded samples
+# During training, tokenize the first word as if it follows a space.
+tokenizer.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=True)
 
 tokenizer.decoder = decoders.ByteLevel()
 

@@ -1,0 +1,20 @@
+{
+  "seed": 11,
+  "condition": "real",
+  "commit": "3ad1f20bc504b4ad38d200295530a6369aeb0e31",
+  "gpu": "NVIDIA L40S",
+  "cuda": "13.0",
+  "versions": {
+    "torch": "2.11.0+cu130",
+    "transformers": "4.57.3",
+    "datasets": "4.0.0",
+    "numpy": "2.3.5",
+    "tokenizers": "0.22.2",
+    "safetensors": "0.8.0"
+  },
+  "learning_rate": 0.00075,
+  "best_epoch": 12,
+  "dev_loss": 3.003561348434014,
+  "epochs": 15,
+  "epoch_seconds": 96.0
+}

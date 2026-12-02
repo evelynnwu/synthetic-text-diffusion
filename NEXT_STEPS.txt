@@ -27,7 +27,8 @@ Before launching full training
 
 Train and evaluate
 
-Fetch the Git LFS weights on each runner before loading checkpoints.
+Use fetch_weights.py to restore release weights on each runner before loading
+checkpoints. The finalized pretraining and QQP records are in gpt2LM/results_v2/.
 
 [x] Share the real-only seed-11 checkpoints selected in the GPT-2
     learning-rate study for widths 256, 320, and 384.

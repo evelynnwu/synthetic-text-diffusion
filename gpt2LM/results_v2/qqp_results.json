@@ -1,0 +1,3429 @@
+{
+  "pretrained_release": "model-weights-v2",
+  "dataset_revision": "8d52da9424a9ff30b9e8266c4f751aba9c504233",
+  "split_seed": 42,
+  "rate_selection_seed": 11,
+  "rate_selection_metric": "balanced_loss",
+  "runs": {
+    "width256-random15-seed11": {
+      "path": "gpt2LM/results_v2/width256/random15/seed11/qqp",
+      "seed": 11,
+      "width": 256,
+      "condition": "random15",
+      "learning_rate": 0.00056,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width256/random15/seed11/qqp/best_model/model.safetensors",
+        "sha256": "6e1bf5f6a7edd418293230cd01760e81cb2a4d41fbaf391fe9322bcf17211b3c",
+        "size": 27486608
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.69854880963851,
+        "f1": 0.5942028985507246,
+        "non_paraphrase_recall": 0.7584683357879234,
+        "paraphrase_recall": 0.6386292834890965,
+        "confusion_matrix": [
+          [
+            515,
+            164
+          ],
+          [
+            116,
+            205
+          ]
+        ],
+        "loss": 0.5469682220406831,
+        "balanced_loss": 0.5947425548769578
+      },
+      "test": {
+        "balanced_accuracy": 0.6884640114773712,
+        "f1": 0.6119480519480519,
+        "non_paraphrase_recall": 0.750748620961387,
+        "paraphrase_recall": 0.6261794019933555,
+        "confusion_matrix": [
+          [
+            9527,
+            3163
+          ],
+          [
+            2813,
+            4712
+          ]
+        ],
+        "loss": 0.5666711388843656,
+        "balanced_loss": 0.6001075457897334
+      },
+      "pretrained_weight": {
+        "sha256": "4ee3dc840b551a0fce90bf1d4326a827182a08b3e276a454e3f9469522f24105",
+        "size": 27483456
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width256-random15-seed22": {
+      "path": "gpt2LM/results_v2/width256/random15/seed22/qqp",
+      "seed": 22,
+      "width": 256,
+      "condition": "random15",
+      "learning_rate": 0.00056,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width256/random15/seed22/qqp/best_model/model.safetensors",
+        "sha256": "b6598820607bd48ad4dfb6c923d70c35a0812e64499122d870ffffa6f1d12aea",
+        "size": 27486608
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.691412146321097,
+        "f1": 0.5844346549192364,
+        "non_paraphrase_recall": 0.7628865979381443,
+        "paraphrase_recall": 0.6199376947040498,
+        "confusion_matrix": [
+          [
+            518,
+            161
+          ],
+          [
+            122,
+            199
+          ]
+        ],
+        "loss": 0.5487771132811904,
+        "balanced_loss": 0.5789161461199275
+      },
+      "test": {
+        "balanced_accuracy": 0.6846785472119465,
+        "f1": 0.6043642634476355,
+        "non_paraphrase_recall": 0.7639085894405043,
+        "paraphrase_recall": 0.6054485049833888,
+        "confusion_matrix": [
+          [
+            9694,
+            2996
+          ],
+          [
+            2969,
+            4556
+          ]
+        ],
+        "loss": 0.5650726710298982,
+        "balanced_loss": 0.5905559400178113
+      },
+      "pretrained_weight": {
+        "sha256": "949eb46c4bb1bff26761d8bd08781045097f0e56048a9c0409fed287492d0553",
+        "size": 27483456
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width256-random15-seed33": {
+      "path": "gpt2LM/results_v2/width256/random15/seed33/qqp",
+      "seed": 33,
+      "width": 256,
+      "condition": "random15",
+      "learning_rate": 0.00056,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width256/random15/seed33/qqp/best_model/model.safetensors",
+        "sha256": "450cb470f4fcb30a22a0f95bd977ea0cfc6d3907ee76b25b2e91d81bd27cad5e",
+        "size": 27486608
+      },
+      "selected_epoch": 3,
+      "dev": {
+        "balanced_accuracy": 0.6852366729522525,
+        "f1": 0.5811732605729877,
+        "non_paraphrase_recall": 0.7069219440353461,
+        "paraphrase_recall": 0.6635514018691588,
+        "confusion_matrix": [
+          [
+            480,
+            199
+          ],
+          [
+            108,
+            213
+          ]
+        ],
+        "loss": 0.5943526669647544,
+        "balanced_loss": 0.598127106810611
+      },
+      "test": {
+        "balanced_accuracy": 0.6884214949380709,
+        "f1": 0.6159848961611076,
+        "non_paraphrase_recall": 0.7264775413711584,
+        "paraphrase_recall": 0.6503654485049833,
+        "confusion_matrix": [
+          [
+            9219,
+            3471
+          ],
+          [
+            2631,
+            4894
+          ]
+        ],
+        "loss": 0.5921616223932138,
+        "balanced_loss": 0.5973338931110441
+      },
+      "pretrained_weight": {
+        "sha256": "cb4ed74ee7c118751725e5809d7caabc04bc3ddc1841a5f1fc1358fbdd8dfd71",
+        "size": 27483456
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width256-real-seed11": {
+      "path": "gpt2LM/results_v2/width256/real/seed11/qqp",
+      "seed": 11,
+      "width": 256,
+      "condition": "real",
+      "learning_rate": 0.00056,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width256/real/seed11/qqp/best_model/model.safetensors",
+        "sha256": "322a9c13e468657d72ef9b621b472168141a23920c70be9c1066fdad71537535",
+        "size": 27486608
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.699425121238398,
+        "f1": 0.5989304812834224,
+        "non_paraphrase_recall": 0.7010309278350515,
+        "paraphrase_recall": 0.6978193146417445,
+        "confusion_matrix": [
+          [
+            476,
+            203
+          ],
+          [
+            97,
+            224
+          ]
+        ],
+        "loss": 0.5635069920904935,
+        "balanced_loss": 0.5815659278882994
+      },
+      "test": {
+        "balanced_accuracy": 0.6937071594815285,
+        "f1": 0.6274557068820056,
+        "non_paraphrase_recall": 0.6955870764381402,
+        "paraphrase_recall": 0.6918272425249169,
+        "confusion_matrix": [
+          [
+            8827,
+            3863
+          ],
+          [
+            2319,
+            5206
+          ]
+        ],
+        "loss": 0.5808980675933423,
+        "balanced_loss": 0.596738854857497
+      },
+      "pretrained_weight": {
+        "sha256": "df648f46d2cc89d5cb2584f02def356c34e63f0fdf5e05ef8b95c3024ca99bac",
+        "size": 27483456
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width256-real-seed22": {
+      "path": "gpt2LM/results_v2/width256/real/seed22/qqp",
+      "seed": 22,
+      "width": 256,
+      "condition": "real",
+      "learning_rate": 0.00056,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width256/real/seed22/qqp/best_model/model.safetensors",
+        "sha256": "5ff3921fae119bd360193c2925619d9c9969f8d7257160cf3e69f15a6b5200f7",
+        "size": 27486608
+      },
+      "selected_epoch": 1,
+      "dev": {
+        "balanced_accuracy": 0.6859707559678655,
+        "f1": 0.5879458794587946,
+        "non_paraphrase_recall": 0.6273932253313697,
+        "paraphrase_recall": 0.7445482866043613,
+        "confusion_matrix": [
+          [
+            426,
+            253
+          ],
+          [
+            82,
+            239
+          ]
+        ],
+        "loss": 0.6213508045300842,
+        "balanced_loss": 0.599893674217619
+      },
+      "test": {
+        "balanced_accuracy": 0.6680146032793237,
+        "f1": 0.6040159712979573,
+        "non_paraphrase_recall": 0.6424743892828999,
+        "paraphrase_recall": 0.6935548172757475,
+        "confusion_matrix": [
+          [
+            8153,
+            4537
+          ],
+          [
+            2306,
+            5219
+          ]
+        ],
+        "loss": 0.6144187392453628,
+        "balanced_loss": 0.6010420349699692
+      },
+      "pretrained_weight": {
+        "sha256": "e2492e60d5a701b91c8060cf1d45738598ec73abfb6739a2ed67b883f646d01b",
+        "size": 27483456
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width256-real-seed33": {
+      "path": "gpt2LM/results_v2/width256/real/seed33/qqp",
+      "seed": 33,
+      "width": 256,
+      "condition": "real",
+      "learning_rate": 0.00056,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width256/real/seed33/qqp/best_model/model.safetensors",
+        "sha256": "e7bd0931bc70aab0119786927444d24f0db5539a1ab99391aa3d35d5e7844b98",
+        "size": 27486608
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.6754114305901568,
+        "f1": 0.5609756097560976,
+        "non_paraphrase_recall": 0.7776141384388807,
+        "paraphrase_recall": 0.573208722741433,
+        "confusion_matrix": [
+          [
+            528,
+            151
+          ],
+          [
+            137,
+            184
+          ]
+        ],
+        "loss": 0.5317235640827567,
+        "balanced_loss": 0.5974128390288427
+      },
+      "test": {
+        "balanced_accuracy": 0.6855309724087557,
+        "f1": 0.6021855698092717,
+        "non_paraphrase_recall": 0.7815602836879433,
+        "paraphrase_recall": 0.5895016611295681,
+        "confusion_matrix": [
+          [
+            9918,
+            2772
+          ],
+          [
+            3089,
+            4436
+          ]
+        ],
+        "loss": 0.552165048537007,
+        "balanced_loss": 0.597422158034896
+      },
+      "pretrained_weight": {
+        "sha256": "3f71c530baa16324737300bdd1164016ec8533912ccf999117446c348176bca0",
+        "size": 27483456
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width256-synth30-seed11": {
+      "path": "gpt2LM/results_v2/width256/synth30/seed11/qqp",
+      "seed": 11,
+      "width": 256,
+      "condition": "synth30",
+      "learning_rate": 0.0005,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width256/synth30/seed11/qqp/best_model/model.safetensors",
+        "sha256": "2d34683521cfe66e6bfacd171b9b19b82ba18700fa5b00e1d155c75de77901f7",
+        "size": 27486608
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.6890607866617116,
+        "f1": 0.5835694050991501,
+        "non_paraphrase_recall": 0.7363770250368189,
+        "paraphrase_recall": 0.6417445482866043,
+        "confusion_matrix": [
+          [
+            500,
+            179
+          ],
+          [
+            115,
+            206
+          ]
+        ],
+        "loss": 0.5522795412093401,
+        "balanced_loss": 0.5932072608810236
+      },
+      "test": {
+        "balanced_accuracy": 0.6832201304294327,
+        "f1": 0.6085852171704343,
+        "non_paraphrase_recall": 0.7296296296296296,
+        "paraphrase_recall": 0.6368106312292359,
+        "confusion_matrix": [
+          [
+            9259,
+            3431
+          ],
+          [
+            2733,
+            4792
+          ]
+        ],
+        "loss": 0.576599337913201,
+        "balanced_loss": 0.6072931403186663
+      },
+      "pretrained_weight": {
+        "sha256": "60180bfe4469eead897b3e86bf06052d62d0ccda6941a5e7fd2e8c87b893c347",
+        "size": 27483456
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width256-synth30-seed22": {
+      "path": "gpt2LM/results_v2/width256/synth30/seed22/qqp",
+      "seed": 22,
+      "width": 256,
+      "condition": "synth30",
+      "learning_rate": 0.0005,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width256/synth30/seed22/qqp/best_model/model.safetensors",
+        "sha256": "5df322f85cb9a5c11caf6c68cbe906ff213e1e95c60da1c7ca173aa2c9d328fd",
+        "size": 27486608
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.6933391142370813,
+        "f1": 0.5834633385335414,
+        "non_paraphrase_recall": 0.8041237113402062,
+        "paraphrase_recall": 0.5825545171339563,
+        "confusion_matrix": [
+          [
+            546,
+            133
+          ],
+          [
+            134,
+            187
+          ]
+        ],
+        "loss": 0.5336795089542866,
+        "balanced_loss": 0.5738467737280717
+      },
+      "test": {
+        "balanced_accuracy": 0.6918419295806728,
+        "f1": 0.6077455048409405,
+        "non_paraphrase_recall": 0.7997635933806146,
+        "paraphrase_recall": 0.5839202657807309,
+        "confusion_matrix": [
+          [
+            10149,
+            2541
+          ],
+          [
+            3131,
+            4394
+          ]
+        ],
+        "loss": 0.5470733236634817,
+        "balanced_loss": 0.5764666832824883
+      },
+      "pretrained_weight": {
+        "sha256": "904b7eab99f1119d48ba1c7ab38e70bcca5b04f8e6b4fe2493fd70f906679a32",
+        "size": 27483456
+      },
+      "pretraining_selected_epoch": 13,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width256-synth30-seed33": {
+      "path": "gpt2LM/results_v2/width256/synth30/seed33/qqp",
+      "seed": 33,
+      "width": 256,
+      "condition": "synth30",
+      "learning_rate": 0.0005,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width256/synth30/seed33/qqp/best_model/model.safetensors",
+        "sha256": "45d40c2c10f281ee1041cf2430ca1825553b098631668e7a6f84935bc2cbf976",
+        "size": 27486608
+      },
+      "selected_epoch": 1,
+      "dev": {
+        "balanced_accuracy": 0.5,
+        "f1": 0.0,
+        "non_paraphrase_recall": 1.0,
+        "paraphrase_recall": 0.0,
+        "confusion_matrix": [
+          [
+            679,
+            0
+          ],
+          [
+            321,
+            0
+          ]
+        ],
+        "loss": 0.6467136828303337,
+        "balanced_loss": 0.707066965599684
+      },
+      "test": {
+        "balanced_accuracy": 0.5,
+        "f1": 0.0,
+        "non_paraphrase_recall": 1.0,
+        "paraphrase_recall": 0.0,
+        "confusion_matrix": [
+          [
+            12690,
+            0
+          ],
+          [
+            7525,
+            0
+          ]
+        ],
+        "loss": 0.6640497762113698,
+        "balanced_loss": 0.7071295320372631
+      },
+      "pretrained_weight": {
+        "sha256": "500b872569cdf471f01c9d4072998ccd34a395da3dff42c5fbce0d1b946dc78d",
+        "size": 27483456
+      },
+      "pretraining_selected_epoch": 14,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width256-synth50-seed11": {
+      "path": "gpt2LM/results_v2/width256/synth50/seed11/qqp",
+      "seed": 11,
+      "width": 256,
+      "condition": "synth50",
+      "learning_rate": 0.00062,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width256/synth50/seed11/qqp/best_model/model.safetensors",
+        "sha256": "8382cde0748c05efa7594d93817e3ac6abf999bd376c99f5fa9c6d0465129e17",
+        "size": 27486608
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.6882097091654853,
+        "f1": 0.5865257595772787,
+        "non_paraphrase_recall": 0.6848306332842415,
+        "paraphrase_recall": 0.6915887850467289,
+        "confusion_matrix": [
+          [
+            465,
+            214
+          ],
+          [
+            99,
+            222
+          ]
+        ],
+        "loss": 0.568657691065222,
+        "balanced_loss": 0.5868547860611724
+      },
+      "test": {
+        "balanced_accuracy": 0.693763787113614,
+        "f1": 0.6285611897509407,
+        "non_paraphrase_recall": 0.6882584712371946,
+        "paraphrase_recall": 0.6992691029900332,
+        "confusion_matrix": [
+          [
+            8734,
+            3956
+          ],
+          [
+            2263,
+            5262
+          ]
+        ],
+        "loss": 0.5761117229837535,
+        "balanced_loss": 0.5879444212806763
+      },
+      "pretrained_weight": {
+        "sha256": "2edd762b0616a52278c92add70d6c64c3c8fdb3a304ca2d773eb891b70363d02",
+        "size": 27483456
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width256-synth50-seed22": {
+      "path": "gpt2LM/results_v2/width256/synth50/seed22/qqp",
+      "seed": 22,
+      "width": 256,
+      "condition": "synth50",
+      "learning_rate": 0.00062,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width256/synth50/seed22/qqp/best_model/model.safetensors",
+        "sha256": "89f2aaac29380827c8dae20aa23b1cdcdab395cc153bd1570fee53624f4074bd",
+        "size": 27486608
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.6907331195316551,
+        "f1": 0.5814307458143074,
+        "non_paraphrase_recall": 0.7864506627393225,
+        "paraphrase_recall": 0.5950155763239875,
+        "confusion_matrix": [
+          [
+            534,
+            145
+          ],
+          [
+            130,
+            191
+          ]
+        ],
+        "loss": 0.5277360543943942,
+        "balanced_loss": 0.5868439267870706
+      },
+      "test": {
+        "balanced_accuracy": 0.6880911278140374,
+        "f1": 0.6039522437216962,
+        "non_paraphrase_recall": 0.7913317572892041,
+        "paraphrase_recall": 0.5848504983388705,
+        "confusion_matrix": [
+          [
+            10042,
+            2648
+          ],
+          [
+            3124,
+            4401
+          ]
+        ],
+        "loss": 0.552742544194624,
+        "balanced_loss": 0.594625459809137
+      },
+      "pretrained_weight": {
+        "sha256": "c984eca933b8adf9d119f29d80021ee90d9c49b87dc8003e4545ad56ff279905",
+        "size": 27483456
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width256-synth50-seed33": {
+      "path": "gpt2LM/results_v2/width256/synth50/seed33/qqp",
+      "seed": 33,
+      "width": 256,
+      "condition": "synth50",
+      "learning_rate": 0.00062,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width256/synth50/seed33/qqp/best_model/model.safetensors",
+        "sha256": "be3c79efcca99f3afb68d1f934d2043e92d1788d1721e1eba56972dcea2bd3e7",
+        "size": 27486608
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.6700044503782822,
+        "f1": 0.5410122164048866,
+        "non_paraphrase_recall": 0.8571428571428571,
+        "paraphrase_recall": 0.48286604361370716,
+        "confusion_matrix": [
+          [
+            582,
+            97
+          ],
+          [
+            166,
+            155
+          ]
+        ],
+        "loss": 0.5151459238231182,
+        "balanced_loss": 0.6023138351792292
+      },
+      "test": {
+        "balanced_accuracy": 0.6818972743861413,
+        "f1": 0.5793808143968279,
+        "non_paraphrase_recall": 0.8589440504334122,
+        "paraphrase_recall": 0.5048504983388704,
+        "confusion_matrix": [
+          [
+            10900,
+            1790
+          ],
+          [
+            3726,
+            3799
+          ]
+        ],
+        "loss": 0.535272100096052,
+        "balanced_loss": 0.5953055849771098
+      },
+      "pretrained_weight": {
+        "sha256": "4027f8f63f88e0010cbf9a3fa4b87b7f3d9d953abec782cff3460359bc2274a9",
+        "size": 27483456
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width256-synth70-seed11": {
+      "path": "gpt2LM/results_v2/width256/synth70/seed11/qqp",
+      "seed": 11,
+      "width": 256,
+      "condition": "synth70",
+      "learning_rate": 0.00056,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width256/synth70/seed11/qqp/best_model/model.safetensors",
+        "sha256": "cd074d75356224e868f22e56549211d4153af8d3befbb09ef43d64b18c30cfa6",
+        "size": 27486608
+      },
+      "selected_epoch": 1,
+      "dev": {
+        "balanced_accuracy": 0.6709564642891552,
+        "f1": 0.5824634655532359,
+        "non_paraphrase_recall": 0.4727540500736377,
+        "paraphrase_recall": 0.8691588785046729,
+        "confusion_matrix": [
+          [
+            321,
+            358
+          ],
+          [
+            42,
+            279
+          ]
+        ],
+        "loss": 0.6547686583176255,
+        "balanced_loss": 0.6138020136514176
+      },
+      "test": {
+        "balanced_accuracy": 0.6469223942257094,
+        "f1": 0.6078336557059961,
+        "non_paraphrase_recall": 0.458628841607565,
+        "paraphrase_recall": 0.8352159468438538,
+        "confusion_matrix": [
+          [
+            5820,
+            6870
+          ],
+          [
+            1240,
+            6285
+          ]
+        ],
+        "loss": 0.6453779004055351,
+        "balanced_loss": 0.6159465879680408
+      },
+      "pretrained_weight": {
+        "sha256": "b9daf5296c6f5736cf80519b859a9fa4e3ed6232f91b85055f75ee3dae0997ba",
+        "size": 27483456
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width256-synth70-seed22": {
+      "path": "gpt2LM/results_v2/width256/synth70/seed22/qqp",
+      "seed": 22,
+      "width": 256,
+      "condition": "synth70",
+      "learning_rate": 0.00056,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width256/synth70/seed22/qqp/best_model/model.safetensors",
+        "sha256": "333b2bbd060167a44507de70e0e7554e222cbc524c1a1d1e4fa040527e04de5e",
+        "size": 27486608
+      },
+      "selected_epoch": 1,
+      "dev": {
+        "balanced_accuracy": 0.6903362559013393,
+        "f1": 0.582089552238806,
+        "non_paraphrase_recall": 0.7731958762886598,
+        "paraphrase_recall": 0.6074766355140186,
+        "confusion_matrix": [
+          [
+            525,
+            154
+          ],
+          [
+            126,
+            195
+          ]
+        ],
+        "loss": 0.5639852670058608,
+        "balanced_loss": 0.5979703379957215
+      },
+      "test": {
+        "balanced_accuracy": 0.6684085881314976,
+        "f1": 0.5801588918313302,
+        "non_paraphrase_recall": 0.7691095350669819,
+        "paraphrase_recall": 0.5677076411960132,
+        "confusion_matrix": [
+          [
+            9760,
+            2930
+          ],
+          [
+            3253,
+            4272
+          ]
+        ],
+        "loss": 0.5768400721570774,
+        "balanced_loss": 0.6019485263314701
+      },
+      "pretrained_weight": {
+        "sha256": "9bcad7b5bebb9355e8db769aa52eb65826153cf73cd16843275d7682355bc411",
+        "size": 27483456
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width256-synth70-seed33": {
+      "path": "gpt2LM/results_v2/width256/synth70/seed33/qqp",
+      "seed": 33,
+      "width": 256,
+      "condition": "synth70",
+      "learning_rate": 0.00056,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width256/synth70/seed33/qqp/best_model/model.safetensors",
+        "sha256": "9d6ae00245364b970a978629552bee6b3a60afb9c129e128f95a6db5ddd5b26f",
+        "size": 27486608
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.6707958836294899,
+        "f1": 0.5509554140127388,
+        "non_paraphrase_recall": 0.8026509572901326,
+        "paraphrase_recall": 0.5389408099688473,
+        "confusion_matrix": [
+          [
+            545,
+            134
+          ],
+          [
+            148,
+            173
+          ]
+        ],
+        "loss": 0.5244990908540785,
+        "balanced_loss": 0.5887260946821897
+      },
+      "test": {
+        "balanced_accuracy": 0.6894033023622336,
+        "f1": 0.60263600673023,
+        "non_paraphrase_recall": 0.8076438140267928,
+        "paraphrase_recall": 0.5711627906976744,
+        "confusion_matrix": [
+          [
+            10249,
+            2441
+          ],
+          [
+            3227,
+            4298
+          ]
+        ],
+        "loss": 0.5447005620931609,
+        "balanced_loss": 0.5889848468071797
+      },
+      "pretrained_weight": {
+        "sha256": "10058523d8ce013c2af5fe52d77a42516c4d6bb6047ceb106296293b39585fec",
+        "size": 27483456
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width320-random15-seed11": {
+      "path": "gpt2LM/results_v2/width320/random15/seed11/qqp",
+      "seed": 11,
+      "width": 320,
+      "condition": "random15",
+      "learning_rate": 0.00045,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width320/random15/seed11/qqp/best_model/model.safetensors",
+        "sha256": "a4edbb5eb71cd1b9f2a0d6d94df00053ce3c08179cd969ed547f2c1f08e43e8e",
+        "size": 40254632
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7063071495097701,
+        "f1": 0.606951871657754,
+        "non_paraphrase_recall": 0.7054491899852725,
+        "paraphrase_recall": 0.7071651090342679,
+        "confusion_matrix": [
+          [
+            479,
+            200
+          ],
+          [
+            94,
+            227
+          ]
+        ],
+        "loss": 0.5397406235886738,
+        "balanced_loss": 0.5619655374961205
+      },
+      "test": {
+        "balanced_accuracy": 0.7088282818762779,
+        "f1": 0.6438123024556285,
+        "non_paraphrase_recall": 0.7138691883372734,
+        "paraphrase_recall": 0.7037873754152824,
+        "confusion_matrix": [
+          [
+            9059,
+            3631
+          ],
+          [
+            2229,
+            5296
+          ]
+        ],
+        "loss": 0.5518181432440744,
+        "balanced_loss": 0.5665347225654576
+      },
+      "pretrained_weight": {
+        "sha256": "b29e57f715fbf18af19bfbfde9f9f3b2ed909662b3db3ab522f8dfa1fc0f8b78",
+        "size": 40250720
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Matched pretraining SHA-256 and seed 11 to the earlier balanced-dev-loss sweep.",
+      "training_reused": true,
+      "test_metrics_reused": true
+    },
+    "width320-random15-seed22": {
+      "path": "gpt2LM/results_v2/width320/random15/seed22/qqp",
+      "seed": 22,
+      "width": 320,
+      "condition": "random15",
+      "learning_rate": 0.00045,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width320/random15/seed22/qqp/best_model/model.safetensors",
+        "sha256": "7f3c7813409184cfdb0bf591fb9bb9d6610f562a0a964eb4c0eacf3de3faa83a",
+        "size": 40254632
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.6800567996733331,
+        "f1": 0.5641838351822503,
+        "non_paraphrase_recall": 0.8055964653902798,
+        "paraphrase_recall": 0.5545171339563862,
+        "confusion_matrix": [
+          [
+            547,
+            132
+          ],
+          [
+            143,
+            178
+          ]
+        ],
+        "loss": 0.5225320150405168,
+        "balanced_loss": 0.5809818540928027
+      },
+      "test": {
+        "balanced_accuracy": 0.6830297223073076,
+        "f1": 0.5914024564410169,
+        "non_paraphrase_recall": 0.8157604412923561,
+        "paraphrase_recall": 0.5502990033222591,
+        "confusion_matrix": [
+          [
+            10352,
+            2338
+          ],
+          [
+            3384,
+            4141
+          ]
+        ],
+        "loss": 0.549094219915403,
+        "balanced_loss": 0.5914759018743808
+      },
+      "pretrained_weight": {
+        "sha256": "2a82156d395cd71522c46d63c9e745708254ed11333ddf36eb93fb38eded95dc",
+        "size": 40250720
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Matched pretraining SHA-256 and seed 11 to the earlier balanced-dev-loss sweep.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width320-random15-seed33": {
+      "path": "gpt2LM/results_v2/width320/random15/seed33/qqp",
+      "seed": 33,
+      "width": 320,
+      "condition": "random15",
+      "learning_rate": 0.00045,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width320/random15/seed33/qqp/best_model/model.safetensors",
+        "sha256": "9a7b7eb6f770ec2e46c1f558dc0add5e8280669fae1ae91ab99f32c368609fe2",
+        "size": 40254632
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.6966814859675443,
+        "f1": 0.5865384615384616,
+        "non_paraphrase_recall": 0.8232695139911634,
+        "paraphrase_recall": 0.5700934579439252,
+        "confusion_matrix": [
+          [
+            559,
+            120
+          ],
+          [
+            138,
+            183
+          ]
+        ],
+        "loss": 0.5106928915241733,
+        "balanced_loss": 0.5861151613073181
+      },
+      "test": {
+        "balanced_accuracy": 0.7013261547403061,
+        "f1": 0.6188879575300363,
+        "non_paraphrase_recall": 0.8139479905437352,
+        "paraphrase_recall": 0.588704318936877,
+        "confusion_matrix": [
+          [
+            10329,
+            2361
+          ],
+          [
+            3095,
+            4430
+          ]
+        ],
+        "loss": 0.5397809501294154,
+        "balanced_loss": 0.5953843511078284
+      },
+      "pretrained_weight": {
+        "sha256": "a5fbe71021d56c59c24f4e3da0332b43684625d28a17af05e9212bab1d122c33",
+        "size": 40250720
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Matched pretraining SHA-256 and seed 11 to the earlier balanced-dev-loss sweep.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width320-real-seed11": {
+      "path": "gpt2LM/results_v2/width320/real/seed11/qqp",
+      "seed": 11,
+      "width": 320,
+      "condition": "real",
+      "learning_rate": 0.0005,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width320/real/seed11/qqp/best_model/model.safetensors",
+        "sha256": "2fa5278958d656538223914be7c1a19a5ed6c3bc950b2511144191d65b0e7cc5",
+        "size": 40254632
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7265838988066563,
+        "f1": 0.6311787072243346,
+        "non_paraphrase_recall": 0.6774668630338734,
+        "paraphrase_recall": 0.7757009345794392,
+        "confusion_matrix": [
+          [
+            460,
+            219
+          ],
+          [
+            72,
+            249
+          ]
+        ],
+        "loss": 0.5311434302590787,
+        "balanced_loss": 0.5327646175727122
+      },
+      "test": {
+        "balanced_accuracy": 0.7266734996819113,
+        "f1": 0.668057245495104,
+        "non_paraphrase_recall": 0.6872340425531915,
+        "paraphrase_recall": 0.7661129568106312,
+        "confusion_matrix": [
+          [
+            8721,
+            3969
+          ],
+          [
+            1760,
+            5765
+          ]
+        ],
+        "loss": 0.5353107239381851,
+        "balanced_loss": 0.5318626645820568
+      },
+      "pretrained_weight": {
+        "sha256": "4baaa61a857764e71c0e4ba4379f59699f4c07b7f86af639ff5d7f35bda316ca",
+        "size": 40250720
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width320-real-seed22": {
+      "path": "gpt2LM/results_v2/width320/real/seed22/qqp",
+      "seed": 22,
+      "width": 320,
+      "condition": "real",
+      "learning_rate": 0.0005,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width320/real/seed22/qqp/best_model/model.safetensors",
+        "sha256": "e6890c08a7d7339cdeafd6fd3b163dc496ea2e676197ae2c9c4849c58ff30093",
+        "size": 40254632
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.698012011433343,
+        "f1": 0.5900621118012422,
+        "non_paraphrase_recall": 0.8041237113402062,
+        "paraphrase_recall": 0.5919003115264797,
+        "confusion_matrix": [
+          [
+            546,
+            133
+          ],
+          [
+            131,
+            190
+          ]
+        ],
+        "loss": 0.5095333955800161,
+        "balanced_loss": 0.5750916575441034
+      },
+      "test": {
+        "balanced_accuracy": 0.7021919841662543,
+        "f1": 0.622901596833629,
+        "non_paraphrase_recall": 0.7978723404255319,
+        "paraphrase_recall": 0.6065116279069768,
+        "confusion_matrix": [
+          [
+            10125,
+            2565
+          ],
+          [
+            2961,
+            4564
+          ]
+        ],
+        "loss": 0.5310135712920827,
+        "balanced_loss": 0.5723252860557193
+      },
+      "pretrained_weight": {
+        "sha256": "d6531c0e7931fe6170ffd24f5e058668429cf2c0941cf58663b9e3dddab5de77",
+        "size": 40250720
+      },
+      "pretraining_selected_epoch": 19,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width320-real-seed33": {
+      "path": "gpt2LM/results_v2/width320/real/seed33/qqp",
+      "seed": 33,
+      "width": 320,
+      "condition": "real",
+      "learning_rate": 0.0005,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width320/real/seed33/qqp/best_model/model.safetensors",
+        "sha256": "50608cb45786ac0d7531f0de4fc80845de806830e8c90f50297400bac1de73aa",
+        "size": 40254632
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.6847296968695947,
+        "f1": 0.5709779179810726,
+        "non_paraphrase_recall": 0.8055964653902798,
+        "paraphrase_recall": 0.5638629283489096,
+        "confusion_matrix": [
+          [
+            547,
+            132
+          ],
+          [
+            140,
+            181
+          ]
+        ],
+        "loss": 0.5098178760353476,
+        "balanced_loss": 0.5825505826851541
+      },
+      "test": {
+        "balanced_accuracy": 0.709666543620032,
+        "f1": 0.6307542983915696,
+        "non_paraphrase_recall": 0.8148148148148148,
+        "paraphrase_recall": 0.6045182724252491,
+        "confusion_matrix": [
+          [
+            10340,
+            2350
+          ],
+          [
+            2976,
+            4549
+          ]
+        ],
+        "loss": 0.5224273521479518,
+        "balanced_loss": 0.5731166467805553
+      },
+      "pretrained_weight": {
+        "sha256": "47c870257cff1815f8bfd7a7f5c529017a6c206d4ba7fa7584e80671796b6790",
+        "size": 40250720
+      },
+      "pretraining_selected_epoch": 19,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width320-synth30-seed11": {
+      "path": "gpt2LM/results_v2/width320/synth30/seed11/qqp",
+      "seed": 11,
+      "width": 320,
+      "condition": "synth30",
+      "learning_rate": 0.0005,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width320/synth30/seed11/qqp/best_model/model.safetensors",
+        "sha256": "f859e0094c1e2ef76001c1d9e926f0e0aa2b7935fddcecdff03d2640731f076e",
+        "size": 40254632
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7080620667189701,
+        "f1": 0.6104725415070242,
+        "non_paraphrase_recall": 0.6715758468335787,
+        "paraphrase_recall": 0.7445482866043613,
+        "confusion_matrix": [
+          [
+            456,
+            223
+          ],
+          [
+            82,
+            239
+          ]
+        ],
+        "loss": 0.5735468231886626,
+        "balanced_loss": 0.5731153577873866
+      },
+      "test": {
+        "balanced_accuracy": 0.6957848149980758,
+        "f1": 0.6337716746188758,
+        "non_paraphrase_recall": 0.6678486997635934,
+        "paraphrase_recall": 0.7237209302325581,
+        "confusion_matrix": [
+          [
+            8475,
+            4215
+          ],
+          [
+            2079,
+            5446
+          ]
+        ],
+        "loss": 0.5725915554936698,
+        "balanced_loss": 0.5715255349177613
+      },
+      "pretrained_weight": {
+        "sha256": "633997d96937999019d3a16979490aff43554bc0240766aed8600eb5fc400c91",
+        "size": 40250720
+      },
+      "pretraining_selected_epoch": 19,
+      "rate_source": "Selected for all three seeds from seed-11 trials at or below 5e-4 by minimum class-balanced dev loss.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width320-synth30-seed22": {
+      "path": "gpt2LM/results_v2/width320/synth30/seed22/qqp",
+      "seed": 22,
+      "width": 320,
+      "condition": "synth30",
+      "learning_rate": 0.0005,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width320/synth30/seed22/qqp/best_model/model.safetensors",
+        "sha256": "27e96638ee594a9356f0e6730462e55c406e7e16a4b81df550069695e755c21c",
+        "size": 40254632
+      },
+      "selected_epoch": 3,
+      "dev": {
+        "balanced_accuracy": 0.7061098646993242,
+        "f1": 0.6050420168067226,
+        "non_paraphrase_recall": 0.7393225331369662,
+        "paraphrase_recall": 0.6728971962616822,
+        "confusion_matrix": [
+          [
+            502,
+            177
+          ],
+          [
+            105,
+            216
+          ]
+        ],
+        "loss": 0.5434154685866087,
+        "balanced_loss": 0.5683013381971198
+      },
+      "test": {
+        "balanced_accuracy": 0.7079817995701222,
+        "f1": 0.6408428881313913,
+        "non_paraphrase_recall": 0.7289204097714737,
+        "paraphrase_recall": 0.6870431893687707,
+        "confusion_matrix": [
+          [
+            9250,
+            3440
+          ],
+          [
+            2355,
+            5170
+          ]
+        ],
+        "loss": 0.5668520477654069,
+        "balanced_loss": 0.58409111346435
+      },
+      "pretrained_weight": {
+        "sha256": "3a065ce7bbbef576764a73eb73c481e6fb889b444239086b0d3dba857d70d0a2",
+        "size": 40250720
+      },
+      "pretraining_selected_epoch": 14,
+      "rate_source": "Selected from seed-11 trials at or below 5e-4 by minimum class-balanced dev loss.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width320-synth30-seed33": {
+      "path": "gpt2LM/results_v2/width320/synth30/seed33/qqp",
+      "seed": 33,
+      "width": 320,
+      "condition": "synth30",
+      "learning_rate": 0.0005,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width320/synth30/seed33/qqp/best_model/model.safetensors",
+        "sha256": "a544fa2e49d9d79fc86ff3e09df752112ce608d073b73165e45678abfe677679",
+        "size": 40254632
+      },
+      "selected_epoch": 3,
+      "dev": {
+        "balanced_accuracy": 0.5,
+        "f1": 0.0,
+        "non_paraphrase_recall": 1.0,
+        "paraphrase_recall": 0.0,
+        "confusion_matrix": [
+          [
+            679,
+            0
+          ],
+          [
+            321,
+            0
+          ]
+        ],
+        "loss": 0.6351280399262905,
+        "balanced_loss": 0.7083818338689123
+      },
+      "test": {
+        "balanced_accuracy": 0.5,
+        "f1": 0.0,
+        "non_paraphrase_recall": 1.0,
+        "paraphrase_recall": 0.0,
+        "confusion_matrix": [
+          [
+            12690,
+            0
+          ],
+          [
+            7525,
+            0
+          ]
+        ],
+        "loss": 0.6569162302284939,
+        "balanced_loss": 0.7093935229995558
+      },
+      "pretrained_weight": {
+        "sha256": "e38bd3e53373fb3aaf0155da4e4ec63a7bb18c9e9b3fb741b5c04ac7faed00a1",
+        "size": 40250720
+      },
+      "pretraining_selected_epoch": 18,
+      "rate_source": "Selected from seed-11 trials at or below 5e-4 by minimum class-balanced dev loss.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width320-synth50-seed11": {
+      "path": "gpt2LM/results_v2/width320/synth50/seed11/qqp",
+      "seed": 11,
+      "width": 320,
+      "condition": "synth50",
+      "learning_rate": 0.0005,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width320/synth50/seed11/qqp/best_model/model.safetensors",
+        "sha256": "390bced22e63c2a3794f674c6da9086619cc8b04ade64ba6eaeb045db66bc812",
+        "size": 40254632
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.6851816167260815,
+        "f1": 0.5760709010339734,
+        "non_paraphrase_recall": 0.7628865979381443,
+        "paraphrase_recall": 0.6074766355140186,
+        "confusion_matrix": [
+          [
+            518,
+            161
+          ],
+          [
+            126,
+            195
+          ]
+        ],
+        "loss": 0.5308056619316339,
+        "balanced_loss": 0.5798237019092509
+      },
+      "test": {
+        "balanced_accuracy": 0.7096556526838566,
+        "f1": 0.637852593266606,
+        "non_paraphrase_recall": 0.7672182821118991,
+        "paraphrase_recall": 0.652093023255814,
+        "confusion_matrix": [
+          [
+            9736,
+            2954
+          ],
+          [
+            2618,
+            4907
+          ]
+        ],
+        "loss": 0.5463802174203173,
+        "balanced_loss": 0.5774665661946183
+      },
+      "pretrained_weight": {
+        "sha256": "4a8f004ce7f9decf490ae2f2adcae29e4c1b0f87156045122aa35993c27644f9",
+        "size": 40250720
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Matched pretraining SHA-256 and seed 11 to the earlier balanced-dev-loss sweep.",
+      "training_reused": true,
+      "test_metrics_reused": true
+    },
+    "width320-synth50-seed22": {
+      "path": "gpt2LM/results_v2/width320/synth50/seed22/qqp",
+      "seed": 22,
+      "width": 320,
+      "condition": "synth50",
+      "learning_rate": 0.0005,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width320/synth50/seed22/qqp/best_model/model.safetensors",
+        "sha256": "853eab56046de775d3ae3f639e89de6f634aa45981a518fdd138cfc11d4db909",
+        "size": 40254632
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.6923481021660036,
+        "f1": 0.5813586097946287,
+        "non_paraphrase_recall": 0.8114874815905744,
+        "paraphrase_recall": 0.573208722741433,
+        "confusion_matrix": [
+          [
+            551,
+            128
+          ],
+          [
+            137,
+            184
+          ]
+        ],
+        "loss": 0.5188638687599451,
+        "balanced_loss": 0.5898730457066005
+      },
+      "test": {
+        "balanced_accuracy": 0.6934210106055727,
+        "f1": 0.6091067083767814,
+        "non_paraphrase_recall": 0.8046493301812451,
+        "paraphrase_recall": 0.5821926910299003,
+        "confusion_matrix": [
+          [
+            10211,
+            2479
+          ],
+          [
+            3144,
+            4381
+          ]
+        ],
+        "loss": 0.5431372574218872,
+        "balanced_loss": 0.5908232618851705
+      },
+      "pretrained_weight": {
+        "sha256": "6b1deb3167a733a72e6efe3a73fca7e8515d537dc688f75e9640878a9b770242",
+        "size": 40250720
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Matched pretraining SHA-256 and seed 11 to the earlier balanced-dev-loss sweep.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width320-synth50-seed33": {
+      "path": "gpt2LM/results_v2/width320/synth50/seed33/qqp",
+      "seed": 33,
+      "width": 320,
+      "condition": "synth50",
+      "learning_rate": 0.0005,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width320/synth50/seed33/qqp/best_model/model.safetensors",
+        "sha256": "3c1b59bd23f705056c4f317a3e408d29753682a070e0c4f3fddfd70c7d4e2996",
+        "size": 40254632
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.6793204226482963,
+        "f1": 0.5632911392405063,
+        "non_paraphrase_recall": 0.8041237113402062,
+        "paraphrase_recall": 0.5545171339563862,
+        "confusion_matrix": [
+          [
+            546,
+            133
+          ],
+          [
+            143,
+            178
+          ]
+        ],
+        "loss": 0.5229949886184185,
+        "balanced_loss": 0.6039038225091231
+      },
+      "test": {
+        "balanced_accuracy": 0.6906687977296586,
+        "f1": 0.6041549691184728,
+        "non_paraphrase_recall": 0.8093774625689519,
+        "paraphrase_recall": 0.5719601328903654,
+        "confusion_matrix": [
+          [
+            10271,
+            2419
+          ],
+          [
+            3221,
+            4304
+          ]
+        ],
+        "loss": 0.5471269467639622,
+        "balanced_loss": 0.6022449162635041
+      },
+      "pretrained_weight": {
+        "sha256": "2db7f7446865bf27c8612e08fa1d2b8c22b89485ad49249ddca4c472181e8f03",
+        "size": 40250720
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Matched pretraining SHA-256 and seed 11 to the earlier balanced-dev-loss sweep.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width320-synth70-seed11": {
+      "path": "gpt2LM/results_v2/width320/synth70/seed11/qqp",
+      "seed": 11,
+      "width": 320,
+      "condition": "synth70",
+      "learning_rate": 0.0004,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width320/synth70/seed11/qqp/best_model/model.safetensors",
+        "sha256": "b39ae06a4588af529dd2375040b77c1beaa415ccf37e2fc982019ee9dd700280",
+        "size": 40254632
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.6978124326134731,
+        "f1": 0.5933429811866859,
+        "non_paraphrase_recall": 0.7569955817378498,
+        "paraphrase_recall": 0.6386292834890965,
+        "confusion_matrix": [
+          [
+            514,
+            165
+          ],
+          [
+            116,
+            205
+          ]
+        ],
+        "loss": 0.5374649659730494,
+        "balanced_loss": 0.5803480817020412
+      },
+      "test": {
+        "balanced_accuracy": 0.6980666493877775,
+        "f1": 0.623651721897336,
+        "non_paraphrase_recall": 0.7583924349881797,
+        "paraphrase_recall": 0.6377408637873754,
+        "confusion_matrix": [
+          [
+            9624,
+            3066
+          ],
+          [
+            2726,
+            4799
+          ]
+        ],
+        "loss": 0.555770208794995,
+        "balanced_loss": 0.5864719734518347
+      },
+      "pretrained_weight": {
+        "sha256": "9a838b894863a5fd1feb000f3d1beb0a5cd0e4375c8e16441df52f30d22119f4",
+        "size": 40250720
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Matched pretraining SHA-256 and seed 11 to the earlier balanced-dev-loss sweep.",
+      "training_reused": true,
+      "test_metrics_reused": true
+    },
+    "width320-synth70-seed22": {
+      "path": "gpt2LM/results_v2/width320/synth70/seed22/qqp",
+      "seed": 22,
+      "width": 320,
+      "condition": "synth70",
+      "learning_rate": 0.0004,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width320/synth70/seed22/qqp/best_model/model.safetensors",
+        "sha256": "7bec54e62f80e6e86ff352aaf8267791d0666b5b887deaa72d90a715235f0965",
+        "size": 40254632
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7031368284860914,
+        "f1": 0.6,
+        "non_paraphrase_recall": 0.7614138438880707,
+        "paraphrase_recall": 0.6448598130841121,
+        "confusion_matrix": [
+          [
+            517,
+            162
+          ],
+          [
+            114,
+            207
+          ]
+        ],
+        "loss": 0.5301647873595356,
+        "balanced_loss": 0.5864856063922946
+      },
+      "test": {
+        "balanced_accuracy": 0.694978466838932,
+        "f1": 0.6193396841967898,
+        "non_paraphrase_recall": 0.7592592592592593,
+        "paraphrase_recall": 0.6306976744186047,
+        "confusion_matrix": [
+          [
+            9635,
+            3055
+          ],
+          [
+            2779,
+            4746
+          ]
+        ],
+        "loss": 0.5510989495212842,
+        "balanced_loss": 0.5879689274784807
+      },
+      "pretrained_weight": {
+        "sha256": "7c7f625bdc7fa39ee5b0e3b062cb593fa824a7d1c20a531cf82b927203341dd1",
+        "size": 40250720
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Matched pretraining SHA-256 and seed 11 to the earlier balanced-dev-loss sweep.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width320-synth70-seed33": {
+      "path": "gpt2LM/results_v2/width320/synth70/seed33/qqp",
+      "seed": 33,
+      "width": 320,
+      "condition": "synth70",
+      "learning_rate": 0.0004,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width320/synth70/seed33/qqp/best_model/model.safetensors",
+        "sha256": "c7447279d2ed22773a30cdf5c8f22ed75cbf20a9170e3ec256471645cdbb90a0",
+        "size": 40254632
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.6898820420354287,
+        "f1": 0.5847457627118644,
+        "non_paraphrase_recall": 0.7349042709867453,
+        "paraphrase_recall": 0.6448598130841121,
+        "confusion_matrix": [
+          [
+            499,
+            180
+          ],
+          [
+            114,
+            207
+          ]
+        ],
+        "loss": 0.5228701729401946,
+        "balanced_loss": 0.5652710621134079
+      },
+      "test": {
+        "balanced_accuracy": 0.7042198450659609,
+        "f1": 0.6357227525110737,
+        "non_paraphrase_recall": 0.7313632781717888,
+        "paraphrase_recall": 0.6770764119601329,
+        "confusion_matrix": [
+          [
+            9281,
+            3409
+          ],
+          [
+            2430,
+            5095
+          ]
+        ],
+        "loss": 0.5574703589348975,
+        "balanced_loss": 0.5853056000960223
+      },
+      "pretrained_weight": {
+        "sha256": "46d5d741539791b5dce98bf59d967a4f36c0bb61386a86d097ddfd1f60ef7bf9",
+        "size": 40250720
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Matched pretraining SHA-256 and seed 11 to the earlier balanced-dev-loss sweep.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width384-random15-seed11": {
+      "path": "gpt2LM/results_v2/width384/random15/seed11/qqp",
+      "seed": 11,
+      "width": 384,
+      "condition": "random15",
+      "learning_rate": 0.0003,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width384/random15/seed11/qqp/best_model/model.safetensors",
+        "sha256": "2d5018d208a22de663c14097fff76454d004fe83988407e031228c134ea92cc9",
+        "size": 55381952
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7189953156327566,
+        "f1": 0.621438263229308,
+        "non_paraphrase_recall": 0.7245949926362297,
+        "paraphrase_recall": 0.7133956386292835,
+        "confusion_matrix": [
+          [
+            492,
+            187
+          ],
+          [
+            92,
+            229
+          ]
+        ],
+        "loss": 0.5291022420078516,
+        "balanced_loss": 0.5508490526213033
+      },
+      "test": {
+        "balanced_accuracy": 0.7246163955713684,
+        "f1": 0.6620103249316732,
+        "non_paraphrase_recall": 0.7249802994483846,
+        "paraphrase_recall": 0.7242524916943521,
+        "confusion_matrix": [
+          [
+            9200,
+            3490
+          ],
+          [
+            2075,
+            5450
+          ]
+        ],
+        "loss": 0.5408741616593749,
+        "balanced_loss": 0.5521139085155726
+      },
+      "pretrained_weight": {
+        "sha256": "81f5a4b0ddfb7a0bf2a12cf1d539072f23d14beed742b76b071ce8c399789dff",
+        "size": 55377264
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Matched pretraining SHA-256 and seed 11 to the earlier balanced-dev-loss sweep.",
+      "training_reused": true,
+      "test_metrics_reused": true
+    },
+    "width384-random15-seed22": {
+      "path": "gpt2LM/results_v2/width384/random15/seed22/qqp",
+      "seed": 22,
+      "width": 384,
+      "condition": "random15",
+      "learning_rate": 0.0003,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width384/random15/seed22/qqp/best_model/model.safetensors",
+        "sha256": "c0608e5ed3834c5d2f727fab2120f8fc13d67935c8171ace52c26f2572ee9e54",
+        "size": 55381952
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7171532260654527,
+        "f1": 0.6205128205128205,
+        "non_paraphrase_recall": 0.6804123711340206,
+        "paraphrase_recall": 0.7538940809968847,
+        "confusion_matrix": [
+          [
+            462,
+            217
+          ],
+          [
+            79,
+            242
+          ]
+        ],
+        "loss": 0.5614064254024997,
+        "balanced_loss": 0.5521024935388068
+      },
+      "test": {
+        "balanced_accuracy": 0.7137991564760491,
+        "f1": 0.6548916160110104,
+        "non_paraphrase_recall": 0.6687943262411348,
+        "paraphrase_recall": 0.7588039867109635,
+        "confusion_matrix": [
+          [
+            8487,
+            4203
+          ],
+          [
+            1815,
+            5710
+          ]
+        ],
+        "loss": 0.5649494520742598,
+        "balanced_loss": 0.5553847636647153
+      },
+      "pretrained_weight": {
+        "sha256": "9ef9dc63610e9dd2cda46490aeac6615456d6bb6613f14cd4e50c33ecb16d0d5",
+        "size": 55377264
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Matched pretraining SHA-256 and seed 11 to the earlier balanced-dev-loss sweep.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width384-random15-seed33": {
+      "path": "gpt2LM/results_v2/width384/random15/seed33/qqp",
+      "seed": 33,
+      "width": 384,
+      "condition": "random15",
+      "learning_rate": 0.0003,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width384/random15/seed33/qqp/best_model/model.safetensors",
+        "sha256": "8ca4b1d4b13f8dcbdd853b3419be6b008aecc7a533f3aacb3db32854fd599e50",
+        "size": 55381952
+      },
+      "selected_epoch": 1,
+      "dev": {
+        "balanced_accuracy": 0.6561555154868576,
+        "f1": 0.519298245614035,
+        "non_paraphrase_recall": 0.8512518409425626,
+        "paraphrase_recall": 0.46105919003115264,
+        "confusion_matrix": [
+          [
+            578,
+            101
+          ],
+          [
+            173,
+            148
+          ]
+        ],
+        "loss": 0.5555485565289855,
+        "balanced_loss": 0.6091358751810512
+      },
+      "test": {
+        "balanced_accuracy": 0.6599633739910831,
+        "f1": 0.542319749216301,
+        "non_paraphrase_recall": 0.8601260835303388,
+        "paraphrase_recall": 0.45980066445182727,
+        "confusion_matrix": [
+          [
+            10915,
+            1775
+          ],
+          [
+            4065,
+            3460
+          ]
+        ],
+        "loss": 0.5710897579350567,
+        "balanced_loss": 0.6089836785959373
+      },
+      "pretrained_weight": {
+        "sha256": "53f85d6626b052cbfaf240dac56d9f532a8981c4ceb2ce4e2f6e538741d9c0ce",
+        "size": 55377264
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Matched pretraining SHA-256 and seed 11 to the earlier balanced-dev-loss sweep.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width384-real-seed11": {
+      "path": "gpt2LM/results_v2/width384/real/seed11/qqp",
+      "seed": 11,
+      "width": 384,
+      "condition": "real",
+      "learning_rate": 0.0003,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width384/real/seed11/qqp/best_model/model.safetensors",
+        "sha256": "00e5885822bff98d3dd60fa0385650a3ba6e70ac387d247790d404087afaa286",
+        "size": 55381952
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7012947389187875,
+        "f1": 0.6002728512960437,
+        "non_paraphrase_recall": 0.7172312223858616,
+        "paraphrase_recall": 0.6853582554517134,
+        "confusion_matrix": [
+          [
+            487,
+            192
+          ],
+          [
+            101,
+            220
+          ]
+        ],
+        "loss": 0.5464960252139718,
+        "balanced_loss": 0.5686252764152299
+      },
+      "test": {
+        "balanced_accuracy": 0.7098226295851234,
+        "f1": 0.6449966583632055,
+        "non_paraphrase_recall": 0.7142631993695824,
+        "paraphrase_recall": 0.7053820598006645,
+        "confusion_matrix": [
+          [
+            9064,
+            3626
+          ],
+          [
+            2217,
+            5308
+          ]
+        ],
+        "loss": 0.5562119064473202,
+        "balanced_loss": 0.5704115549468793
+      },
+      "pretrained_weight": {
+        "sha256": "854b44a5fae93c65d00d6ae2cfeddbd0b2a7002d127f5fd201c585710dd5ec18",
+        "size": 55377264
+      },
+      "pretraining_selected_epoch": 17,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": true,
+      "test_metrics_reused": true
+    },
+    "width384-real-seed22": {
+      "path": "gpt2LM/results_v2/width384/real/seed22/qqp",
+      "seed": 22,
+      "width": 384,
+      "condition": "real",
+      "learning_rate": 0.0003,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width384/real/seed22/qqp/best_model/model.safetensors",
+        "sha256": "21676b04fec8cbd5a76422487aeb072f9d53ceeaca22efd5dbd221ea3f793db6",
+        "size": 55381952
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.728001596630559,
+        "f1": 0.6320109439124487,
+        "non_paraphrase_recall": 0.7363770250368189,
+        "paraphrase_recall": 0.719626168224299,
+        "confusion_matrix": [
+          [
+            500,
+            179
+          ],
+          [
+            90,
+            231
+          ]
+        ],
+        "loss": 0.517436226404272,
+        "balanced_loss": 0.5362736021733034
+      },
+      "test": {
+        "balanced_accuracy": 0.7373720380449722,
+        "f1": 0.6766652498633797,
+        "non_paraphrase_recall": 0.7342789598108747,
+        "paraphrase_recall": 0.7404651162790697,
+        "confusion_matrix": [
+          [
+            9318,
+            3372
+          ],
+          [
+            1953,
+            5572
+          ]
+        ],
+        "loss": 0.5143130913637511,
+        "balanced_loss": 0.5228160639367959
+      },
+      "pretrained_weight": {
+        "sha256": "2b73b24977e3af8f7db692cc0ef5fe7223bbab1be6ab0f1209cd7057696915af",
+        "size": 55377264
+      },
+      "pretraining_selected_epoch": 17,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": true,
+      "test_metrics_reused": true
+    },
+    "width384-real-seed33": {
+      "path": "gpt2LM/results_v2/width384/real/seed33/qqp",
+      "seed": 33,
+      "width": 384,
+      "condition": "real",
+      "learning_rate": 0.0003,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width384/real/seed33/qqp/best_model/model.safetensors",
+        "sha256": "ce62632e61ab7fc74001b7ba727cfcfa1936bd245f27794be0c573329bd737ca",
+        "size": 55381952
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.6946696397028799,
+        "f1": 0.5869894099848714,
+        "non_paraphrase_recall": 0.7849779086892489,
+        "paraphrase_recall": 0.6043613707165109,
+        "confusion_matrix": [
+          [
+            533,
+            146
+          ],
+          [
+            127,
+            194
+          ]
+        ],
+        "loss": 0.5290006922723259,
+        "balanced_loss": 0.6008528424236763
+      },
+      "test": {
+        "balanced_accuracy": 0.6988155583306499,
+        "f1": 0.6218945130862229,
+        "non_paraphrase_recall": 0.7755713159968479,
+        "paraphrase_recall": 0.6220598006644519,
+        "confusion_matrix": [
+          [
+            9842,
+            2848
+          ],
+          [
+            2844,
+            4681
+          ]
+        ],
+        "loss": 0.555430507536828,
+        "balanced_loss": 0.603768855946002
+      },
+      "pretrained_weight": {
+        "sha256": "d4d9cdca79a9e5c161d3c473eb23bea05275f7302cd22b916b79f42b3a4cf255",
+        "size": 55377264
+      },
+      "pretraining_selected_epoch": 16,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width384-synth30-seed11": {
+      "path": "gpt2LM/results_v2/width384/synth30/seed11/qqp",
+      "seed": 11,
+      "width": 384,
+      "condition": "synth30",
+      "learning_rate": 0.00024,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width384/synth30/seed11/qqp/best_model/model.safetensors",
+        "sha256": "de79f141c7637ca8e2f23c98a5af15c1d7b657a328757190e4aa5e84cdc7f249",
+        "size": 55381952
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7262466794213591,
+        "f1": 0.6293103448275862,
+        "non_paraphrase_recall": 0.7702503681885126,
+        "paraphrase_recall": 0.6822429906542056,
+        "confusion_matrix": [
+          [
+            523,
+            156
+          ],
+          [
+            102,
+            219
+          ]
+        ],
+        "loss": 0.5236710653593764,
+        "balanced_loss": 0.5655156742811358
+      },
+      "test": {
+        "balanced_accuracy": 0.7332707366304596,
+        "f1": 0.6686146223718478,
+        "non_paraphrase_recall": 0.7671394799054374,
+        "paraphrase_recall": 0.6994019933554817,
+        "confusion_matrix": [
+          [
+            9735,
+            2955
+          ],
+          [
+            2262,
+            5263
+          ]
+        ],
+        "loss": 0.5259520833149706,
+        "balanced_loss": 0.552305561675539
+      },
+      "pretrained_weight": {
+        "sha256": "afd96f28d317d0c3f7d333814dfc10fae0aba7d730c84908549e4c99976fdf37",
+        "size": 55377264
+      },
+      "pretraining_selected_epoch": 19,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width384-synth30-seed22": {
+      "path": "gpt2LM/results_v2/width384/synth30/seed22/qqp",
+      "seed": 22,
+      "width": 384,
+      "condition": "synth30",
+      "learning_rate": 0.00024,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width384/synth30/seed22/qqp/best_model/model.safetensors",
+        "sha256": "eb11838f7e70b740e1188340f3f17677bedcd377dc6603d2cbb055b01354f18e",
+        "size": 55381952
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7544813474093752,
+        "f1": 0.6631016042780749,
+        "non_paraphrase_recall": 0.7363770250368189,
+        "paraphrase_recall": 0.7725856697819314,
+        "confusion_matrix": [
+          [
+            500,
+            179
+          ],
+          [
+            73,
+            248
+          ]
+        ],
+        "loss": 0.5201122773699463,
+        "balanced_loss": 0.5279865172733051
+      },
+      "test": {
+        "balanced_accuracy": 0.7445073029486686,
+        "f1": 0.685549687950072,
+        "non_paraphrase_recall": 0.7299448384554768,
+        "paraphrase_recall": 0.7590697674418605,
+        "confusion_matrix": [
+          [
+            9263,
+            3427
+          ],
+          [
+            1813,
+            5712
+          ]
+        ],
+        "loss": 0.5184834504673258,
+        "balanced_loss": 0.5197446029083916
+      },
+      "pretrained_weight": {
+        "sha256": "6c58e1f504654540eb6d8c0b18cf61a11dd7aef2be3dce3f436e7f80d3e9f9de",
+        "size": 55377264
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width384-synth30-seed33": {
+      "path": "gpt2LM/results_v2/width384/synth30/seed33/qqp",
+      "seed": 33,
+      "width": 384,
+      "condition": "synth30",
+      "learning_rate": 0.00024,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width384/synth30/seed33/qqp/best_model/model.safetensors",
+        "sha256": "9a1468bab0b7065776a5645514b8b9881e9a68d911c4de7b17a1d21b860379e2",
+        "size": 55381952
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7035061640033218,
+        "f1": 0.5978428351309707,
+        "non_paraphrase_recall": 0.8026509572901326,
+        "paraphrase_recall": 0.6043613707165109,
+        "confusion_matrix": [
+          [
+            545,
+            134
+          ],
+          [
+            127,
+            194
+          ]
+        ],
+        "loss": 0.5113967704437673,
+        "balanced_loss": 0.5821616004827926
+      },
+      "test": {
+        "balanced_accuracy": 0.7111860910178576,
+        "f1": 0.6357749898826386,
+        "non_paraphrase_recall": 0.796059889676911,
+        "paraphrase_recall": 0.626312292358804,
+        "confusion_matrix": [
+          [
+            10102,
+            2588
+          ],
+          [
+            2812,
+            4713
+          ]
+        ],
+        "loss": 0.5264486574314695,
+        "balanced_loss": 0.5737682345732382
+      },
+      "pretrained_weight": {
+        "sha256": "565a2eedd5efd5a309e99251352ede615b3dd2717ece0019a67a18de8702ce61",
+        "size": 55377264
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width384-synth50-seed11": {
+      "path": "gpt2LM/results_v2/width384/synth50/seed11/qqp",
+      "seed": 11,
+      "width": 384,
+      "condition": "synth50",
+      "learning_rate": 0.0003,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width384/synth50/seed11/qqp/best_model/model.safetensors",
+        "sha256": "5955cefeddacce55b47774c70096badb132391bd1ce42fa25dc013a38a7ba06a",
+        "size": 55381952
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.696114865639868,
+        "f1": 0.5863708399366085,
+        "non_paraphrase_recall": 0.8159057437407953,
+        "paraphrase_recall": 0.5763239875389408,
+        "confusion_matrix": [
+          [
+            554,
+            125
+          ],
+          [
+            136,
+            185
+          ]
+        ],
+        "loss": 0.4992573571568355,
+        "balanced_loss": 0.5758078798745431
+      },
+      "test": {
+        "balanced_accuracy": 0.7090188994394833,
+        "f1": 0.6288313505948215,
+        "non_paraphrase_recall": 0.8209613869188337,
+        "paraphrase_recall": 0.5970764119601328,
+        "confusion_matrix": [
+          [
+            10418,
+            2272
+          ],
+          [
+            3032,
+            4493
+          ]
+        ],
+        "loss": 0.535773671012475,
+        "balanced_loss": 0.5904534757809876
+      },
+      "pretrained_weight": {
+        "sha256": "4a3df8109ef12e7fa2f3ce0264e54cf7046286150f3c243ea20123b5b807a16d",
+        "size": 55377264
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width384-synth50-seed22": {
+      "path": "gpt2LM/results_v2/width384/synth50/seed22/qqp",
+      "seed": 22,
+      "width": 384,
+      "condition": "synth50",
+      "learning_rate": 0.0003,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width384/synth50/seed22/qqp/best_model/model.safetensors",
+        "sha256": "895320e6a4f64d16fd9cd6c14147735012f48384a95528f9d66c874d18025856",
+        "size": 55381952
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7592964731899119,
+        "f1": 0.6694101508916324,
+        "non_paraphrase_recall": 0.7584683357879234,
+        "paraphrase_recall": 0.7601246105919003,
+        "confusion_matrix": [
+          [
+            515,
+            164
+          ],
+          [
+            77,
+            244
+          ]
+        ],
+        "loss": 0.49972506834659725,
+        "balanced_loss": 0.5316233922674652
+      },
+      "test": {
+        "balanced_accuracy": 0.7322870442365742,
+        "f1": 0.6693108577094695,
+        "non_paraphrase_recall": 0.7469661150512215,
+        "paraphrase_recall": 0.717607973421927,
+        "confusion_matrix": [
+          [
+            9479,
+            3211
+          ],
+          [
+            2125,
+            5400
+          ]
+        ],
+        "loss": 0.5199452139504117,
+        "balanced_loss": 0.536740509009
+      },
+      "pretrained_weight": {
+        "sha256": "be042135b1c57b70e5dcc377d2f3ea00da0a3bbdd1332681ee438a2f05b8e2fb",
+        "size": 55377264
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width384-synth50-seed33": {
+      "path": "gpt2LM/results_v2/width384/synth50/seed33/qqp",
+      "seed": 33,
+      "width": 384,
+      "condition": "synth50",
+      "learning_rate": 0.0003,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width384/synth50/seed33/qqp/best_model/model.safetensors",
+        "sha256": "801fb30e5375a7043a9e8c53dacf756d6b1b9cb87a15a2585c46814b78fbf0f4",
+        "size": 55381952
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7191100161039461,
+        "f1": 0.6200873362445415,
+        "non_paraphrase_recall": 0.7746686303387335,
+        "paraphrase_recall": 0.6635514018691588,
+        "confusion_matrix": [
+          [
+            526,
+            153
+          ],
+          [
+            108,
+            213
+          ]
+        ],
+        "loss": 0.524303143991623,
+        "balanced_loss": 0.5809087081809978
+      },
+      "test": {
+        "balanced_accuracy": 0.7177768614730515,
+        "f1": 0.6494568690095847,
+        "non_paraphrase_recall": 0.7602048857368007,
+        "paraphrase_recall": 0.6753488372093023,
+        "confusion_matrix": [
+          [
+            9647,
+            3043
+          ],
+          [
+            2443,
+            5082
+          ]
+        ],
+        "loss": 0.5371215650062219,
+        "balanced_loss": 0.5729828812627822
+      },
+      "pretrained_weight": {
+        "sha256": "1e789e7f815ffd5c73eaa240c58954cf17814fa7be98c760b17ccf5375b3ee8d",
+        "size": 55377264
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width384-synth70-seed11": {
+      "path": "gpt2LM/results_v2/width384/synth70/seed11/qqp",
+      "seed": 11,
+      "width": 384,
+      "condition": "synth70",
+      "learning_rate": 0.0003,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width384/synth70/seed11/qqp/best_model/model.safetensors",
+        "sha256": "b318b79c155b6b92fdc9a78f982cd57ab38d8d0f0075166d97a9a9af62aaba05",
+        "size": 55381952
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7031368284860914,
+        "f1": 0.6,
+        "non_paraphrase_recall": 0.7614138438880707,
+        "paraphrase_recall": 0.6448598130841121,
+        "confusion_matrix": [
+          [
+            517,
+            162
+          ],
+          [
+            114,
+            207
+          ]
+        ],
+        "loss": 0.538839220982045,
+        "balanced_loss": 0.5899778819316557
+      },
+      "test": {
+        "balanced_accuracy": 0.7050781346130184,
+        "f1": 0.6328983072748418,
+        "non_paraphrase_recall": 0.7592592592592593,
+        "paraphrase_recall": 0.6508970099667775,
+        "confusion_matrix": [
+          [
+            9635,
+            3055
+          ],
+          [
+            2627,
+            4898
+          ]
+        ],
+        "loss": 0.5485840242275899,
+        "balanced_loss": 0.5808209652693148
+      },
+      "pretrained_weight": {
+        "sha256": "11dacc5e913095ff57d13a9838103412a00845e824804018aee428c883c7a24a",
+        "size": 55377264
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width384-synth70-seed22": {
+      "path": "gpt2LM/results_v2/width384/synth70/seed22/qqp",
+      "seed": 22,
+      "width": 384,
+      "condition": "synth70",
+      "learning_rate": 0.0003,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width384/synth70/seed22/qqp/best_model/model.safetensors",
+        "sha256": "52a54700831521deea1d2d680f25ff01b656334b6b9d593181d1aa4e8eedb4a6",
+        "size": 55381952
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7093971802036163,
+        "f1": 0.6053042121684867,
+        "non_paraphrase_recall": 0.8144329896907216,
+        "paraphrase_recall": 0.6043613707165109,
+        "confusion_matrix": [
+          [
+            553,
+            126
+          ],
+          [
+            127,
+            194
+          ]
+        ],
+        "loss": 0.5045304309828207,
+        "balanced_loss": 0.577729676296542
+      },
+      "test": {
+        "balanced_accuracy": 0.7016569669266355,
+        "f1": 0.6201152217671965,
+        "non_paraphrase_recall": 0.8096926713947991,
+        "paraphrase_recall": 0.5936212624584718,
+        "confusion_matrix": [
+          [
+            10275,
+            2415
+          ],
+          [
+            3058,
+            4467
+          ]
+        ],
+        "loss": 0.53656192114966,
+        "balanced_loss": 0.5878504766278579
+      },
+      "pretrained_weight": {
+        "sha256": "3bc05e3d47e6988a8551962fcfc49aabbaf9c43d82d0b72b4e3d3af881694055",
+        "size": 55377264
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width384-synth70-seed33": {
+      "path": "gpt2LM/results_v2/width384/synth70/seed33/qqp",
+      "seed": 33,
+      "width": 384,
+      "condition": "synth70",
+      "learning_rate": 0.0003,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width384/synth70/seed33/qqp/best_model/model.safetensors",
+        "sha256": "52234d9882acc07b6ae32f638d7e82d179e696674a93139dd0f1d28d68b607f3",
+        "size": 55381952
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7130217150932056,
+        "f1": 0.6111951588502269,
+        "non_paraphrase_recall": 0.7967599410898379,
+        "paraphrase_recall": 0.6292834890965732,
+        "confusion_matrix": [
+          [
+            541,
+            138
+          ],
+          [
+            119,
+            202
+          ]
+        ],
+        "loss": 0.5214583850260824,
+        "balanced_loss": 0.5913652903345177
+      },
+      "test": {
+        "balanced_accuracy": 0.7022008068717618,
+        "f1": 0.6246468451500067,
+        "non_paraphrase_recall": 0.7873916469661151,
+        "paraphrase_recall": 0.6170099667774086,
+        "confusion_matrix": [
+          [
+            9992,
+            2698
+          ],
+          [
+            2882,
+            4643
+          ]
+        ],
+        "loss": 0.5414021623609512,
+        "balanced_loss": 0.5853943479546969
+      },
+      "pretrained_weight": {
+        "sha256": "4998f70d4b80f26e323040e4d3cbebb93c9078d2efed40af8864585c989cdf3a",
+        "size": 55377264
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width512-real-seed11": {
+      "path": "gpt2LM/results_v2/width512/real/seed11/qqp",
+      "seed": 11,
+      "width": 512,
+      "condition": "real",
+      "learning_rate": 0.00019,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width512/real/seed11/qqp/best_model/model.safetensors",
+        "sha256": "380e00718c6bc29e7a0809e5ea350a94e453d1f8c61bfa2a5167d692eb87a73b",
+        "size": 92714448
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7486201533315899,
+        "f1": 0.6571834992887624,
+        "non_paraphrase_recall": 0.7776141384388807,
+        "paraphrase_recall": 0.719626168224299,
+        "confusion_matrix": [
+          [
+            528,
+            151
+          ],
+          [
+            90,
+            231
+          ]
+        ],
+        "loss": 0.5007321358461632,
+        "balanced_loss": 0.5434460833575783
+      },
+      "test": {
+        "balanced_accuracy": 0.7272799363299116,
+        "f1": 0.661233844782581,
+        "non_paraphrase_recall": 0.7644602048857368,
+        "paraphrase_recall": 0.6900996677740864,
+        "confusion_matrix": [
+          [
+            9701,
+            2989
+          ],
+          [
+            2332,
+            5193
+          ]
+        ],
+        "loss": 0.5268096361547764,
+        "balanced_loss": 0.5526642407336455
+      },
+      "pretrained_weight": {
+        "sha256": "5f840e8a921bc309f642834b4afc4e712f5510191a7fb77fd171cf74bbfe362d",
+        "size": 92708232
+      },
+      "pretraining_selected_epoch": 12,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width512-real-seed22": {
+      "path": "gpt2LM/results_v2/width512/real/seed22/qqp",
+      "seed": 22,
+      "width": 512,
+      "condition": "real",
+      "learning_rate": 0.00019,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width512/real/seed22/qqp/best_model/model.safetensors",
+        "sha256": "cc05c4a99b1938a74c5c5477d1b122202a0d39b92ad670cdabea3c7110d5080f",
+        "size": 92714448
+      },
+      "selected_epoch": 1,
+      "dev": {
+        "balanced_accuracy": 0.7138682045705844,
+        "f1": 0.616580310880829,
+        "non_paraphrase_recall": 0.6863033873343152,
+        "paraphrase_recall": 0.7414330218068536,
+        "confusion_matrix": [
+          [
+            466,
+            213
+          ],
+          [
+            83,
+            238
+          ]
+        ],
+        "loss": 0.5655122379418462,
+        "balanced_loss": 0.5587336996335296
+      },
+      "test": {
+        "balanced_accuracy": 0.7084983074542699,
+        "f1": 0.6461647643266899,
+        "non_paraphrase_recall": 0.691016548463357,
+        "paraphrase_recall": 0.7259800664451828,
+        "confusion_matrix": [
+          [
+            8769,
+            3921
+          ],
+          [
+            2062,
+            5463
+          ]
+        ],
+        "loss": 0.5657176620559018,
+        "balanced_loss": 0.559969302753258
+      },
+      "pretrained_weight": {
+        "sha256": "a6029ac13a7db89a8db8602e4fda4bbd06043e74e01426df3447fed7f5fade51",
+        "size": 92708232
+      },
+      "pretraining_selected_epoch": 12,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width512-real-seed33": {
+      "path": "gpt2LM/results_v2/width512/real/seed33/qqp",
+      "seed": 33,
+      "width": 512,
+      "condition": "real",
+      "learning_rate": 0.00019,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width512/real/seed33/qqp/best_model/model.safetensors",
+        "sha256": "b591638f131e292b1d79f71071c1d874e71279f9f86598b8f2d61bc52055cc02",
+        "size": 92714448
+      },
+      "selected_epoch": 1,
+      "dev": {
+        "balanced_accuracy": 0.6407787703191885,
+        "f1": 0.47953216374269003,
+        "non_paraphrase_recall": 0.898379970544919,
+        "paraphrase_recall": 0.38317757009345793,
+        "confusion_matrix": [
+          [
+            610,
+            69
+          ],
+          [
+            198,
+            123
+          ]
+        ],
+        "loss": 0.5501350505165756,
+        "balanced_loss": 0.6098710687570559
+      },
+      "test": {
+        "balanced_accuracy": 0.6468952192455408,
+        "f1": 0.508957586867761,
+        "non_paraphrase_recall": 0.8879432624113475,
+        "paraphrase_recall": 0.4058471760797342,
+        "confusion_matrix": [
+          [
+            11268,
+            1422
+          ],
+          [
+            4471,
+            3054
+          ]
+        ],
+        "loss": 0.5651344043122766,
+        "balanced_loss": 0.606703153195905
+      },
+      "pretrained_weight": {
+        "sha256": "d91acf577c1a90e8872df2486e79e01fc9aaf9a23f8ee15e140b8d84fc9c69b0",
+        "size": 92708232
+      },
+      "pretraining_selected_epoch": 12,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width512-random15-seed11": {
+      "path": "gpt2LM/results_v2/width512/random15/seed11/qqp",
+      "seed": 11,
+      "width": 512,
+      "condition": "random15",
+      "learning_rate": 0.00019,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width512/random15/seed11/qqp/best_model/model.safetensors",
+        "sha256": "aa5a1880aceaabda0c1bb863be6de2b5722ecc5bbffeb608eef77698a7b27b43",
+        "size": 92714448
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7304378346386247,
+        "f1": 0.6346967559943583,
+        "non_paraphrase_recall": 0.759941089837997,
+        "paraphrase_recall": 0.7009345794392523,
+        "confusion_matrix": [
+          [
+            516,
+            163
+          ],
+          [
+            96,
+            225
+          ]
+        ],
+        "loss": 0.5235269800971728,
+        "balanced_loss": 0.5612861326577077
+      },
+      "test": {
+        "balanced_accuracy": 0.7231503080092887,
+        "f1": 0.6559785385794583,
+        "non_paraphrase_recall": 0.7639085894405043,
+        "paraphrase_recall": 0.6823920265780731,
+        "confusion_matrix": [
+          [
+            9694,
+            2996
+          ],
+          [
+            2390,
+            5135
+          ]
+        ],
+        "loss": 0.5357783103434173,
+        "balanced_loss": 0.5615268687254382
+      },
+      "pretrained_weight": {
+        "sha256": "91b3a2d1de4e177af4f4c7df8a2395c8debdf4daa9eba602c3bb7ca9ac5cf9e4",
+        "size": 92708232
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width512-random15-seed22": {
+      "path": "gpt2LM/results_v2/width512/random15/seed22/qqp",
+      "seed": 22,
+      "width": 512,
+      "condition": "random15",
+      "learning_rate": 0.00019,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width512/random15/seed22/qqp/best_model/model.safetensors",
+        "sha256": "fe6ab86d4c068cf939b9d7ee2debc798960a9ca91db8bd5e2d9be7c20e66b68c",
+        "size": 92714448
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7328694846278428,
+        "f1": 0.6383981154299175,
+        "non_paraphrase_recall": 0.6215022091310751,
+        "paraphrase_recall": 0.8442367601246106,
+        "confusion_matrix": [
+          [
+            422,
+            257
+          ],
+          [
+            50,
+            271
+          ]
+        ],
+        "loss": 0.6010293859069352,
+        "balanced_loss": 0.5494107081822176
+      },
+      "test": {
+        "balanced_accuracy": 0.7151539522840858,
+        "f1": 0.6624305852199914,
+        "non_paraphrase_recall": 0.6059889676910953,
+        "paraphrase_recall": 0.8243189368770764,
+        "confusion_matrix": [
+          [
+            7690,
+            5000
+          ],
+          [
+            1322,
+            6203
+          ]
+        ],
+        "loss": 0.6063568923065027,
+        "balanced_loss": 0.5663010752504671
+      },
+      "pretrained_weight": {
+        "sha256": "cdef58507331c51b4c0126bf954d67b7171bf608351dcc5d2529636e38128cc9",
+        "size": 92708232
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width512-random15-seed33": {
+      "path": "gpt2LM/results_v2/width512/random15/seed33/qqp",
+      "seed": 33,
+      "width": 512,
+      "condition": "random15",
+      "learning_rate": 0.00019,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width512/random15/seed33/qqp/best_model/model.safetensors",
+        "sha256": "714a1f25a02c31f691a8c42c359852339556267ee819ecd6f232523e9e1c51fd",
+        "size": 92714448
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7395565220981928,
+        "f1": 0.6457765667574932,
+        "non_paraphrase_recall": 0.7407952871870398,
+        "paraphrase_recall": 0.7383177570093458,
+        "confusion_matrix": [
+          [
+            503,
+            176
+          ],
+          [
+            84,
+            237
+          ]
+        ],
+        "loss": 0.49543485296040307,
+        "balanced_loss": 0.5102352555883635
+      },
+      "test": {
+        "balanced_accuracy": 0.7437442829130112,
+        "f1": 0.6835767984842003,
+        "non_paraphrase_recall": 0.7443656422379826,
+        "paraphrase_recall": 0.7431229235880399,
+        "confusion_matrix": [
+          [
+            9446,
+            3244
+          ],
+          [
+            1933,
+            5592
+          ]
+        ],
+        "loss": 0.510789891764262,
+        "balanced_loss": 0.5211253819256307
+      },
+      "pretrained_weight": {
+        "sha256": "dbc43af66a0df398bb720140150ad1cbb5ed6d89b697e216a3ea58ec645122d5",
+        "size": 92708232
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width512-synth30-seed11": {
+      "path": "gpt2LM/results_v2/width512/synth30/seed11/qqp",
+      "seed": 11,
+      "width": 512,
+      "condition": "synth30",
+      "learning_rate": 0.00022,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width512/synth30/seed11/qqp/best_model/model.safetensors",
+        "sha256": "e810d9e9ff42d9a87d79acab156079e6707a54a75fd3bdc30848316ecfd4ce4c",
+        "size": 92714448
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.739641400446873,
+        "f1": 0.6458616010854816,
+        "non_paraphrase_recall": 0.7378497790868925,
+        "paraphrase_recall": 0.7414330218068536,
+        "confusion_matrix": [
+          [
+            501,
+            178
+          ],
+          [
+            83,
+            238
+          ]
+        ],
+        "loss": 0.5103177366033197,
+        "balanced_loss": 0.5309762850746295
+      },
+      "test": {
+        "balanced_accuracy": 0.7361573844997893,
+        "f1": 0.6749252456215292,
+        "non_paraphrase_recall": 0.7374310480693459,
+        "paraphrase_recall": 0.7348837209302326,
+        "confusion_matrix": [
+          [
+            9358,
+            3332
+          ],
+          [
+            1995,
+            5530
+          ]
+        ],
+        "loss": 0.5237520081834878,
+        "balanced_loss": 0.5364994310449395
+      },
+      "pretrained_weight": {
+        "sha256": "2d97c0b3a6432e910ec5b93e2db2e981330fdb2a77a59c4818b3977f8ab766d3",
+        "size": 92708232
+      },
+      "pretraining_selected_epoch": 18,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width512-synth50-seed11": {
+      "path": "gpt2LM/results_v2/width512/synth50/seed11/qqp",
+      "seed": 11,
+      "width": 512,
+      "condition": "synth50",
+      "learning_rate": 0.00019,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width512/synth50/seed11/qqp/best_model/model.safetensors",
+        "sha256": "7c1e334d9287a3998edbc3e5df9326ae887fe28a44dcc65f0a877cf3ada571a7",
+        "size": 92714448
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7375744979560376,
+        "f1": 0.6434540389972145,
+        "non_paraphrase_recall": 0.7555228276877761,
+        "paraphrase_recall": 0.719626168224299,
+        "confusion_matrix": [
+          [
+            513,
+            166
+          ],
+          [
+            90,
+            231
+          ]
+        ],
+        "loss": 0.49865628594439476,
+        "balanced_loss": 0.540888803139385
+      },
+      "test": {
+        "balanced_accuracy": 0.7299878785974778,
+        "f1": 0.6644149885291869,
+        "non_paraphrase_recall": 0.7672182821118991,
+        "paraphrase_recall": 0.6927574750830565,
+        "confusion_matrix": [
+          [
+            9736,
+            2954
+          ],
+          [
+            2312,
+            5213
+          ]
+        ],
+        "loss": 0.5229957726010751,
+        "balanced_loss": 0.5552886325239436
+      },
+      "pretrained_weight": {
+        "sha256": "47b1d6df2778372d336aa70c56fcb9155ae2e3b7c493215aa5e8aac95cb8aa72",
+        "size": 92708232
+      },
+      "pretraining_selected_epoch": 19,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width512-synth70-seed11": {
+      "path": "gpt2LM/results_v2/width512/synth70/seed11/qqp",
+      "seed": 11,
+      "width": 512,
+      "condition": "synth70",
+      "learning_rate": 0.00019,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width512/synth70/seed11/qqp/best_model/model.safetensors",
+        "sha256": "f4144a409c3fb625f4314c1a0ccc65efda4f7b62c07573e34334df7e83f22e6a",
+        "size": 92714448
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7435779206180979,
+        "f1": 0.650472334682861,
+        "non_paraphrase_recall": 0.7363770250368189,
+        "paraphrase_recall": 0.7507788161993769,
+        "confusion_matrix": [
+          [
+            500,
+            179
+          ],
+          [
+            80,
+            241
+          ]
+        ],
+        "loss": 0.5135329442247748,
+        "balanced_loss": 0.536969790151733
+      },
+      "test": {
+        "balanced_accuracy": 0.7283387395312185,
+        "f1": 0.6661393367812595,
+        "non_paraphrase_recall": 0.7292356185973208,
+        "paraphrase_recall": 0.7274418604651163,
+        "confusion_matrix": [
+          [
+            9254,
+            3436
+          ],
+          [
+            2051,
+            5474
+          ]
+        ],
+        "loss": 0.5338774212890134,
+        "balanced_loss": 0.5491128717784521
+      },
+      "pretrained_weight": {
+        "sha256": "c22de83401c67ffdb00dffeaa539228a6c249d73fbd0b7face3a4243701591b5",
+        "size": 92708232
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width512-synth70-seed22": {
+      "path": "gpt2LM/results_v2/width512/synth70/seed22/qqp",
+      "seed": 22,
+      "width": 512,
+      "condition": "synth70",
+      "learning_rate": 0.00019,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width512/synth70/seed22/qqp/best_model/model.safetensors",
+        "sha256": "1fc9c4c0efbaff59663b6b9e10468fee32f780ee064436d7da0130f9e3fd0172",
+        "size": 92714448
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7126248514628898,
+        "f1": 0.6112759643916914,
+        "non_paraphrase_recall": 0.7835051546391752,
+        "paraphrase_recall": 0.6417445482866043,
+        "confusion_matrix": [
+          [
+            532,
+            147
+          ],
+          [
+            115,
+            206
+          ]
+        ],
+        "loss": 0.5289523531738669,
+        "balanced_loss": 0.5835860696477024
+      },
+      "test": {
+        "balanced_accuracy": 0.7129851898976095,
+        "f1": 0.6402958462656013,
+        "non_paraphrase_recall": 0.7817178881008668,
+        "paraphrase_recall": 0.6442524916943522,
+        "confusion_matrix": [
+          [
+            9920,
+            2770
+          ],
+          [
+            2677,
+            4848
+          ]
+        ],
+        "loss": 0.5354185937267353,
+        "balanced_loss": 0.5700831200278789
+      },
+      "pretrained_weight": {
+        "sha256": "7f594d0fdd17fec5ee88ab7459fe0fe4ce8c1cc09f334a6ab5799611988a75b1",
+        "size": 92708232
+      },
+      "pretraining_selected_epoch": 19,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width512-synth70-seed33": {
+      "path": "gpt2LM/results_v2/width512/synth70/seed33/qqp",
+      "seed": 33,
+      "width": 512,
+      "condition": "synth70",
+      "learning_rate": 0.00019,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width512/synth70/seed33/qqp/best_model/model.safetensors",
+        "sha256": "494bf3645d00744fdd0dfdeea640396d3530df3311acffafef72032cdf6d8ec0",
+        "size": 92714448
+      },
+      "selected_epoch": 1,
+      "dev": {
+        "balanced_accuracy": 0.6532100073867103,
+        "f1": 0.5156794425087108,
+        "non_paraphrase_recall": 0.845360824742268,
+        "paraphrase_recall": 0.46105919003115264,
+        "confusion_matrix": [
+          [
+            574,
+            105
+          ],
+          [
+            173,
+            148
+          ]
+        ],
+        "loss": 0.5492005290202796,
+        "balanced_loss": 0.6053419836914398
+      },
+      "test": {
+        "balanced_accuracy": 0.6605960431343905,
+        "f1": 0.5500530062092988,
+        "non_paraphrase_recall": 0.8385342789598109,
+        "paraphrase_recall": 0.4826578073089701,
+        "confusion_matrix": [
+          [
+            10641,
+            2049
+          ],
+          [
+            3893,
+            3632
+          ]
+        ],
+        "loss": 0.5642178997585392,
+        "balanced_loss": 0.6026583840302453
+      },
+      "pretrained_weight": {
+        "sha256": "5c108bb90f21fd1dfca3049324878a689d6856f2d8f70d5d7e62feabc7262ccc",
+        "size": 92708232
+      },
+      "pretraining_selected_epoch": 19,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width512-synth30-seed22": {
+      "path": "gpt2LM/results_v2/width512/synth30/seed22/qqp",
+      "seed": 22,
+      "width": 512,
+      "condition": "synth30",
+      "learning_rate": 0.00022,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width512/synth30/seed22/qqp/best_model/model.safetensors",
+        "sha256": "ee6ec1598ae3d1294ba454d30e6a220bbbb6ff9d9fb2d86cecc0055f4869f103",
+        "size": 92714448
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7427589592538046,
+        "f1": 0.6504559270516718,
+        "non_paraphrase_recall": 0.8188512518409425,
+        "paraphrase_recall": 0.6666666666666666,
+        "confusion_matrix": [
+          [
+            556,
+            123
+          ],
+          [
+            107,
+            214
+          ]
+        ],
+        "loss": 0.47569311688654126,
+        "balanced_loss": 0.5323729986663219
+      },
+      "test": {
+        "balanced_accuracy": 0.7310513680429565,
+        "f1": 0.6617125259422909,
+        "non_paraphrase_recall": 0.8053585500394012,
+        "paraphrase_recall": 0.6567441860465116,
+        "confusion_matrix": [
+          [
+            10220,
+            2470
+          ],
+          [
+            2583,
+            4942
+          ]
+        ],
+        "loss": 0.5074765200440934,
+        "balanced_loss": 0.548047996598235
+      },
+      "pretrained_weight": {
+        "sha256": "09ab4686e7e207f6ea1dbb4bdbd333b26e7a2a150919076b4a84875cc166b4c9",
+        "size": 92708232
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width512-synth30-seed33": {
+      "path": "gpt2LM/results_v2/width512/synth30/seed33/qqp",
+      "seed": 33,
+      "width": 512,
+      "condition": "synth30",
+      "learning_rate": 0.00022,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width512/synth30/seed33/qqp/best_model/model.safetensors",
+        "sha256": "589050140aa20ac7c22fa4f8f9592091e7d0e9290042cecb4c1e5a819d80f90c",
+        "size": 92714448
+      },
+      "selected_epoch": 2,
+      "dev": {
+        "balanced_accuracy": 0.7149188608866806,
+        "f1": 0.6142433234421365,
+        "non_paraphrase_recall": 0.7849779086892489,
+        "paraphrase_recall": 0.6448598130841121,
+        "confusion_matrix": [
+          [
+            533,
+            146
+          ],
+          [
+            114,
+            207
+          ]
+        ],
+        "loss": 0.50149270824017,
+        "balanced_loss": 0.5656601137948685
+      },
+      "test": {
+        "balanced_accuracy": 0.7307288811395689,
+        "f1": 0.6629478934243339,
+        "non_paraphrase_recall": 0.7902285263987392,
+        "paraphrase_recall": 0.6712292358803986,
+        "confusion_matrix": [
+          [
+            10028,
+            2662
+          ],
+          [
+            2474,
+            5051
+          ]
+        ],
+        "loss": 0.5115805619557978,
+        "balanced_loss": 0.5525899794562662
+      },
+      "pretrained_weight": {
+        "sha256": "4a15cde995895642fd16402521adc3445e0c81de99d46906af31b8ccd48755bb",
+        "size": 92708232
+      },
+      "pretraining_selected_epoch": 20,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width512-synth50-seed22": {
+      "path": "gpt2LM/results_v2/width512/synth50/seed22/qqp",
+      "seed": 22,
+      "width": 512,
+      "condition": "synth50",
+      "learning_rate": 0.00019,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width512/synth50/seed22/qqp/best_model/model.safetensors",
+        "sha256": "7d4d26783608b794a8bb0455a0c877c372dab8572a7b2873e6523cfed831f356",
+        "size": 92714448
+      },
+      "selected_epoch": 1,
+      "dev": {
+        "balanced_accuracy": 0.7243449456090365,
+        "f1": 0.6295857988165681,
+        "non_paraphrase_recall": 0.6200294550810015,
+        "paraphrase_recall": 0.8286604361370716,
+        "confusion_matrix": [
+          [
+            421,
+            258
+          ],
+          [
+            55,
+            266
+          ]
+        ],
+        "loss": 0.5856899194046855,
+        "balanced_loss": 0.5457093913204388
+      },
+      "test": {
+        "balanced_accuracy": 0.7230889679528967,
+        "f1": 0.669479149764725,
+        "non_paraphrase_recall": 0.623719464144996,
+        "paraphrase_recall": 0.8224584717607973,
+        "confusion_matrix": [
+          [
+            7915,
+            4775
+          ],
+          [
+            1336,
+            6189
+          ]
+        ],
+        "loss": 0.5827837961174192,
+        "balanced_loss": 0.5517595936957937
+      },
+      "pretrained_weight": {
+        "sha256": "c2ac33126475c3fcedefb78a5932f87d50474e86e158e82416e936b4fda998ae",
+        "size": 92708232
+      },
+      "pretraining_selected_epoch": 19,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    },
+    "width512-synth50-seed33": {
+      "path": "gpt2LM/results_v2/width512/synth50/seed33/qqp",
+      "seed": 33,
+      "width": 512,
+      "condition": "synth50",
+      "learning_rate": 0.00019,
+      "classifier_weights": {
+        "path": "gpt2LM/results_v2/width512/synth50/seed33/qqp/best_model/model.safetensors",
+        "sha256": "c6c62592f46510bc0e3896d5c064a31feb586e588511de3d12b8da2b4ae07247",
+        "size": 92714448
+      },
+      "selected_epoch": 1,
+      "dev": {
+        "balanced_accuracy": 0.643809156768016,
+        "f1": 0.484375,
+        "non_paraphrase_recall": 0.9013254786450663,
+        "paraphrase_recall": 0.3862928348909657,
+        "confusion_matrix": [
+          [
+            612,
+            67
+          ],
+          [
+            197,
+            124
+          ]
+        ],
+        "loss": 0.5469874166958034,
+        "balanced_loss": 0.6048797140421008
+      },
+      "test": {
+        "balanced_accuracy": 0.6523122295264799,
+        "f1": 0.5212260285199147,
+        "non_paraphrase_recall": 0.8820330969267139,
+        "paraphrase_recall": 0.4225913621262459,
+        "confusion_matrix": [
+          [
+            11193,
+            1497
+          ],
+          [
+            4345,
+            3180
+          ]
+        ],
+        "loss": 0.5643148293815905,
+        "balanced_loss": 0.6043617434825486
+      },
+      "pretrained_weight": {
+        "sha256": "9d2864cae77f4a6ce4a4254bbcdf26b7b2403825983094738f35e72fade5abb0",
+        "size": 92708232
+      },
+      "pretraining_selected_epoch": 18,
+      "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+      "training_reused": false,
+      "test_metrics_reused": false
+    }
+  }
+}

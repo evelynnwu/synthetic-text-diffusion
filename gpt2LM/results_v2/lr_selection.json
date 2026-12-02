@@ -368,7 +368,7 @@
     },
     "384": {
       "job": "synthetic-text-diffusion-w384-aug-lr-1201-082445",
-      "job_status_at_snapshot": "InProgress",
+      "job_status_at_snapshot": "Completed",
       "conditions": {
         "real": {
           "selected_rate": "0.0015",
@@ -502,10 +502,16 @@
               "real_dev_loss": 3.0254368032316736
             },
             "22": {
-              "status": "checkpoint_pending"
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.0231460615559946
             },
             "33": {
-              "status": "checkpoint_pending"
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.023765611045489
             }
           }
         },
@@ -552,16 +558,215 @@
               "real_dev_loss": 3.088513814844459
             },
             "22": {
-              "status": "checkpoint_pending"
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.088115625595286
             },
             "33": {
-              "status": "checkpoint_pending"
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.084592797900795
+            }
+          }
+        }
+      }
+    },
+    "512": {
+      "job_status_at_snapshot": "Completed",
+      "conditions": {
+        "real": {
+          "selected_rate": "0.0011",
+          "seed11_dev_loss": 2.997566265976268,
+          "seed11_baseline_dev_loss": 2.997566265976268,
+          "seed11_trials": [
+            {
+              "rate": "0.00075",
+              "dev_loss": 3.003561348434014,
+              "selected_epoch": 12,
+              "improved": false,
+              "job": "synthetic-text-diffusion-w512-s11-real-2bdce9794d"
+            }
+          ],
+          "seeds": {
+            "11": {
+              "status": "finalized",
+              "source": "retained",
+              "selected_epoch": 12,
+              "real_dev_loss": 2.997566265976268
+            },
+            "22": {
+              "status": "finalized",
+              "source": "retained",
+              "selected_epoch": 12,
+              "real_dev_loss": 2.9979209022708377
+            },
+            "33": {
+              "status": "finalized",
+              "source": "retained",
+              "selected_epoch": 12,
+              "real_dev_loss": 2.9945300364158522
+            }
+          }
+        },
+        "random15": {
+          "selected_rate": "0.0011",
+          "seed11_dev_loss": 3.0081373617956784,
+          "seed11_baseline_dev_loss": 3.0081373617956784,
+          "seed11_trials": [
+            {
+              "rate": "0.0008",
+              "dev_loss": 3.0091194187508603,
+              "selected_epoch": 20,
+              "improved": false,
+              "job": "synthetic-text-diffusion-w512-s11-random15-2bdce9794d"
+            }
+          ],
+          "seeds": {
+            "11": {
+              "status": "finalized",
+              "source": "retained",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.0081373617956784
+            },
+            "22": {
+              "status": "finalized",
+              "source": "retained",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.0064780334523094
+            },
+            "33": {
+              "status": "finalized",
+              "source": "retained",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.002356941311412
+            }
+          }
+        },
+        "synth30": {
+          "selected_rate": "0.0018",
+          "seed11_dev_loss": 2.971051795621753,
+          "seed11_baseline_dev_loss": 2.9750076180458342,
+          "seed11_trials": [
+            {
+              "rate": "0.0018",
+              "dev_loss": 2.971051795621753,
+              "selected_epoch": 18,
+              "improved": true,
+              "job": "synthetic-text-diffusion-w512-s11-synth30-2bdce9794d"
+            }
+          ],
+          "seeds": {
+            "11": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 18,
+              "real_dev_loss": 2.971051795621753,
+              "job": "synthetic-text-diffusion-w512-s11-synth30-2bdce9794d",
+              "gpu": "NVIDIA L40S"
+            },
+            "22": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 2.9757574180242283,
+              "job": "synthetic-text-diffusion-w512-s22-synth30-2bdce9794d",
+              "gpu": "NVIDIA L4"
+            },
+            "33": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 2.9752967835295028,
+              "job": "synthetic-text-diffusion-w512-s33-synth30-2bdce9794d",
+              "gpu": "NVIDIA L4"
+            }
+          }
+        },
+        "synth50": {
+          "selected_rate": "0.00143",
+          "seed11_dev_loss": 3.0096227935622157,
+          "seed11_baseline_dev_loss": 3.011577933161517,
+          "seed11_trials": [
+            {
+              "rate": "0.00143",
+              "dev_loss": 3.0096227935622157,
+              "selected_epoch": 19,
+              "improved": true,
+              "job": "synthetic-text-diffusion-w512-s11-synth50-2bdce9794d"
+            }
+          ],
+          "seeds": {
+            "11": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 19,
+              "real_dev_loss": 3.0096227935622157,
+              "job": "synthetic-text-diffusion-w512-s11-synth50-2bdce9794d",
+              "gpu": "NVIDIA A10G"
+            },
+            "22": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 19,
+              "real_dev_loss": 3.013074550521754,
+              "job": "synthetic-text-diffusion-w512-s22-synth50-2bdce9794d",
+              "gpu": "NVIDIA A10G"
+            },
+            "33": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 18,
+              "real_dev_loss": 3.012304122847502,
+              "job": "synthetic-text-diffusion-w512-s33-synth50-2bdce9794d",
+              "gpu": "NVIDIA A10G"
+            }
+          }
+        },
+        "synth70": {
+          "selected_rate": "0.002",
+          "seed11_dev_loss": 3.0813721263158524,
+          "seed11_baseline_dev_loss": null,
+          "seed11_trials": [
+            {
+              "rate": "0.002",
+              "dev_loss": 3.0813721263158524,
+              "selected_epoch": 20,
+              "improved": null,
+              "job": "synthetic-text-diffusion-w512-s11-synth70-2bdce9794d"
+            }
+          ],
+          "seeds": {
+            "11": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 20,
+              "real_dev_loss": 3.0813721263158524,
+              "job": "synthetic-text-diffusion-w512-s11-synth70-2bdce9794d",
+              "gpu": "NVIDIA A10G"
+            },
+            "22": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 19,
+              "real_dev_loss": 3.0804542580292327,
+              "job": "synthetic-text-diffusion-w512-s22-synth70-2bdce9794d",
+              "gpu": "NVIDIA L4"
+            },
+            "33": {
+              "status": "finalized",
+              "source": "aws",
+              "selected_epoch": 19,
+              "real_dev_loss": 3.0815636592200515,
+              "job": "synthetic-text-diffusion-w512-s33-synth70-2bdce9794d",
+              "gpu": "NVIDIA L40S"
             }
           }
         }
       }
     }
   },
-  "finalized_runs": 41,
-  "total_runs": 45
+  "finalized_runs": 60,
+  "total_runs": 60
 }

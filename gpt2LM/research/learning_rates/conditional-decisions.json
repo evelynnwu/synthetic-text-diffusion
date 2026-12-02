@@ -1,0 +1,17 @@
+[
+  {
+    "run": "gpt2-width320-seed11-lr2.5e-3",
+    "parent": "gpt2-width320-seed11-lr1.8e-3",
+    "decision": "start"
+  },
+  {
+    "run": "gpt2-width256-seed11-lr2.8e-3",
+    "parent": "gpt2-width256-seed11-lr2e-3",
+    "decision": "start"
+  },
+  {
+    "run": "gpt2-width384-seed11-lr2.1e-3",
+    "parent": "gpt2-width384-seed11-lr1.5e-3",
+    "decision": "validation loss did not keep improving near the end"
+  }
+]

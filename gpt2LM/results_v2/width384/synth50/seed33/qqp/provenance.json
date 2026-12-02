@@ -1,0 +1,11 @@
+{
+  "pretrained_weight": {
+    "sha256": "1e789e7f815ffd5c73eaa240c58954cf17814fa7be98c760b17ccf5375b3ee8d",
+    "size": 55377264
+  },
+  "pretraining_selected_epoch": 20,
+  "rate_source": "Selected by minimum class-balanced seed-11 development loss in the adaptive search.",
+  "selected_epoch": 2,
+  "training_reused": false,
+  "test_metrics_reused": false
+}

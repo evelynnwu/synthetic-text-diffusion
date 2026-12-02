@@ -377,6 +377,91 @@
           ]
         }
       }
+    },
+    "512": {
+      "status_at_snapshot": "Completed",
+      "conditions": {
+        "real": {
+          "baseline": "../../results/width512/real/seed11/pretrain",
+          "selected_rate": "0.0011",
+          "selected_run": "../../results_v2/width512/real/seed11/pretrain",
+          "trials": [
+            {
+              "peak_lr": "0.00075",
+              "run": "width512/real/lr-0.00075",
+              "decision": "rejected",
+              "epochs_run": 15,
+              "selected_epoch": 12,
+              "best_dev_loss": 3.003561348434014,
+              "job": "synthetic-text-diffusion-w512-s11-real-2bdce9794d"
+            }
+          ]
+        },
+        "random15": {
+          "baseline": "../../results/width512/random15/seed11/pretrain",
+          "selected_rate": "0.0011",
+          "selected_run": "../../results_v2/width512/random15/seed11/pretrain",
+          "trials": [
+            {
+              "peak_lr": "0.0008",
+              "run": "width512/random15/lr-0.0008",
+              "decision": "rejected",
+              "epochs_run": 20,
+              "selected_epoch": 20,
+              "best_dev_loss": 3.0091194187508603,
+              "job": "synthetic-text-diffusion-w512-s11-random15-2bdce9794d"
+            }
+          ]
+        },
+        "synth30": {
+          "baseline": "../../results/width512/synth30/seed11/pretrain",
+          "selected_rate": "0.0018",
+          "selected_run": "../../results_v2/width512/synth30/seed11/pretrain",
+          "trials": [
+            {
+              "peak_lr": "0.0018",
+              "run": "../../results_v2/width512/synth30/seed11/pretrain",
+              "decision": "selected",
+              "epochs_run": 20,
+              "selected_epoch": 18,
+              "best_dev_loss": 2.971051795621753,
+              "job": "synthetic-text-diffusion-w512-s11-synth30-2bdce9794d"
+            }
+          ]
+        },
+        "synth50": {
+          "baseline": "../../results/width512/synth50/seed11/pretrain",
+          "selected_rate": "0.00143",
+          "selected_run": "../../results_v2/width512/synth50/seed11/pretrain",
+          "trials": [
+            {
+              "peak_lr": "0.00143",
+              "run": "../../results_v2/width512/synth50/seed11/pretrain",
+              "decision": "selected",
+              "epochs_run": 20,
+              "selected_epoch": 19,
+              "best_dev_loss": 3.0096227935622157,
+              "job": "synthetic-text-diffusion-w512-s11-synth50-2bdce9794d"
+            }
+          ]
+        },
+        "synth70": {
+          "baseline": null,
+          "selected_rate": "0.002",
+          "selected_run": "../../results_v2/width512/synth70/seed11/pretrain",
+          "trials": [
+            {
+              "peak_lr": "0.002",
+              "run": "../../results_v2/width512/synth70/seed11/pretrain",
+              "decision": "selected",
+              "epochs_run": 20,
+              "selected_epoch": 20,
+              "best_dev_loss": 3.0813721263158524,
+              "job": "synthetic-text-diffusion-w512-s11-synth70-2bdce9794d"
+            }
+          ]
+        }
+      }
     }
   },
   "counts": {

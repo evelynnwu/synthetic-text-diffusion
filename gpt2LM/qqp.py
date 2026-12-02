@@ -4,23 +4,28 @@ import argparse
 import json
 import math
 import random
+import time
 from pathlib import Path
 
 import torch
+from huggingface_hub import hf_hub_download
+from torch.nn.functional import cross_entropy
 from torch.nn.utils.rnn import pad_sequence
 from torch.utils.data import DataLoader
 from transformers import GPT2ForSequenceClassification, set_seed
 from transformers.trainer_pt_utils import LengthGroupedSampler
 
-from replicate_babylm import EVAL_DATASET, EVAL_REVISION, download_qqp
+from replicate_babylm import EVAL_DATASET, EVAL_REVISION, QQP_DIR, download_qqp
 
 from .artifacts import staged_output, unused_directory, write_json, write_jsonl
 from .data import DEFAULT_TOKENIZER_PATH, LEGACY_TOKENIZER_PATH, REPO_ROOT, load_tokenizer
 from .model import has_model_export
+from .optim import learning_rate_factor
 
 
 SPLIT_SEED = 42
 EARLY_STOPPING_PATIENCE = 2
+MAX_EPOCHS = 3
 
 
 def read_pairs(path):
@@ -31,8 +36,8 @@ def read_pairs(path):
     return rows
 
 
-def grouped_split(rows, seed=SPLIT_SEED):
-    """Keep connected components of the question-pair graph together."""
+def question_components(rows):
+    """Return groups of row indices connected by shared questions."""
     parents = {}
 
     def root(question):
@@ -50,14 +55,24 @@ def grouped_split(rows, seed=SPLIT_SEED):
     for index, row in enumerate(rows):
         groups.setdefault(root(row["question1"]), []).append(index)
 
-    components = list(groups.values())
+    return list(groups.values())
+
+
+def grouped_dev_indices(components, target, seed):
+    components = list(components)
     random.Random(seed).shuffle(components)
-    target = max(1, round(0.1 * len(rows)))
     dev_indices = set()
     for component in components:
         remaining = target - len(dev_indices)
         if abs(remaining - len(component)) < abs(remaining):
             dev_indices.update(component)
+    return dev_indices
+
+
+def grouped_split(rows, seed=SPLIT_SEED):
+    """Keep connected components of the question-pair graph together."""
+    target = max(1, round(0.1 * len(rows)))
+    dev_indices = grouped_dev_indices(question_components(rows), target, seed)
     train = [row for index, row in enumerate(rows) if index not in dev_indices]
     dev = [row for index, row in enumerate(rows) if index in dev_indices]
     if any({row["label"] for row in split} != {0, 1} for split in (train, dev)):
@@ -130,22 +145,53 @@ def scores(labels, predictions):
 @torch.inference_mode()
 def evaluate(model, loader, device):
     model.eval()
-    labels, predictions = [], []
+    labels, predictions, losses = [], [], []
     for batch in loader:
-        labels.extend(batch.pop("labels").tolist())
+        targets = batch.pop("labels")
+        labels.extend(targets.tolist())
         logits = model(**{key: value.to(device) for key, value in batch.items()}).logits
         predictions.extend(logits.argmax(dim=-1).tolist())
-    return scores(labels, predictions), predictions
+        losses.extend(cross_entropy(logits.float(), targets.to(device), reduction="none").tolist())
+    per_class = [
+        sum(loss for label, loss in zip(labels, losses) if label == target) / labels.count(target)
+        for target in (0, 1)
+    ]
+    result = scores(labels, predictions)
+    result["loss"] = sum(losses) / len(losses)
+    result["balanced_loss"] = sum(per_class) / len(per_class)
+    if not math.isfinite(result["loss"]):
+        raise FloatingPointError("Non-finite QQP evaluation loss.")
+    return result, predictions
 
 
 def fit(model, train_loader, dev_loader, args, device):
-    optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate, weight_decay=0.01)
-    best_epoch, best_accuracy = 0, -math.inf
+    weight_decay = getattr(args, "weight_decay", 0.01)
+    schedule = getattr(args, "lr_schedule", "constant")
+    warmup_updates = getattr(args, "warmup_updates", 0)
+    patience = getattr(args, "early_stopping_patience", EARLY_STOPPING_PATIENCE)
+    selection = getattr(args, "selection_metric", "balanced_accuracy")
+    updates_per_epoch = len(train_loader)
+    total_updates = args.max_epochs * updates_per_epoch
+    if warmup_updates >= total_updates:
+        raise ValueError("Warmup must be shorter than the training run.")
+    checks_per_epoch = min(getattr(args, "dev_checks_per_epoch", 1), updates_per_epoch)
+    intermediate_steps = {
+        check * updates_per_epoch // checks_per_epoch for check in range(1, checks_per_epoch)
+    }
+    # The shared cosine denominator refers to the update that reaches the floor.
+    lr_factor = learning_rate_factor(warmup_updates, total_updates - 1, schedule, 0.0)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate, weight_decay=weight_decay)
+    best_epoch, best_score = 0, -math.inf
     metrics = []
+    updates = 0
     for epoch in range(1, args.max_epochs + 1):
+        started = time.perf_counter()
         model.train()
         loss_sum = 0.0
-        for batch in train_loader:
+        intermediate_dev = []
+        for step, batch in enumerate(train_loader, start=1):
+            lr = args.learning_rate * lr_factor(updates)
+            optimizer.param_groups[0]["lr"] = lr
             optimizer.zero_grad(set_to_none=True)
             loss = model(**{key: value.to(device) for key, value in batch.items()}).loss
             loss_value = loss.item()
@@ -153,17 +199,38 @@ def fit(model, train_loader, dev_loader, args, device):
                 raise FloatingPointError("Non-finite QQP training loss.")
             loss.backward()
             optimizer.step()
+            updates += 1
             loss_sum += loss_value * len(batch["labels"])
+            if step in intermediate_steps:
+                # Iterating the dev loader draws a CPU seed even in inference mode.
+                with torch.random.fork_rng(devices=[]):
+                    dev_scores, _ = evaluate(model, dev_loader, device)
+                model.train()
+                check = {"optimizer_updates": updates, "learning_rate": lr, "dev": dev_scores}
+                intermediate_dev.append(check)
+                print(f"QQP_DEV {json.dumps({'epoch': epoch, **check}, allow_nan=False)}", flush=True)
         dev_scores, _ = evaluate(model, dev_loader, device)
-        accuracy = dev_scores["balanced_accuracy"]
-        metrics.append({"epoch": epoch, "train_loss": loss_sum / len(train_loader.dataset), "dev": dev_scores})
-        print(f"Epoch {epoch}: development balanced accuracy {accuracy:.4f}", flush=True)
-        if accuracy > best_accuracy:
-            best_epoch, best_accuracy = epoch, accuracy
+        score = dev_scores[selection]
+        if selection != "balanced_accuracy":
+            score = -score
+        row = {
+            "epoch": epoch,
+            "optimizer_updates": updates,
+            "learning_rate": lr,
+            "seconds": time.perf_counter() - started,
+            "train_loss": loss_sum / len(train_loader.dataset),
+            "dev": dev_scores,
+        }
+        if intermediate_dev:
+            row["intermediate_dev"] = intermediate_dev
+        metrics.append(row)
+        print(f"QQP_EPOCH {json.dumps(row, allow_nan=False)}", flush=True)
+        if score > best_score:
+            best_epoch, best_score = epoch, score
             best_weights = {
                 name: value.detach().to("cpu", copy=True) for name, value in model.state_dict().items()
             }
-        elif epoch - best_epoch >= EARLY_STOPPING_PATIENCE:
+        elif patience and epoch - best_epoch >= patience:
             break
     model.load_state_dict(best_weights)
     return best_epoch, metrics
@@ -202,7 +269,15 @@ def fine_tune(args):
     model, tokenizer = load_classifier(model_dir)
     limit = tokenizer.model_max_length
 
-    snapshot, (train_path, test_path) = download_qqp(EVAL_REVISION)
+    if getattr(args, "dev_only", False):
+        train_path = Path(hf_hub_download(
+            EVAL_DATASET, (QQP_DIR / "qqp.train.jsonl").as_posix(),
+            repo_type="dataset", revision=EVAL_REVISION,
+        ))
+        revision, test_path = EVAL_REVISION, None
+    else:
+        snapshot, (train_path, test_path) = download_qqp(EVAL_REVISION)
+        revision = snapshot.name
     train, dev = grouped_split(read_pairs(train_path))
     train_loader = pair_loader(train, tokenizer, limit, args.batch_size, seed=args.seed)
     dev_loader = pair_loader(dev, tokenizer, limit, args.batch_size)
@@ -210,9 +285,12 @@ def fine_tune(args):
     model.to(device)
     best_epoch, metrics = fit(model, train_loader, dev_loader, args, device)
 
-    test = read_pairs(test_path)
-    test_loader = pair_loader(test, tokenizer, limit, args.batch_size)
-    test_scores, predictions = evaluate(model, test_loader, device)
+    summary = {"selected_epoch": best_epoch, "dev": metrics[best_epoch - 1]["dev"]}
+    test = []
+    if test_path is not None:
+        test = read_pairs(test_path)
+        test_loader = pair_loader(test, tokenizer, limit, args.batch_size)
+        summary["test"], predictions = evaluate(model, test_loader, device)
     with staged_output(output) as stage:
         export = stage / "best_model"
         model.save_pretrained(export)
@@ -224,7 +302,7 @@ def fine_tune(args):
             "base_model": base_model,
             "data": {
                 "dataset_name": EVAL_DATASET,
-                "revision": snapshot.name,
+                "revision": revision,
                 "split_seed": SPLIT_SEED,
                 "train_pairs": len(train),
                 "dev_pairs": len(dev),
@@ -236,21 +314,23 @@ def fine_tune(args):
                 "batch_size": args.batch_size,
                 "group_by_length": True,
                 "learning_rate": args.learning_rate,
+                "lr_schedule": getattr(args, "lr_schedule", "constant"),
+                "warmup_updates": getattr(args, "warmup_updates", 0),
+                "weight_decay": getattr(args, "weight_decay", 0.01),
+                "selection_metric": getattr(args, "selection_metric", "balanced_accuracy"),
+                "dev_checks_per_epoch": getattr(args, "dev_checks_per_epoch", 1),
                 "max_epochs": args.max_epochs,
-                "early_stopping_patience": EARLY_STOPPING_PATIENCE,
+                "early_stopping_patience": getattr(args, "early_stopping_patience", EARLY_STOPPING_PATIENCE),
             },
         })
         write_jsonl(stage / "metrics.jsonl", metrics)
-        write_json(stage / "summary.json", {
-            "selected_epoch": best_epoch,
-            "dev": metrics[best_epoch - 1]["dev"],
-            "test": test_scores,
-        })
-        prediction_rows = [
-            {"id": row.get("id", f"qqp_{index}"), "pred": prediction}
-            for index, (row, prediction) in enumerate(zip(test, predictions))
-        ]
-        write_json(stage / "predictions.json", {"qqp": {"predictions": prediction_rows}})
+        write_json(stage / "summary.json", summary)
+        if test_path is not None:
+            prediction_rows = [
+                {"id": row.get("id", f"qqp_{index}"), "pred": prediction}
+                for index, (row, prediction) in enumerate(zip(test, predictions))
+            ]
+            write_json(stage / "predictions.json", {"qqp": {"predictions": prediction_rows}})
 
 
 def main():
@@ -260,13 +340,28 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--learning-rate", type=float, default=3e-5)
-    parser.add_argument("--max-epochs", type=int, default=10)
+    parser.add_argument("--weight-decay", type=float, default=0.01)
+    parser.add_argument("--lr-schedule", choices=("constant", "cosine"), default="constant")
+    parser.add_argument("--warmup-updates", type=int, default=0)
+    parser.add_argument("--selection-metric", choices=("balanced_accuracy", "balanced_loss"), default="balanced_accuracy")
+    parser.add_argument("--early-stopping-patience", type=int, default=EARLY_STOPPING_PATIENCE,
+                        help="Epochs without improvement. Pass 0 to train for the full budget.")
+    parser.add_argument("--dev-checks-per-epoch", type=int, default=1,
+                        help="Dev evaluations spread across each epoch, including its last update. "
+                             "Checkpoint selection uses the epoch-end scores.")
+    parser.add_argument("--dev-only", action="store_true", help="Skip loading and scoring the held-out test set.")
+    parser.add_argument("--max-epochs", type=int, default=MAX_EPOCHS)
     args = parser.parse_args()
+    if args.dev_checks_per_epoch < 1:
+        parser.error("--dev-checks-per-epoch must be positive.")
     if (
         args.batch_size < 1 or args.max_epochs < 1 or not 0 <= args.seed < 2**32
         or not math.isfinite(args.learning_rate) or args.learning_rate <= 0
+        or not math.isfinite(args.weight_decay) or args.weight_decay < 0
+        or args.warmup_updates < 0 or args.early_stopping_patience < 0
     ):
-        parser.error("Provide positive training settings and a seed in the range 0 to 2**32 - 1.")
+        parser.error("Use positive batch size, epochs and learning rate, nonnegative decay, warmup and patience, "
+                     "and a seed in the range 0 to 2**32 - 1.")
     fine_tune(args)
 
 

@@ -28,6 +28,12 @@ but no selected checkpoint or test score.
 | 384 | `5e-4` | 12 / 12 | 3.04025 | Interrupted |
 | 384 | `1e-3` | 18 / 20 | 3.00346 | |
 | 384 | `1.5e-3` | 17 / 20 | **3.00104** | [Retained](../../results/width384/real/seed11/pretrain/) |
+| 384 | `2.1e-3` | — / 0 | — | [Skipped before training](conditional-decisions.json) |
+
+The width-384 `2.1e-3` trial was conditional on the `1.5e-3` run continuing
+to improve late in training. The parent run reached its best dev loss at
+epoch 17, and the SageMaker sweep skipped the higher rate.
+[Original sweep decision record](conditional-decisions.json)
 
 The original width-256 `2.8e-3` trial's dev loss is 0.00024 above the `2e-3`
 minimum from the same seed. The export comes from a later run of the same

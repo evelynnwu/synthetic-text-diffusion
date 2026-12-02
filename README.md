@@ -2,8 +2,10 @@
 
 ## Download model weights
 
-The published GPT-2, DFM, and BabyLM replication weights are available in the
-[model weights release](https://github.com/evelynnwu/synthetic-text-diffusion/releases/tag/model-weights).
+The original GPT-2, DFM, and BabyLM replication checkpoints are available in
+the [original weights release](https://github.com/evelynnwu/synthetic-text-diffusion/releases/tag/model-weights).
+The finalized GPT-2 pretraining and QQP classifier checkpoints are available
+in the [v2 weights release](https://github.com/evelynnwu/synthetic-text-diffusion/releases/tag/model-weights-v2).
 Install the GitHub CLI and sign in with `gh auth login` using a GitHub account
 with access to the repository. Run these commands from the repository root.
 
@@ -12,10 +14,11 @@ python fetch_weights.py dfm/results/best_model/model.safetensors
 python fetch_weights.py --all
 ```
 
-Use a checkpoint path for a single download or `--all` for all 64 files
-(3.16 GB). The script checks the SHA-256 in
-[weights_manifest.json](weights_manifest.json) before placing each weight file
-beside its tracked model config.
+Pass a checkpoint path for a single download or use `--all` to restore the
+88 checkpoints in the original manifest. For v2 downloads, pass
+`--manifest gpt2LM/results_v2/weights_manifest.json`.
+The script verifies each file against the selected manifest before placing
+it beside its tracked model config. [V2 download examples](gpt2LM/results_v2/#download-checkpoints)
 
 ## Project model pretraining
 
@@ -134,7 +137,8 @@ Pretraining already uses full 128-token blocks, and official replication keeps
 its upstream fine-tuning recipe.
 
 The launcher splits official QQP training pairs into roughly 90/10 train
-and development partitions, keeping linked questions together. It selects
+and development partitions, keeping linked questions together. It trains for
+up to three epochs by default. It selects
 by development balanced accuracy with patience two and scores the selected
 model on official validation. Outputs include `best_model/` with the
 classifier and tokenizer, `config.json`, `metrics.jsonl`, `summary.json`,
@@ -144,11 +148,19 @@ accuracy, F1, and class recalls on 0–1 scales, plus confusion matrix counts.
 Pass the checkpoint's pretraining seed (`11`, `22`, or `33`) explicitly as
 `--seed` for QQP fine-tuning. The launcher uses a fixed seed for the grouped
 data split so all runs evaluate the same development and test examples.
-The retained width-256 runs match their pretraining seeds. The 15 retained
-width-320 runs used fine-tuning seed 42 and need to be rerun with matched
-seeds before cross-width comparison. The current width-320 records are
-missing their classifier exports. Include `best_model/` with the classifier
-weights and tokenizer when sharing the reruns, as in the width-256 exports.
+The finalized v2 results include 15 matched-seed classifier exports per width
+at widths 256, 320, 384, and 512. The v2 results index links the per-run
+metrics and documents how to restore the classifiers. [V2 QQP results](gpt2LM/results_v2/#qqp-fine-tuning)
+
+The learning-rate sweep uses two grouped 90/10 splits of the QQP training pairs.
+Each fit trains on 9,000 pairs and validates on a different set of 1,000 pairs.
+It trains each configuration for three epochs per split and ranks configurations
+by mean class-balanced dev loss at their best shared epoch.
+
+```sh
+python -m gpt2LM.qqp_cv --model gpt2LM/results/width320/real/seed11/pretrain --seed 11 \
+  --output-dir data/qqp-width320-cv/real-seed11
+```
 
 ## Official BabyLM replication
 

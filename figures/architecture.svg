@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1148 310" width="1148" height="310" role="img" aria-labelledby="diagram-name description">
+  <title id="diagram-name">Synthetic text pretraining pipeline</title>
+  <desc id="description">BabyLM training text goes directly into the real-only and 15% random input replacement conditions. DFM fills masked words to make synthetic text, which is mixed with real text at 30%, 50%, and 70% synthetic. GPT-2 is pretrained at hidden widths 256, 320, 384, and 512 across the five data conditions. Pretrained models are fine-tuned on Quora Question Pairs and evaluated on held-out pairs. DFM training, GPT-2 pretraining, and QQP fine-tuning each have a learning-rate sweep.</desc>
+  <rect width="1148" height="310" fill="#ffffff"/>
+
+  <!-- Text flows directly to the recipes and through DFM to the synthetic mixtures. -->
+  <g fill="none" stroke="#63737d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M103 206H367 M142 206V104H162 M330 206V138 M343 206V240H367"/>
+    <path d="M801 93h6v158h-6 M807 172H831 M987 172H1011"/>
+  </g>
+  <g fill="#63737d">
+    <circle cx="142" cy="206" r="2.8"/>
+    <circle cx="330" cy="206" r="2.8"/>
+    <circle cx="343" cy="206" r="2.8"/>
+    <path d="M162 104l-7-4v8Z M367 206l-7-4v8Z M367 240l-7-4v8Z M831 172l-7-4v8Z M1011 172l-7-4v8Z"/>
+  </g>
+  <path d="M316 104H330V138H367 M348 138V104H367 M348 138V172H367" fill="none" stroke="#377c73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#377c73">
+    <circle cx="330" cy="138" r="2.8"/>
+    <circle cx="348" cy="138" r="2.8"/>
+    <path d="M367 104l-7-4v8Z M367 138l-7-4v8Z M367 172l-7-4v8Z"/>
+  </g>
+
+  <!-- BabyLM and masked-word infilling. -->
+  <g stroke="#617681" stroke-width="1.6" stroke-linejoin="round">
+    <rect x="44" y="170" width="45" height="48" rx="3" fill="#e8edf0"/>
+    <rect x="51" y="176" width="45" height="48" rx="3" fill="#f3f5f6"/>
+    <rect x="58" y="182" width="45" height="48" rx="3" fill="#ffffff"/>
+    <path d="M67 195h9m4 0h13m-26 8h15m4 0h7m-26 8h7m4 0h15m-26 8h19" fill="none" stroke-linecap="round"/>
+  </g>
+  <text x="73" y="254" font-family="sans-serif" font-size="17" font-weight="700" fill="#20323a" text-anchor="middle">BabyLM text</text>
+
+  <rect x="162" y="49" width="154" height="94" rx="7" fill="#eef6f4" stroke="#a7c6c0"/>
+  <text x="176" y="73" font-family="sans-serif" font-size="17" font-weight="700" fill="#20323a">DFM infilling</text>
+  <g fill="#b1bec5">
+    <rect x="176" y="87" width="13" height="13" rx="2"/>
+    <rect x="208" y="87" width="13" height="13" rx="2"/>
+    <rect x="257" y="87" width="13" height="13" rx="2"/>
+    <rect x="289" y="87" width="13" height="13" rx="2"/>
+  </g>
+  <rect x="192" y="87" width="13" height="13" rx="2" fill="none" stroke="#51897f" stroke-width="1.2" stroke-dasharray="2 2"/>
+  <rect x="273" y="87" width="13" height="13" rx="2" fill="#51897f"/>
+  <path d="M230 93.5h16m-5-4 5 4-5 4" fill="none" stroke="#51897f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Each row shows one data recipe across the four model widths. -->
+  <rect x="367" y="18" width="424" height="274" rx="7" fill="#ffffff"/>
+  <rect x="368" y="87" width="422" height="102" fill="#f0f7f5"/>
+  <rect x="367" y="18" width="424" height="274" rx="7" fill="none" stroke="#c6d1d6"/>
+  <path d="M367 87H791 M367 121H791 M367 155H791 M367 189H791 M367 223H791 M367 257H791 M567 30V257" fill="none" stroke="#d4dfe2"/>
+
+  <g fill="#20323a">
+    <text x="382" y="45" font-family="sans-serif" font-size="18" font-weight="700">Pretraining data</text>
+    <text x="679" y="45" font-family="sans-serif" font-size="18" font-weight="700" text-anchor="middle">GPT-2 pretraining</text>
+    <text x="382" y="108.5" font-family="sans-serif" font-size="15">30% DFM</text>
+    <text x="382" y="142.5" font-family="sans-serif" font-size="15">50% DFM</text>
+    <text x="382" y="176.5" font-family="sans-serif" font-size="15">70% DFM</text>
+    <text x="382" y="210.5" font-family="sans-serif" font-size="15">Real only</text>
+    <text x="382" y="244.5" font-family="sans-serif" font-size="15">15% random</text>
+  </g>
+
+  <g fill="#b1bec5">
+    <rect x="474" y="99" width="80" height="10" rx="2"/>
+    <rect x="474" y="133" width="80" height="10" rx="2"/>
+    <rect x="474" y="167" width="80" height="10" rx="2"/>
+    <rect x="474" y="201" width="80" height="10" rx="2"/>
+    <rect x="474" y="235" width="80" height="10" rx="2"/>
+  </g>
+  <g fill="#51897f">
+    <path d="M530 99h22a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-22Z"/>
+    <path d="M514 133h38a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-38Z"/>
+    <path d="M498 167h54a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-54Z"/>
+  </g>
+  <path d="M486 235h4v10h-4Z M514 235h4v10h-4Z M542 235h4v10h-4Z" fill="#52616c"/>
+
+  <text x="679" y="62" font-family="sans-serif" font-size="11" fill="#53636e" text-anchor="middle">Hidden width</text>
+  <g font-weight="700" fill="#20323a" text-anchor="middle">
+    <text x="596" y="79" font-family="sans-serif" font-size="14">256</text>
+    <text x="651" y="79" font-family="sans-serif" font-size="14">320</text>
+    <text x="706" y="79" font-family="sans-serif" font-size="14">384</text>
+    <text x="761" y="79" font-family="sans-serif" font-size="14">512</text>
+  </g>
+
+  <!-- The layer marks are scaled to hidden width. -->
+  <g fill="none" stroke="#617681" stroke-width="2.5" stroke-linecap="round">
+    <path d="M586 100h20m-20 4h20m-20 4h20 M638.5 100h25m-25 4h25m-25 4h25 M691 100h30m-30 4h30m-30 4h30 M741 100h40m-40 4h40m-40 4h40"/>
+    <path d="M586 134h20m-20 4h20m-20 4h20 M638.5 134h25m-25 4h25m-25 4h25 M691 134h30m-30 4h30m-30 4h30 M741 134h40m-40 4h40m-40 4h40"/>
+    <path d="M586 168h20m-20 4h20m-20 4h20 M638.5 168h25m-25 4h25m-25 4h25 M691 168h30m-30 4h30m-30 4h30 M741 168h40m-40 4h40m-40 4h40"/>
+    <path d="M586 202h20m-20 4h20m-20 4h20 M638.5 202h25m-25 4h25m-25 4h25 M691 202h30m-30 4h30m-30 4h30 M741 202h40m-40 4h40m-40 4h40"/>
+    <path d="M586 236h20m-20 4h20m-20 4h20 M638.5 236h25m-25 4h25m-25 4h25 M691 236h30m-30 4h30m-30 4h30 M741 236h40m-40 4h40m-40 4h40"/>
+  </g>
+
+  <!-- Pair classification and held-out evaluation. -->
+  <rect x="831" y="117" width="156" height="110" rx="7" fill="#f6f8f9" stroke="#c6d1d6"/>
+  <text x="909" y="143" font-family="sans-serif" font-size="17" font-weight="700" fill="#20323a" text-anchor="middle">QQP fine-tuning</text>
+  <g fill="#ffffff" stroke="#a8b7be" stroke-width="1.2">
+    <rect x="848" y="154" width="42" height="16" rx="3"/>
+    <rect x="848" y="175" width="42" height="16" rx="3"/>
+    <rect x="921" y="154" width="48" height="37" rx="4"/>
+  </g>
+  <g fill="none" stroke="#617681" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M854 162h10m4 0h14m-28 21h16m4 0h8 M890 162h9v21h-9 M899 172.5h20m-4-3 4 3-4 3"/>
+    <path d="M927 170h10m-10 5h10m12-5h10m-10 5h10m-2-8-6 11"/>
+  </g>
+  <path d="M943 161v23" stroke="#d4dfe2"/>
+
+  <rect x="1011" y="151" width="119" height="42" rx="7" fill="#f6f8f9" stroke="#c6d1d6"/>
+  <text x="1070.5" y="177" font-family="sans-serif" font-size="15" font-weight="700" fill="#20323a" text-anchor="middle">Held-out QQP</text>
+
+  <!-- A shared slider symbol marks the three stages that sweep learning rates. -->
+  <g fill="none" stroke="#617681" stroke-width="1.3" stroke-linecap="round">
+    <path d="M176 115h15m-15 4.5h15m-15 4.5h15 M181 113v4m6 .5v4m-8 .5v4"/>
+    <path d="M635 270h15m-15 4.5h15m-15 4.5h15 M640 268v4m6 .5v4m-8 .5v4"/>
+    <path d="M866 204h15m-15 4.5h15m-15 4.5h15 M871 202v4m6 .5v4m-8 .5v4"/>
+  </g>
+  <g fill="#465b65">
+    <text x="198" y="124" font-family="sans-serif" font-size="13">LR sweep</text>
+    <text x="657" y="279" font-family="sans-serif" font-size="13">LR sweep</text>
+    <text x="888" y="213" font-family="sans-serif" font-size="13">LR sweep</text>
+  </g>
+</svg>

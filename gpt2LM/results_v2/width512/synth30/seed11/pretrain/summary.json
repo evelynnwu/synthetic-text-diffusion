@@ -1,0 +1,9 @@
+{
+  "selected_epoch": 18,
+  "real_train_loss": 2.381529367918967,
+  "real_dev_loss": 2.971051795621753,
+  "real_test_loss": 3.119063650410246,
+  "optimizer_updates": 18960,
+  "max_optimizer_updates": 18960,
+  "max_prediction_targets": 308023260
+}

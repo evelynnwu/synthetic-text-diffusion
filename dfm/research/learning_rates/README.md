@@ -13,6 +13,10 @@ masking.
 
 ## Results
 
+[Training and checkpoint selection](../training_and_checkpoint_selection.png)
+shows the archived training and development curves. Regenerate it from the
+saved metrics with `python dfm/research/plot_training.py`.
+
 | Peak LR | Schedule | Clip cap | Best epoch / epochs run | Variable-mask dev | Fixed-30% test |
 | ---: | --- | ---: | ---: | ---: | ---: |
 | `3e-4` | Constant | Off | 20 / 20 | 4.16848 (rescore) | **2.79109** |

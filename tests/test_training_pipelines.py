@@ -422,10 +422,22 @@ class TrainingTests(unittest.TestCase):
             train_path.write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
             test_path.write_text("\n".join(map(json.dumps, rows[:4])), encoding="utf-8")
             output = root / "qqp"
+            monitored = root / "qqp_monitored"
+            args = SimpleNamespace(
+                model=model_dir, output_dir=output, seed=42, batch_size=8, learning_rate=0.001, max_epochs=1,
+            )
             with patch.object(qqp, "download_qqp", return_value=(root, (train_path, test_path))):
-                qqp.fine_tune(SimpleNamespace(
-                    model=model_dir, output_dir=output, seed=42, batch_size=8, learning_rate=0.001, max_epochs=1,
-                ))
+                qqp.fine_tune(args)
+                args.output_dir = monitored
+                args.dev_checks_per_epoch = 4
+                qqp.fine_tune(args)
+            epoch = json.loads((output / "metrics.jsonl").read_text(encoding="utf-8"))
+            monitored_epoch = json.loads((monitored / "metrics.jsonl").read_text(encoding="utf-8"))
+            intermediate = monitored_epoch.pop("intermediate_dev")
+            self.assertEqual([check["optimizer_updates"] for check in intermediate], [1, 3, 4])
+            for metrics in (epoch, monitored_epoch):
+                metrics.pop("seconds")
+            self.assertEqual(monitored_epoch, epoch)
             self.assertEqual(
                 {path.name for path in output.iterdir()},
                 {"best_model", "config.json", "metrics.jsonl", "predictions.json", "summary.json"},
@@ -533,10 +545,9 @@ class TrainingTests(unittest.TestCase):
                 prepare.assert_not_called()
                 pool_config_path.write_text(json.dumps(pool_config), encoding="utf-8")
                 prepare.side_effect = lambda _config, *, tokenizer: (tokenizer, {"train": loader})
-                _, mixed_loaders = prepare_mixed_data(mixed_config)
+                prepare_mixed_data(mixed_config)
                 self.assertEqual(expected, standard_pool_sampling(11))
                 self.assertEqual(mixed_config["data"]["synthetic_sampling"], expected)
-                del mixed_loaders
                 prepare.reset_mock()
                 alternative = {**pool_config, "sampler": "sequential_boundary_conditioned"}
                 pool_config_path.write_text(json.dumps(alternative), encoding="utf-8")

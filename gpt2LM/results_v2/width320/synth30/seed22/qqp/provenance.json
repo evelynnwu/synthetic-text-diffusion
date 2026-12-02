@@ -1,0 +1,11 @@
+{
+  "pretrained_weight": {
+    "sha256": "3a065ce7bbbef576764a73eb73c481e6fb889b444239086b0d3dba857d70d0a2",
+    "size": 40250720
+  },
+  "pretraining_selected_epoch": 14,
+  "rate_source": "Selected from seed-11 trials at or below 5e-4 by minimum class-balanced dev loss.",
+  "selected_epoch": 3,
+  "training_reused": false,
+  "test_metrics_reused": false
+}
