@@ -440,8 +440,14 @@ class TrainingTests(unittest.TestCase):
             self.assertEqual(monitored_epoch, epoch)
             self.assertEqual(
                 {path.name for path in output.iterdir()},
-                {"best_model", "config.json", "metrics.jsonl", "predictions.json", "summary.json"},
+                {"best_model", "config.json", "metrics.jsonl", "predictions.json", "probabilities.json", "summary.json"},
             )
+            probabilities = json.loads((output / "probabilities.json").read_text(encoding="utf-8"))
+            self.assertEqual(probabilities["dev"]["labels"], [row["label"] for row in dev])
+            self.assertEqual([len(epoch) for epoch in probabilities["dev"]["epochs"]], [len(dev)])
+            self.assertEqual(probabilities["test"]["epoch"], 1)
+            self.assertEqual(len(probabilities["test"]["probabilities"]), 4)
+            self.assertTrue(all(0 <= p <= 1 for p in probabilities["test"]["probabilities"]))
             self.assertEqual(
                 {path.name for path in (output / "best_model").iterdir()},
                 {"config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json"},

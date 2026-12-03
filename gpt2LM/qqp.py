@@ -145,13 +145,14 @@ def scores(labels, predictions):
 @torch.inference_mode()
 def evaluate(model, loader, device):
     model.eval()
-    labels, predictions, losses = [], [], []
+    labels, predictions, losses, probabilities = [], [], [], []
     for batch in loader:
         targets = batch.pop("labels")
         labels.extend(targets.tolist())
         logits = model(**{key: value.to(device) for key, value in batch.items()}).logits
         predictions.extend(logits.argmax(dim=-1).tolist())
         losses.extend(cross_entropy(logits.float(), targets.to(device), reduction="none").tolist())
+        probabilities.extend(logits.float().softmax(dim=-1)[:, 1].tolist())
     per_class = [
         sum(loss for label, loss in zip(labels, losses) if label == target) / labels.count(target)
         for target in (0, 1)
@@ -161,7 +162,7 @@ def evaluate(model, loader, device):
     result["balanced_loss"] = sum(per_class) / len(per_class)
     if not math.isfinite(result["loss"]):
         raise FloatingPointError("Non-finite QQP evaluation loss.")
-    return result, predictions
+    return result, predictions, probabilities
 
 
 def fit(model, train_loader, dev_loader, args, device):
@@ -182,7 +183,7 @@ def fit(model, train_loader, dev_loader, args, device):
     lr_factor = learning_rate_factor(warmup_updates, total_updates - 1, schedule, 0.0)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate, weight_decay=weight_decay)
     best_epoch, best_score = 0, -math.inf
-    metrics = []
+    metrics, dev_probabilities = [], []
     updates = 0
     for epoch in range(1, args.max_epochs + 1):
         started = time.perf_counter()
@@ -204,12 +205,13 @@ def fit(model, train_loader, dev_loader, args, device):
             if step in intermediate_steps:
                 # Iterating the dev loader draws a CPU seed even in inference mode.
                 with torch.random.fork_rng(devices=[]):
-                    dev_scores, _ = evaluate(model, dev_loader, device)
+                    dev_scores, _, _ = evaluate(model, dev_loader, device)
                 model.train()
                 check = {"optimizer_updates": updates, "learning_rate": lr, "dev": dev_scores}
                 intermediate_dev.append(check)
                 print(f"QQP_DEV {json.dumps({'epoch': epoch, **check}, allow_nan=False)}", flush=True)
-        dev_scores, _ = evaluate(model, dev_loader, device)
+        dev_scores, _, probabilities = evaluate(model, dev_loader, device)
+        dev_probabilities.append(probabilities)
         score = dev_scores[selection]
         if selection != "balanced_accuracy":
             score = -score
@@ -233,7 +235,7 @@ def fit(model, train_loader, dev_loader, args, device):
         elif patience and epoch - best_epoch >= patience:
             break
     model.load_state_dict(best_weights)
-    return best_epoch, metrics
+    return best_epoch, metrics, dev_probabilities
 
 
 def load_classifier(model_dir):
@@ -283,14 +285,24 @@ def fine_tune(args):
     dev_loader = pair_loader(dev, tokenizer, limit, args.batch_size)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model.to(device)
-    best_epoch, metrics = fit(model, train_loader, dev_loader, args, device)
+    best_epoch, metrics, dev_probabilities = fit(model, train_loader, dev_loader, args, device)
 
     summary = {"selected_epoch": best_epoch, "dev": metrics[best_epoch - 1]["dev"]}
+    # Paraphrase probabilities in input order: dev after every epoch, test for the selected epoch.
+    probabilities = {"dev": {
+        "labels": [int(row["label"]) for row in dev],
+        "epochs": [[round(p, 6) for p in epoch] for epoch in dev_probabilities],
+    }}
     test = []
     if test_path is not None:
         test = read_pairs(test_path)
         test_loader = pair_loader(test, tokenizer, limit, args.batch_size)
-        summary["test"], predictions = evaluate(model, test_loader, device)
+        summary["test"], predictions, test_probabilities = evaluate(model, test_loader, device)
+        probabilities["test"] = {
+            "labels": [int(row["label"]) for row in test],
+            "epoch": best_epoch,
+            "probabilities": [round(p, 6) for p in test_probabilities],
+        }
     with staged_output(output) as stage:
         export = stage / "best_model"
         model.save_pretrained(export)
@@ -325,6 +337,7 @@ def fine_tune(args):
         })
         write_jsonl(stage / "metrics.jsonl", metrics)
         write_json(stage / "summary.json", summary)
+        (stage / "probabilities.json").write_text(json.dumps(probabilities, allow_nan=False) + "\n", encoding="utf-8")
         if test_path is not None:
             prediction_rows = [
                 {"id": row.get("id", f"qqp_{index}"), "pred": prediction}

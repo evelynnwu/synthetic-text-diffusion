@@ -123,7 +123,7 @@ def cross_validate(model_dir, output, seed, trials=None):
                 early_stopping_patience=0, selection_metric="balanced_loss",
             )
             try:
-                _, history = fit(model, train, dev, args, device)
+                _, history, _ = fit(model, train, dev, args, device)
             except FloatingPointError as exc:
                 failure = {**trial, "error": str(exc)}
                 failures.append(failure)
